@@ -47,7 +47,7 @@ self.addEventListener('fetch', event => {
   const cached = caches.open(CACHE).then(cache => cache.match(key));
   const refresh = async () => {
     const res = await fetch(request, own ? { cache: 'no-cache' } : {});
-    if (res.ok) await (await caches.open(CACHE)).put(key, res.clone());
+    if (res.status === 200) await (await caches.open(CACHE)).put(key, res.clone());
     return res;
   };
 

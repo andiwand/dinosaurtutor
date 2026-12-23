@@ -6,6 +6,9 @@ A dinosaur game for children around age 7. Every solved task hatches an egg.
   short word problems
 - **Reading** (German): words, syllables, sentences and short stories
 
+The parents' page holds a profile per kid with progress and statistics. All of it
+stays in the browser's local storage.
+
 Play it at <https://andiwand.github.io/dinosaurtutor/>. It is a PWA: add it to the
 home screen and it also works offline.
 
