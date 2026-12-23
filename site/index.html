@@ -396,9 +396,20 @@ function playMusic(){
  }
 }
 /* browsers allow sound only after the first touch or key */
-const audio=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()};
-for(const n of['pointerup','keydown'])addEventListener(n,()=>{if(sv.snd)try{audio()}catch(e){}});
-document.addEventListener('visibilitychange',playMusic);
+const audio=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})};
+/* after a call, a screen lock or a switch of apps the sound can stay stuck, on iPhones above all:
+   if its clock has not moved since the touch before, start over with a new one */
+let stuck=null;
+function wake(){
+ if(!sv.snd)return;
+ try{
+  if(ac&&(ac.state==='closed'||stuck&&stuck.ac===ac&&stuck.at===ac.currentTime)){if(ac.state!=='closed')ac.close().catch(()=>{});ac=musG=null;musAt=0}
+  audio();const a=ac,at=a.currentTime;stuck=null;
+  setTimeout(()=>{if(a===ac&&a.currentTime===at)stuck={ac:a,at}},600);
+ }catch(e){}
+}
+for(const n of['pointerup','keydown'])addEventListener(n,wake);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&sv.snd)audio();playMusic()});
 setInterval(playMusic,120);
 const good=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.2));
 const bad=()=>tone(260,0,.25,'sine',.14,190);
@@ -527,9 +538,10 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();setOffer(e)});
 addEventListener('appinstalled',()=>setOffer(null));
 const kid=()=>kids.list.find(k=>k.id===kids.cur), kidName=(k=kid())=>k.name||t().kid(kids.list.indexOf(k)+1);
 const saved=k=>k.id===kids.cur?sv:load(k.id?'dinoEggs-'+k.id:'dinoEggs',fresh());
-/* a new kid starts from zero but keeps the language and sound settings */
+/* a new kid starts from zero but keeps the language; sound and music are one setting for all kids */
 function useKid(id){
- kids.cur=id;store('dinoKids',kids);sv=load(slot('dinoEggs'),{...sv,...fresh()});st=load(slot('dinoEggsStats'),noStats());
+ const{snd,music}=sv;
+ kids.cur=id;store('dinoKids',kids);sv=Object.assign(load(slot('dinoEggs'),{...sv,...fresh()}),{snd,music});st=load(slot('dinoEggsStats'),noStats());
  save();setWorld(sv.world);setHero();texts();parents();
 }
 function parents(){
