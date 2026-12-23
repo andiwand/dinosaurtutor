@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Dino tutor",
   "short_name": "Dino tutor",
-  "description": "A dinosaur game for children around age 7: math in English and German, and German reading.",
+  "description": "A dinosaur game for children: math in English and German, and German reading.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

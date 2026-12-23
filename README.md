@@ -1,6 +1,8 @@
+<img src="site/icons/icon.svg" alt="Dino tutor icon" width="128">
+
 # Dino tutor
 
-A dinosaur game for children around age 7. Every solved task hatches an egg.
+A dinosaur game for children. Every solved task hatches an egg.
 
 - **Math** (English and German): plus, minus, times, divide, missing numbers and
   short word problems
