@@ -1,11 +1,11 @@
 // Offline support: answer from the cache at once, refresh it in the background.
 // A new deploy therefore shows up on the visit after the next one is loaded.
 // github.io projects share one origin, so only touch caches with our prefix.
-const PREFIX = 'dinosaurmath-';
+const PREFIX = 'dinosaurtutor-';
 const CACHE = PREFIX + 'v1';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const SHELL = ['./', 'dinos.js', 'reading.js', 'arbeitsblaetter.pdf', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 // Must match the stylesheet link in index.html.
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lilita+One&display=swap';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&family=Lilita+One&display=swap';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 async function cacheFonts(cache) {

@@ -1,14 +1,21 @@
-# Dino egg math
+# Dino tutor
 
-A dinosaur math game for children around age 7, in English and German. Every
-solved sum hatches an egg.
+A dinosaur game for children around age 7. Every solved task hatches an egg.
 
-Play it at <https://andiwand.github.io/dinosaurmath/>. It is a PWA: add it to the
+- **Math** (English and German): plus, minus, times, divide, missing numbers and
+  short word problems
+- **Reading** (German): words, syllables, sentences and short stories
+
+Play it at <https://andiwand.github.io/dinosaurtutor/>. It is a PWA: add it to the
 home screen and it also works offline.
 
 ## Development
 
-The game is plain HTML, CSS and JavaScript in `site/index.html`, with no build step.
+The game is plain HTML, CSS and JavaScript with no build step:
+
+- `site/index.html`: the game and all math tasks
+- `site/reading.js`: words, sentences and stories for the reading topic
+- `site/dinos.js`: the dinosaur, hat and egg drawings
 
 ```sh
 python3 -m http.server 8000 --directory site

@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Dino egg math",
-  "short_name": "Dino eggs",
-  "description": "A dinosaur math game for children around age 7, in English and German.",
+  "name": "Dino tutor",
+  "short_name": "Dino tutor",
+  "description": "A dinosaur game for children around age 7: math in English and German, and German reading.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

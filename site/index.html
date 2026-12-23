@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dino egg math</title>
-<meta name="description" content="A dinosaur math game for children around age 7, in English and German.">
+<title>Dino tutor</title>
+<meta name="description" content="A dinosaur game for children around age 7: math in English and German, and German reading.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f4038">
-<meta name="apple-mobile-web-app-title" content="Dino eggs">
+<meta name="apple-mobile-web-app-title" content="Dino tutor">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&family=Lilita+One&display=swap">
 <style>
-:root{color-scheme:light;--deep:#0f4038;--key:#fff6dc;--ink:#173b34;--hot:#f2603c;--sun:#ffd04a}
+:root{color-scheme:light;--deep:#0f4038;--key:#fff6dc;--ink:#173b34;--hot:#f2603c;--sun:#ffd04a;--s0:#1a56c4;--s1:#c62d14}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--deep);color:var(--key);font:600 17px/1.35 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden}
@@ -20,6 +20,8 @@ button{font:inherit;color:var(--ink);background:var(--key);border:0;border-radiu
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #cdb987}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
+.w{display:inline-block}.w i{font-style:normal}
+.bunt .s0{color:var(--s0)}.bunt .s1{color:var(--s1)}
 #app{height:100%;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -44,26 +46,55 @@ h1{position:absolute;top:60px;left:12px;right:12px;margin:0;text-align:center;fo
  <div id="top">
   <button id="home" hidden aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" style="display:block;margin:auto"><path d="M3 12 12 4l9 8M6 10v10h12V10" fill="none" stroke="#173b34" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
   <div id="prog"></div>
+  <button id="silb"><span class="bunt"><i class="s0" style="font-style:normal">Sil</i><i class="s1" style="font-style:normal">ben</i></span></button>
   <button id="lang">DE</button>
   <button id="full" hidden><svg width="22" height="22" viewBox="0 0 24 24" style="display:block;margin:auto"><path id="fullP" fill="none" stroke="#173b34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="snd" aria-label="Sound"><svg width="24" height="22" viewBox="0 0 26 24" style="display:block;margin:auto"><path d="M3 9h5l6-5v16l-6-5H3z" fill="#173b34"/><path id="wave" d="M18 8q3 4 0 8M21 5q5 7 0 14" fill="none" stroke="#173b34" stroke-width="2.5" stroke-linecap="round"/><path id="mute" d="M18 9l6 6M24 9l-6 6" stroke="#f2603c" stroke-width="3" stroke-linecap="round"/></svg></button>
  </div>
  <h1 id="title">Hatch the dino eggs</h1>
+ <div id="duo" hidden><span></span><span></span></div>
  <div id="world"><button id="wPrev"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M13 3 5 11l8 8" fill="none" stroke="#173b34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="wName" aria-live="polite"></span><button id="wNext"><svg width="18" height="22" viewBox="0 0 18 22"><path d="m5 3 8 8-8 8" fill="none" stroke="#173b34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
  <div id="say" role="status" hidden></div>
 </div>
 <style>
-#panel{flex:none;background:var(--deep);padding:14px max(16px,env(safe-area-inset-left,0px)) 18px;overflow-y:auto}
+#silb[aria-pressed=false]{opacity:.65;text-decoration:line-through}
+#panel{flex:none;max-height:calc(100% - 120px);background:var(--deep);padding:14px max(16px,env(safe-area-inset-left,0px)) 18px;overflow-y:auto}
 #panel section{max-width:680px;margin:auto}
 #panel p{margin:0 0 8px;text-align:center}
-#ops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#topics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#topics button{height:48px;font-size:20px;font-weight:800;background:#2a6d60;color:var(--key);box-shadow:0 4px 0 #082b25}
+#topics button[aria-pressed=true]{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #c08d15}
+#lv.words b{font-size:clamp(15px,4.4vw,21px)}
+#pdf{display:block;width:max-content;max-width:100%;margin:12px auto 0;padding:8px 18px;border-radius:16px;background:var(--key);color:var(--ink);text-decoration:none;box-shadow:0 4px 0 #cdb987}
+#frage{font-size:18px}
+#text{font-family:Andika,"Comic Sans MS",sans-serif;font-weight:400;background:#fffdf5;color:#1c2422;border-radius:18px;padding:10px 18px;margin-bottom:12px;text-align:center;font-size:clamp(25px,5.4vw,38px);line-height:1.35}
+#text.lang{font-size:clamp(19px,3.1vw,23px);line-height:1.6;text-align:left;padding:10px 18px 12px}
+#text h2{font:700 1.12em/1.3 Andika,sans-serif;margin:0 0 2px}
+#text svg{display:block;height:92px;margin:0 auto 4px}
+.slot{display:inline-block;min-width:1.7em;min-height:1.4em;border-bottom:4px solid #c9b98c;margin:0 4px;vertical-align:bottom}
+#opts{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#opts button{font-family:Andika,"Comic Sans MS",sans-serif;font-weight:700;font-size:clamp(17px,2.9vw,22px);line-height:1.25;padding:8px;min-height:56px}
+#opts .quest{grid-column:1/-1;text-align:center;font:700 clamp(19px,3vw,23px)/1.3 Andika,sans-serif}
+#opts.bild button{background:#fff;padding:7px;overflow:hidden}
+#opts.bild svg{display:block;width:100%;max-height:min(21vh,150px);border-radius:10px}
+#opts.jn{grid-template-columns:repeat(2,minmax(0,1fr))}
+#opts.jn button{font-size:26px}
+#opts.teile{display:flex;flex-wrap:wrap;justify-content:center}
+#opts.teile button{padding:6px 18px;font-size:clamp(22px,4vw,28px)}
+#opts button:disabled{opacity:.35;box-shadow:none;cursor:default}
+#opts button.ok{opacity:1;background:#c9f0b4;outline:4px solid #5aa83a}
+#opts button.no{animation:no .4s}
+#ops{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:12px}
 #ops button{height:50px;font-size:30px;line-height:1;font-weight:800;padding:2px 0 0;background:#2a6d60;color:var(--key);box-shadow:0 4px 0 #082b25}
-#ops button:last-child{font-size:21px}
+#ops button:nth-child(5){font-size:21px}#ops svg{display:block;margin:auto;width:30px;height:26px}
 #ops button[aria-pressed=true]{background:var(--hot);color:#fff;box-shadow:0 4px 0 #a83316}
 #lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #lv button{padding:9px 4px 7px;line-height:1.15;position:relative;font-size:16px}#lv svg{position:absolute;right:4px;top:-7px;width:26px}
 #lv b{display:block;white-space:nowrap;font-size:clamp(19px,5.4vw,23px);font-weight:800;color:#b8330f}
-#dressB{display:flex;align-items:center;gap:10px;margin:14px auto 0;padding:4px 18px 4px 12px;background:var(--sun);box-shadow:0 4px 0 #c08d15;font-size:19px;font-weight:800}
+#extra{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:14px}
+#twoB{padding:4px 16px;font-size:17px;font-weight:800}#twoB[aria-pressed=true]{background:#2f74d8;color:#fff;box-shadow:0 4px 0 #1b4c96}
+#parB{display:block;margin:10px auto 0;background:none;box-shadow:none;color:#a9cfc4;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+#dressB{display:flex;align-items:center;gap:10px;padding:4px 18px 4px 12px;background:var(--sun);box-shadow:0 4px 0 #c08d15;font-size:19px;font-weight:800}
 #dressB svg{width:50px;height:42px}#dressN{font-size:15px;background:#fff6dc;border-radius:10px;padding:1px 9px}
 #dinos,#hats{display:grid;gap:8px;grid-template-columns:repeat(8,minmax(0,1fr));margin-bottom:12px}
 #hats{grid-template-columns:repeat(12,minmax(0,1fr))}
@@ -79,6 +110,17 @@ h1{position:absolute;top:60px;left:12px;right:12px;margin:0;text-align:center;fo
 #ans{background:#fff;color:#b8330f;border-radius:16px;min-width:1.75em;height:1.3em;display:grid;place-items:center;padding-top:.08em;border:4px solid var(--sun)}
 #ans.no{animation:no .4s}
 @keyframes no{25%{transform:translateX(-9px)}60%{transform:translateX(9px)}}
+#story{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:16px;padding:10px 12px 10px 16px;margin-bottom:12px;font-size:19px;line-height:1.3}
+#tale{flex:1}#readB{flex:none;width:52px;height:48px;padding:0;background:var(--sun);box-shadow:0 4px 0 #c08d15}#readB svg{display:block;margin:auto}
+#duo{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:10px;pointer-events:none}
+#duo span{padding:5px 16px;border-radius:16px;font-weight:800;font-size:18px;color:#fff;background:#b8330f;opacity:.5}#duo span+span{background:#1f5fc0}
+#duo .on{opacity:1;outline:4px solid var(--sun)}
+#app.par #stage{display:none}#app.par #panel{flex:1;max-height:none;padding-top:max(18px,env(safe-area-inset-top,0px))}
+#parents h2{font:400 30px/1.1 "Lilita One","Baloo 2",sans-serif;color:var(--sun);margin:0 0 8px}#parents h3{font-size:20px;margin:22px 0 8px}
+#parents p{text-align:left;margin:0 0 8px}#parents .soft{color:#a9cfc4;font-size:15px}
+#hard{display:flex;flex-wrap:wrap;gap:8px}#hard span{background:var(--key);color:var(--ink);border-radius:12px;padding:6px 12px;font-size:19px;font-weight:800}#hard small{display:block;font-size:14px;font-weight:600}
+#skills{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,30%) auto;gap:8px 12px;align-items:center}#skills i{height:12px;border-radius:6px;background:#2a6d60;overflow:hidden}#skills i b{display:block;height:100%;background:var(--sun)}#skills em{font-style:normal;text-align:right}
+#parOk,#wipe{padding:6px 20px;font-weight:800;margin:24px 10px 6px 0}#parOk{background:#2e9e4f;color:#fff;box-shadow:0 4px 0 #17602d}
 #hintB{font-size:16px;padding:0 14px;margin-left:8px;background:var(--sun);box-shadow:0 4px 0 #c08d15}
 #pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
 #pad button{height:clamp(50px,8.5vh,66px);font-size:29px;font-weight:800;padding:4px 0 0}
@@ -88,14 +130,17 @@ h1{position:absolute;top:60px;left:12px;right:12px;margin:0;text-align:center;fo
 #end{text-align:center}#end h2{font:400 34px/1.1 "Lilita One","Baloo 2",sans-serif;margin:0 0 6px;color:var(--sun)}
 #end button{padding:8px 22px;font-size:20px;margin:6px;font-weight:800}
 #nextL{background:var(--hot);color:#fff;box-shadow:0 4px 0 #a83316}
-@media(max-width:520px){#lv{gap:9px 7px}#lv button{font-size:14px}#pad{gap:7px}#hintB{font-size:15px;padding:0 10px;margin-left:2px}}
-@media(max-height:520px) and (orientation:landscape){#app{flex-direction:row}#panel{width:46%;display:flex;align-items:center}#panel section{width:100%}#lv b{font-size:18px}#lv button{font-size:13px}#sum{font-size:34px}#dressB{margin-top:10px}#dinos{grid-template-columns:repeat(4,minmax(0,1fr))}#hats{grid-template-columns:repeat(6,minmax(0,1fr))}#dinos button{height:54px}#hats button{height:44px}#dinos,#hats{margin-bottom:9px;gap:6px}h1{font-size:30px}}
+@media(max-width:520px){#opts.frag{grid-template-columns:minmax(0,1fr);gap:8px}#opts.frag button{min-height:46px;padding:4px 10px}#opts{gap:8px}#ops{gap:6px}#ops button:nth-child(5){font-size:17px}#sum.long{font-size:32px}#story{font-size:17px}#lv{gap:9px 7px}#lv button{font-size:14px}#pad{gap:7px}#hintB{font-size:15px;padding:0 10px;margin-left:2px}}
+@media(max-height:520px) and (orientation:landscape){#app{flex-direction:row}#panel{width:46%;max-height:none;display:flex}#app.par #panel{width:100%}#app.lesen #panel{width:58%}#text{font-size:24px}#text.lang{font-size:18px}#text svg{height:60px}#topics button{height:44px;font-size:17px}#story{font-size:15px;padding:6px 8px 6px 12px;margin-bottom:8px}#ops{gap:5px}#ops button{font-size:22px;height:44px}#ops button:nth-child(5){font-size:15px}#panel section{width:100%}#lv b{font-size:18px}#lv button{font-size:13px}#sum{font-size:34px}#dressB{margin-top:10px}#dinos{grid-template-columns:repeat(4,minmax(0,1fr))}#hats{grid-template-columns:repeat(6,minmax(0,1fr))}#dinos button{height:54px}#hats button{height:44px}#dinos,#hats{margin-bottom:9px;gap:6px}h1{font-size:30px}}
 </style>
 <div id="panel">
  <section id="menu">
+  <div id="topics"></div>
   <div id="ops"></div>
   <div id="lv"></div>
-  <button id="dressB"><svg viewBox="-135 -210 260 215"></svg><span id="dressT"></span><b id="dressN"></b></button>
+  <div id="extra"><button id="dressB"><svg viewBox="-135 -210 260 215"></svg><span id="dressT"></span><b id="dressN"></b></button><button id="twoB"></button></div>
+  <a id="pdf" href="arbeitsblaetter.pdf" download="Dino-Leseabenteuer.pdf"></a>
+  <button id="parB"></button>
  </section>
  <section id="dress" hidden>
   <div id="dinos"></div>
@@ -103,9 +148,20 @@ h1{position:absolute;top:60px;left:12px;right:12px;margin:0;text-align:center;fo
   <button id="dressOk">OK</button>
  </section>
  <section id="play" hidden>
+  <div id="mathP">
+  <div id="story" hidden><span id="tale"></span><button id="readB"><svg width="26" height="24" viewBox="0 0 26 24"><path d="M3 9h5l6-5v16l-6-5H3z" fill="#173b34"/><path d="M18 8q3 4 0 8M21 5q5 7 0 14" fill="none" stroke="#173b34" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
   <div id="hint" hidden></div>
-  <div id="sum"><span id="q"></span><span id="ans" aria-live="polite"></span><button id="hintB">Hint</button></div>
+  <div id="sum"><span id="q"></span><span id="ans" aria-live="polite"></span><span id="q2"></span><button id="hintB">Hint</button></div>
   <div id="pad"></div>
+  </div>
+  <div id="readP" lang="de-AT" hidden><p id="frage"></p><div id="text"></div><div id="opts"></div></div>
+ </section>
+ <section id="parents" hidden>
+  <h2 id="parT"></h2><p id="parSum"></p>
+  <h3 id="hardT"></h3><p id="hardP" class="soft"></p><div id="hard"></div>
+  <h3 id="skillT"></h3><div id="skills"></div>
+  <p id="parNote" class="soft" style="margin-top:22px"></p>
+  <button id="parOk"></button><button id="wipe"></button>
  </section>
  <section id="end" hidden>
   <h2 id="endT"></h2><p id="endP"></p>
@@ -113,83 +169,56 @@ h1{position:absolute;top:60px;left:12px;right:12px;margin:0;text-align:center;fo
  </section>
 </div>
 </div>
+<script src="dinos.js"></script>
+<script src="reading.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), N=8, G=372, H=450, P=1600;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const T={
- en:{title:'Hatch the dino eggs',ops:['Plus','Minus','Times','Divide','Mix'],lv:[['Up to 10','Up to 20','Plus ones','No carrying','Carrying','Past 100'],['Up to 10','Up to 20','Minus ones','No borrowing','Borrowing','Past 100'],['2s','5s and 10s','3s and 4s','6s and 7s','8s and 9s','Big numbers'],['2s','5s and 10s','3s and 4s','6s and 7s','8s and 9s','Big numbers'],['Up to 10','Up to 20','With 2s','With 5s, 10s','With 3s, 4s','Expert']],worlds:['Jungle','Beach','Snow land','Canyon','Moon forest'],prev:'Previous place',nxt:'Next place',full:'Full screen',noFull:'Full screen is not possible here.',nextL:'Next level',op:['+','−','×','÷'],hint:'Hint',go:'Solve it to hatch the egg!',no:['Almost! Have another look.','Not yet. The hint can help.'],yes:['Hello, little one!','Hooray!','Super!','Roaaar!','You did it!'],name:['T. rex','Triceratops','Stegosaurus','Long-neck','Ankylosaurus','Parasaurolophus','Spinosaurus','Rainbow rex'],mine:'My dino',hat:'It brought you a hat!',gold:'The golden egg! Who is inside?',endT:'All 8 eggs hatched!',newDino:n=>`New dinosaur for you: ${n}!`,noHat:n=>`You have hatched ${n} babies so far.`,again:'Play again',other:'Menu'},
- de:{title:'Dino-Eier knacken',ops:['Plus','Minus','Mal','Geteilt','Mix'],lv:[['Bis 10','Bis 20','Plus Einer','Ohne Übertrag','Mit Übertrag','Über 100'],['Bis 10','Bis 20','Minus Einer','Ohne Übertrag','Mit Übertrag','Über 100'],['2er','5er und 10er','3er und 4er','6er und 7er','8er und 9er','Große Zahlen'],['2er','5er und 10er','3er und 4er','6er und 7er','8er und 9er','Große Zahlen'],['Bis 10','Bis 20','Mit 2er','Mit 5er, 10er','Mit 3er, 4er','Experte']],worlds:['Dschungel','Strand','Schneeland','Schlucht','Mondwald'],prev:'Voriger Ort',nxt:'Nächster Ort',full:'Vollbild',noFull:'Vollbild geht hier leider nicht.',nextL:'Nächstes Level',op:['+','−','·',':'],hint:'Tipp',go:'Rechne, dann schlüpft das Ei!',no:['Fast! Schau noch einmal.','Noch nicht. Der Tipp hilft dir.'],yes:['Hallo, kleiner Dino!','Hurra!','Super!','Roaaar!','Geschafft!'],name:['T-Rex','Triceratops','Stegosaurus','Langhals','Ankylosaurus','Parasaurolophus','Spinosaurus','Regenbogen-Rex'],mine:'Mein Dino',hat:'Es hat dir einen Hut mitgebracht!',gold:'Das goldene Ei! Wer ist da drin?',endT:'Alle 8 Eier sind geschlüpft!',newDino:n=>`Neuer Dino für dich: ${n}!`,noHat:n=>`Du hast schon ${n} Babys schlüpfen lassen.`,again:'Nochmal',other:'Menü'}
+ en:{title:'Hatch the dino eggs',ops:['Plus','Minus','Times','Divide','Mix','Missing number','Stories'],lv:[['Up to 10','Up to 20','Plus ones','No carrying','Carrying','Past 100'],['Up to 10','Up to 20','Minus ones','No borrowing','Borrowing','Past 100'],['2s','5s and 10s','3s and 4s','6s and 7s','8s and 9s','Big numbers'],['2s','5s and 10s','3s and 4s','6s and 7s','8s and 9s','Big numbers'],['Up to 10','Up to 20','With 2s','With 5s, 10s','With 3s, 4s','Expert'],['Up to 10','Up to 20','Minus','First number','Up to 100','Times'],['Up to 10','Up to 20','No carrying','Carrying','2s, 5s, 10s','3s and 4s']],worlds:['Jungle','Beach','Snow land','Canyon','Moon forest'],prev:'Previous place',nxt:'Next place',full:'Full screen',noFull:'Full screen is not possible here.',nextL:'Next level',op:['+','−','×','÷'],hint:'Hint',go:'Solve it to hatch the egg!',no:['Almost! Have another look.','Not yet. The hint can help.'],yes:['Hello, little one!','Hooray!','Super!','Roaaar!','You did it!'],name:['T. rex','Triceratops','Stegosaurus','Long-neck','Ankylosaurus','Parasaurolophus','Spinosaurus','Rainbow rex'],mine:'My dino',hat:'It brought you a hat!',gold:'The golden egg! Who is inside?',endT:'All 8 eggs hatched!',newDino:n=>`New dinosaur for you: ${n}!`,noHat:n=>`You have hatched ${n} babies so far.`,again:'Play again',other:'Menu'},
+ de:{title:'Dino-Eier knacken',ops:['Plus','Minus','Mal','Geteilt','Mix','Fehlende Zahl','Geschichten'],lv:[['Bis 10','Bis 20','Plus Einer','Ohne Übertrag','Mit Übertrag','Über 100'],['Bis 10','Bis 20','Minus Einer','Ohne Übertrag','Mit Übertrag','Über 100'],['2er','5er und 10er','3er und 4er','6er und 7er','8er und 9er','Große Zahlen'],['2er','5er und 10er','3er und 4er','6er und 7er','8er und 9er','Große Zahlen'],['Bis 10','Bis 20','Mit 2er','Mit 5er, 10er','Mit 3er, 4er','Experte'],['Bis 10','Bis 20','Minus','Erste Zahl','Bis 100','Mal'],['Bis 10','Bis 20','Ohne Übertrag','Mit Übertrag','2er, 5er, 10er','3er und 4er']],worlds:['Dschungel','Strand','Schneeland','Schlucht','Mondwald'],prev:'Voriger Ort',nxt:'Nächster Ort',full:'Vollbild',noFull:'Vollbild geht hier leider nicht.',nextL:'Nächstes Level',op:['+','−','·',':'],hint:'Tipp',go:'Rechne, dann schlüpft das Ei!',no:['Fast! Schau noch einmal.','Noch nicht. Der Tipp hilft dir.'],yes:['Hallo, kleiner Dino!','Hurra!','Super!','Roaaar!','Geschafft!'],name:['T-Rex','Triceratops','Stegosaurus','Langhals','Ankylosaurus','Parasaurolophus','Spinosaurus','Regenbogen-Rex'],mine:'Mein Dino',hat:'Es hat dir einen Hut mitgebracht!',gold:'Das goldene Ei! Wer ist da drin?',endT:'Alle 8 Eier sind geschlüpft!',newDino:n=>`Neuer Dino für dich: ${n}!`,noHat:n=>`Du hast schon ${n} Babys schlüpfen lassen.`,again:'Nochmal',other:'Menü'}
 };
+Object.assign(T.en,{topics:['Math','German reading'],rlv:[['Words','Find the picture'],['Syllables','Build the word'],['Pictures','Which one fits?'],['Is it true?','Yes or no'],['Sentences','Order the words'],['Stories','Read and answer']],rgo:'Read closely to hatch the egg!',rno:['Almost! Read it once more.','Read slowly, one syllable at a time.'],pdf:'Worksheets (PDF)',silb:'Colour the syllables',two:'2 players',player:i=>`Player ${i+1}`,turn:i=>`Player ${i+1}, your turn!`,steal:i=>`Not quite. Player ${i+1}, can you do it?`,score:(a,b)=>`Player 1 hatched ${a}, player 2 hatched ${b}.`,read:'Read aloud',
+ par:'For parents',parSum:(n,p)=>`${n} tasks solved, ${p}% of them without help.`,none:'Nothing to show yet. Come back after a round.',hard:'Hard sums',hardP:'Needed a hint or a second try. A sum leaves this list after three right answers in a row.',noHard:'No hard sums right now.',helped:(k,n)=>`help ${k} of ${n} times`,skill:'Solved without help',note:'These numbers stay on this device. Two-player rounds are not counted.',wipe:'Clear numbers',sure:'Tap again to clear',back:'Back',
+ tale:[
+  [(a,b)=>`${a} dinos are drinking at the river. ${b} more come along. How many dinos are there now?`,(a,b)=>`A T. rex finds ${a} bones in the morning and ${b} bones in the evening. How many bones does it find?`,(a,b)=>`There are ${a} eggs in one nest and ${b} eggs in another nest. How many eggs are there in all?`,(a,b)=>`A long-neck eats ${a} leaves. Then it eats ${b} more. How many leaves does it eat?`],
+  [(a,b)=>`There are ${a} eggs in the nest. ${b} of them hatch. How many eggs are left?`,(a,b)=>`${a} dinos are playing. ${b} of them go to sleep. How many dinos are still playing?`,(a,b)=>`A triceratops has ${a} berries. It eats ${b} of them. How many berries are left?`,(a,b)=>`It is ${a} steps to the volcano. You have already walked ${b} steps. How many steps are left?`],
+  [(a,b)=>`There are ${a} nests. In each nest there are ${b} eggs. How many eggs are there?`,(a,b)=>`${a} dinos each carry ${b} stones. How many stones do they carry?`,(a,b)=>`A long-neck eats ${b} branches every day. How many branches does it eat in ${a} days?`],
+  [(a,b)=>`You have ${a} eggs. You put ${b} eggs in each nest. How many nests do you need?`,(a,b)=>`${a} dinos want to cross the river. ${b} dinos fit on each raft. How many rafts do they need?`,(a,b)=>`There are ${a} berries. Each dino gets ${b} berries. How many dinos get some?`]]});
+Object.assign(T.de,{topics:['Rechnen','Lesen'],rlv:[['Wörter','Finde das Bild'],['Silben','Baue das Wort'],['Bilder','Welches Bild passt?'],['Stimmt das?','Ja oder nein'],['Sätze','Ordne die Wörter'],['Geschichten','Lies und antworte']],rgo:'Lies genau, dann schlüpft das Ei!',rno:['Fast! Lies noch einmal genau.','Lies ganz langsam, Silbe für Silbe.'],pdf:'Arbeitsblätter (PDF)',silb:'Silben farbig anzeigen',two:'2 Spieler',player:i=>`Spieler ${i+1}`,turn:i=>`Spieler ${i+1}, du bist dran!`,steal:i=>`Noch nicht. Spieler ${i+1}, schaffst du es?`,score:(a,b)=>`Eier von Spieler 1: ${a}, Eier von Spieler 2: ${b}.`,read:'Vorlesen',
+ par:'Für Eltern',parSum:(n,p)=>`Gelöste Aufgaben: ${n}, davon ${p} % ohne Hilfe.`,none:'Noch nichts zu sehen. Schau nach einer Runde wieder vorbei.',hard:'Schwierige Aufgaben',hardP:'Hier war ein Tipp oder ein zweiter Versuch nötig. Nach drei richtigen Antworten in Folge verschwindet eine Aufgabe von der Liste.',noHard:'Gerade keine schwierigen Aufgaben.',helped:(k,n)=>`Hilfe bei ${k} von ${n}`,skill:'Ohne Hilfe gelöst',note:'Diese Zahlen bleiben auf diesem Gerät. Runden zu zweit zählen nicht mit.',wipe:'Zahlen löschen',sure:'Zum Löschen nochmal tippen',back:'Zurück',
+ tale:[
+  [(a,b)=>`${a} Dinos trinken am Fluss. ${b} weitere kommen dazu. Wie viele Dinos sind es jetzt?`,(a,b)=>`Ein T-Rex findet am Morgen ${a} Knochen und am Abend ${b} Knochen. Wie viele Knochen findet er?`,(a,b)=>`In einem Nest liegen ${a} Eier, in einem anderen Nest ${b} Eier. Wie viele Eier sind es zusammen?`,(a,b)=>`Ein Langhals frisst ${a} Blätter. Dann frisst er noch ${b} Blätter. Wie viele Blätter frisst er?`],
+  [(a,b)=>`Im Nest liegen ${a} Eier. Aus ${b} Eiern schlüpfen Babys. Wie viele Eier bleiben übrig?`,(a,b)=>`${a} Dinos spielen. ${b} davon gehen schlafen. Wie viele Dinos spielen noch?`,(a,b)=>`Ein Triceratops hat ${a} Beeren. Er frisst ${b} davon. Wie viele Beeren bleiben übrig?`,(a,b)=>`Bis zum Vulkan sind es ${a} Schritte. Du bist schon ${b} Schritte gegangen. Wie viele Schritte fehlen noch?`],
+  [(a,b)=>`Es gibt ${a} Nester. In jedem Nest liegen ${b} Eier. Wie viele Eier sind es?`,(a,b)=>`${a} Dinos tragen je ${b} Steine. Wie viele Steine tragen sie zusammen?`,(a,b)=>`Ein Langhals frisst jeden Tag ${b} Zweige. Wie viele Zweige frisst er in ${a} Tagen?`],
+  [(a,b)=>`Du hast ${a} Eier. In jedes Nest legst du ${b} Eier. Wie viele Nester brauchst du?`,(a,b)=>`${a} Dinos wollen über den Fluss. Auf jedes Floß passen ${b} Dinos. Wie viele Flöße brauchen sie?`,(a,b)=>`Es gibt ${a} Beeren. Jeder Dino bekommt ${b} Beeren. Wie viele Dinos bekommen welche?`]]});
 const EX=[[[4,3],[8,5],[34,5],[23,14],[27,15],[68,57]],[[8,3],[14,6],[38,5],[47,23],[42,18],[125,48]],[[6,2],[7,5],[6,4],[8,7],[6,9],[14,3]],[[12,2],[35,5],[24,4],[56,7],[54,9],[42,3]]];
 /* which [operation, level] pairs each mixed level draws from */
 const MIX=[[[0,0],[1,0]],[[0,1],[1,1]],[[0,2],[1,2],[2,0],[3,0]],[[0,3],[1,3],[2,1],[3,1]],[[0,4],[1,4],[2,2],[3,2]],[[0,5],[1,5],[2,3],[3,3],[2,4],[3,4]]];
-let sv={lang:(navigator.language||'').startsWith('de')?'de':'en',snd:true,hats:0,hat:-1,total:0,op:0,world:0,done:{}};
+/* the same for missing numbers (7 + ? = 12) and for stories */
+const HOLE=[[[0,0]],[[0,1]],[[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]],[[0,2],[0,3],[1,2],[1,3]],[[2,0],[2,1],[2,2]]];
+const TALE=[[[0,0],[1,0]],[[0,1],[1,1]],[[0,3],[1,3]],[[0,4],[1,4]],[[2,0],[2,1],[3,0],[3,1]],[[2,2],[3,2]]];
+const HOLE_EX=[[7,0],[8,0],[14,1],[0,0,5],[34,0],[4,2]];
+const BOOK='<svg viewBox="0 0 30 26" aria-hidden="true"><path d="M15 6C11 2 6 2 2 3V21C6 20 11 20 15 24 19 20 24 20 28 21V3C24 2 19 2 15 6Z" fill="#fff6dc"/><path d="M15 6V23M6 8q3 0 5 2M6 13q3 0 5 2M24 8q-3 0-5 2M24 13q-3 0-5 2" stroke="#173b34" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+let sv={lang:(navigator.language||'').startsWith('de')?'de':'en',snd:true,hats:0,hat:-1,total:0,op:0,world:0,done:{},two:false,topic:0,silb:true,story:0};
 try{Object.assign(sv,JSON.parse(localStorage.getItem('dinoEggs')||'{}'))}catch(e){}
+/* for the parents' page. skill: '<operation>-<level>' -> [solved, solved without help]; sums: 'a|operation|b|hole' -> [solved, helped, right in a row] */
+let st={skill:{},sums:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem('dinoEggsStats')||'{}'))}catch(e){}
+const saveSt=()=>{try{localStorage.setItem('dinoEggsStats',JSON.stringify(st))}catch(e){}};
+function record(q,ok){
+ const s=st.skill[q.k]=st.skill[q.k]||[0,0],key=[q.a,q.m,q.b,q.h??''].join('|'),u=st.sums[key]||(ok?null:[0,0,0]);
+ s[0]++;if(ok)s[1]++;
+ if(q.typ)return saveSt(); /* reading: no list of hard sums */
+ if(u){u[0]++;if(ok)u[2]++;else{u[1]++;u[2]=0}st.sums[key]=u;if(u[2]>2)delete st.sums[key]}
+ saveSt();
+}
 /* earlier versions gave one hat per finished trail: turn those into dinosaurs too */
 if(!sv.dinos){sv.dinos=Math.min(8,1+(sv.hats|0));sv.dino=0}
 const save=()=>{try{localStorage.setItem('dinoEggs',JSON.stringify(sv))}catch(e){}};
 const t=()=>T[sv.lang], rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), any=a=>a[rnd(0,a.length-1)];
-
-/* ---------- pictures ---------- */
-const HATS=[
- '<path d="M-19 0 0-46 19 0Z" fill="#3f7fe0"/><path d="M-12-16 8-27 13-14-16-6Z" fill="#ffd04a"/><circle cy="-47" r="7" fill="#fff"/>',
- '<path d="M-22-2C-20-34 4-48 30-24 18-28 20-14 22-2Z" fill="#d92c2c"/><circle cx="32" cy="-21" r="8" fill="#fff"/><rect x="-27" y="-8" width="54" height="13" rx="6.5" fill="#fff"/>',
- '<ellipse rx="42" ry="8" fill="#7a4a22"/><path d="M-23-1C-25-34-12-36 0-29 12-36 25-34 23-1Z" fill="#96602f"/><path d="M-23-9H23V-1H-23Z" fill="#ffd04a"/>',
- '<path d="M-24 2-28-28-12-14 0-36 12-14 28-28 24 2Z" fill="#ffc929"/><circle cy="-8" r="5" fill="#d92c2c"/><circle cx="-14" cy="-6" r="3.5" fill="#3f7fe0"/><circle cx="14" cy="-6" r="3.5" fill="#3f7fe0"/>',
- '<path d="M-27 2A27 29 0 0 1 27 2Z" fill="#e8d6a0"/><path d="M0 2A27 29 0 0 0 10-25 27 29 0 0 1 27 2Z" fill="#cbb57a"/><rect x="-36" y="-2" width="74" height="9" rx="4.5" fill="#b79b58"/>',
- '<path d="M-20 2-34-40-8-20 0-50 10-20 36-38 20 2Z" fill="#8a3fd1"/><circle cx="-34" cy="-40" r="6" fill="#ffd04a"/><circle cy="-51" r="6" fill="#ffd04a"/><circle cx="36" cy="-38" r="6" fill="#ffd04a"/><rect x="-24" y="-5" width="48" height="10" rx="5" fill="#ffd04a"/>',
- '<path d="M-38 3C-36-26-14-42 0-42S36-26 38 3C20-8-20-8-38 3Z" fill="#26262e"/><circle cy="-25" r="7" fill="#fff"/><path d="M-12-12 12-18M-12-18 12-12" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>',
- '<path d="M-22 0C-14-24-10-46 10-57 6-40 16-20 22 0Z" fill="#4a3ac0"/><ellipse rx="37" ry="7" fill="#3a2ca0"/><circle cx="-4" cy="-18" r="4" fill="#ffd04a"/><circle cx="7" cy="-30" r="3" fill="#ffd04a"/><circle cx="10" cy="-14" r="2.500" fill="#ffd04a"/>',
- '<path d="M-20 3V-18C-38-22-32-46-14-42-6-56 14-54 16-42 34-44 38-22 20-18V3Z" fill="#fff"/><path d="M-20 3V-7H20V3Z" fill="#cfdde2"/>',
- '<path d="M-24 3C-24-26-10-34 0-34S24-26 24 3Z" fill="#23b5a5"/><path d="M16-7C34-9 44-2 44 5H8Z" fill="#12796e"/><circle cy="-34" r="4" fill="#12796e"/>',
- '<path d="M-20 0-23-46Q0-53 23-46L20 0Z" fill="#33334a"/><path d="M-20-3-21-15H21L20-3Z" fill="#e8483f"/><ellipse rx="36" ry="7" fill="#26263a"/>',
- '<path d="M-30-1Q0-14 30-1" stroke="#39751f" stroke-width="6" fill="none"/>'+[[-28,-3,'#ff7aa8'],[-14,-11,'#fff'],[2,-13,'#ffd04a'],[17,-10,'#fff'],[30,-2,'#ff7aa8']].map(([x,y,c])=>[0,72,144,216,288].map(a=>`<circle transform="translate(${x} ${y}) rotate(${a})" cy="-6" r="5" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="${y}" r="3.500" fill="#f0873a"/>`).join('')
-];
-const BODY='M-128-58C-90-62-72-96-30-113-5-122 6-140 10-162 14-190 40-201 66-197 96-193 110-178 108-160 106-146 90-142 72-141 58-140 52-132 50-118 50-95 54-68 36-50 16-32-25-30-46-42-70-54-98-46-128-58Z';
-const LEG='M-21-62C-27-34-14-28-13-10L-14 0H23C25-10 12-13 8-14 9-30 20-40 15-62Z';
-let uid=0;
-const rex=(c,d,b)=>{const i='c'+uid++;return `<clipPath id="${i}"><path d="${BODY}"/></clipPath>
-<g class="lg" data-x="-26" data-s="-1" data-p="50"><path d="${LEG}" fill="${d}"/></g>
-<path d="M-66-88-60-112-44-104-34-128-18-116-6-142 4-134 8-166 18-178 12-110-40-96Z" fill="${d}"/>
-<path d="${BODY}" fill="${c}"/>
-<g clip-path="url(#${i})"><path d="M60-140C34-118 34-66-60-34L60-20Z" fill="${b}"/><path d="M-128-58C-80-40-40-30 40-46L30-20-130-20Z" fill="${d}" opacity=".35"/>
-<circle cx="-24" cy="-98" r="8" fill="${d}"/><circle cx="-48" cy="-82" r="6" fill="${d}"/><circle cx="-2" cy="-112" r="6" fill="${d}"/></g>
-<g class="lg" data-x="6" data-s="1" data-p="50"><path d="${LEG}" fill="${c}"/><path d="M-14 0q1-7 6-7t6 7M0 0q1-7 6-7t6 7" fill="${b}"/></g>
-<path d="M38-104C50-104 60-98 66-90L74-92M66-90 72-83" stroke="${d}" stroke-width="8" stroke-linecap="round" fill="none"/>
-<path d="M106-163C94-153 76-153 64-161" stroke="#5c1a10" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M96-157 92-148 87-154ZM84-154 80-146 75-154Z" fill="#fff"/>
-<circle cx="58" cy="-176" r="12" fill="#fff"/><circle cx="62" cy="-175" r="6.5" fill="#2a1512"/><circle cx="64" cy="-178" r="2.3" fill="#fff"/><circle cx="97" cy="-174" r="2.8" fill="#5c1a10"/>
-`};
-const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#fff"/><circle cx="${x+1.5}" cy="${y}" r="3.4" fill="#2a1512"/>`;
-/* four-legged babies: far legs (dark) behind the body, near legs in front; diagonal legs swing together */
-const leg=(c,nail,x,s)=>`<g class="lg" data-x="${x}" data-s="${s}" data-p="24"><path d="M-6-27H6L5-3Q5 0 2 0H-4Q-6 0-6-3Z" fill="${c}"/><path d="M-4 0q1.5-4 3.500 0M0 0q1.500-4 3.500 0" fill="${nail}"/></g>`;
-const quad=(c,d,b,x,body)=>leg(d,b,x[1],1)+leg(d,b,x[3],-1)+`<g transform="translate(0 -9)">${body}</g>`+leg(c,b,x[0],-1)+leg(c,b,x[2],1);
-const BABY=[
- (c,d,b)=>`<g transform="scale(.36)">${rex(c,d,b)}</g>`,
- (c,d,b)=>quad(c,d,b,[-25,-11,3,16],`<path d="M-46-20C-34-24-30-44-4-44 22-44 24-12 4-11H-18C-30-11-34-16-46-20Z" fill="${c}"/><path d="M4-58Q-4-40 8-22L24-26 22-60Z" fill="${d}"/><circle cx="6" cy="-54" r="4" fill="${b}"/><circle cx="3" cy="-41" r="4" fill="${b}"/><circle cx="7" cy="-28" r="4" fill="${b}"/><path d="M12-50C30-58 48-42 50-30 48-20 24-18 14-24Z" fill="${c}"/><path d="M28-50 40-68 37-46ZM42-40 52-50 49-33Z" fill="#fff6dc"/>${eye(27,-39)}<path d="M46-27Q38-23 32-27" stroke="#2a1512" stroke-width="2" fill="none"/>`),
- (c,d,b)=>quad(c,d,b,[-26,-11,6,20],`<path d="M-40-30-38-52-25-43-18-66-4-50 8-64 14-44 24-50 22-30Z" fill="${b}"/><path d="M-56-16C-40-20-36-46-6-46 18-46 22-34 34-36 48-38 54-28 52-22 48-14 34-18 24-13 10-9-20-9-30-12-42-15-48-14-56-16Z" fill="${c}"/><circle cx="-14" cy="-32" r="4" fill="${d}"/><circle cx="0" cy="-26" r="4" fill="${d}"/><circle cx="-26" cy="-25" r="3" fill="${d}"/>${eye(38,-29)}<path d="M50-21Q44-18 39-20" stroke="#2a1512" stroke-width="2" fill="none"/>`),
- (c,d,b)=>quad(c,d,b,[-28,-12,7,21],`<path d="M-54-14C-38-18-36-40-12-40 6-40 10-52 10-68 10-88 42-88 46-74 46-64 34-64 28-63 24-50 30-12 8-11H-20C-34-11-40-12-54-14Z" fill="${c}"/><path d="M-14-11C-8-24 14-20 20-30 20-18 16-11 8-11Z" fill="${b}"/><circle cx="-18" cy="-30" r="4" fill="${d}"/><circle cx="-6" cy="-33" r="3" fill="${d}"/>${eye(27,-75)}<path d="M44-71Q38-67 33-69" stroke="#2a1512" stroke-width="2" fill="none"/>`),
- (c,d,b)=>quad(c,d,b,[-27,-12,9,21],`<path d="M-32-24Q-46-12-60-16L-58-26Q-46-24-32-38Z" fill="${c}"/><ellipse cx="-62" cy="-21" rx="10" ry="9" fill="${d}"/><path d="M-32-42-34-57-18-49ZM-14-51-9-66 3-53ZM8-52 18-63 23-45Z" fill="${b}"/><path d="M-40-20C-40-46-16-54 2-52 22-50 30-36 28-20 26-9-34-9-40-20Z" fill="${c}"/><path d="M-40-23C-40-48-16-56 2-54 20-52 29-40 28-28 10-36-20-36-40-23Z" fill="${d}"/><circle cx="-20" cy="-41" r="4" fill="${b}"/><circle cx="-4" cy="-44" r="4" fill="${b}"/><circle cx="12" cy="-41" r="4" fill="${b}"/><path d="M27-38 24-51 36-41Z" fill="${b}"/><path d="M22-38C34-46 50-38 53-26 50-14 30-11 22-18Z" fill="${c}"/>${eye(38,-30)}<path d="M51-22Q44-17 38-20" stroke="#2a1512" stroke-width="2" fill="none"/>`),
- (c,d,b)=>quad(c,d,b,[-22,-9,5,16],`<path d="M32-79C20-92 2-98-14-92-4-85 8-78 18-66Z" fill="${d}"/><path d="M-58-24C-40-24-34-46-8-46 4-46 10-56 14-66 18-80 34-82 44-73 56-69 58-58 48-56 40-54 34-56 30-48 28-30 26-10 6-10H-18C-32-10-42-18-58-24Z" fill="${c}"/><path d="M-8-10C2-26 18-28 25-42 26-22 20-10 6-10Z" fill="${b}"/><circle cx="-20" cy="-33" r="4" fill="${d}"/><circle cx="-8" cy="-37" r="3" fill="${d}"/><circle cx="-31" cy="-27" r="3" fill="${d}"/>${eye(31,-68)}<path d="M52-61Q44-57 38-60" stroke="#2a1512" stroke-width="2" fill="none"/>`)
-];
-/* where a hat sits on each kind: x, y, size */
-const HEAD=[[17,-70,.36],[13,-66,.4],[39,-46,.36],[28,-95,.4],[40,-50,.36],[36,-88,.38]];
-const SAIL=(d,b)=>`<path d="M-104-66C-104-150-58-206-4-198 16-184 14-140 6-106Z" fill="${b}"/><path d="M-84-76Q-88-130-68-160M-56-92Q-60-150-38-186M-26-104Q-30-160-8-190" stroke="${d}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
-/* the dinosaurs the child can play as; each finished trail unlocks the next */
-const HERO=[
- {k:0,name:0,c:['#f2603c','#b8330f','#ffe6ae']},{k:1,name:1,c:['#5aa83a','#39751f','#f2f7b5']},
- {k:3,name:3,c:['#4b8df0','#275fb8','#ffe08a']},{k:0,name:6,c:['#1fa79b','#0f6a63','#ffe6ae'],sail:'#f2603c'},
- {k:2,name:2,c:['#8d5fe0','#6239b0','#ffd04a']},{k:4,name:4,c:['#d98a3a','#9a5417','#fff0b8']},
- {k:5,name:5,c:['#e9559b','#a82766','#ffe1ee']},{k:0,name:7,c:['url(#rb)','#5a35a8','#fff6dc']}];
-const babyPic=h=>h.k?BABY[h.k](...h.c):`<g transform="scale(.36)">${h.sail?SAIL(h.c[1],h.sail):''}${rex(...h.c)}</g>`;
-const heroPic=h=>h.k?`<g transform="scale(${h.k===3||h.k===5?1.95:2.1})">${babyPic(h)}</g>`:(h.sail?SAIL(h.c[1],h.sail):'')+rex(...h.c);
-const heroHat=h=>{if(!h.k)return'translate(48 -194) rotate(-6)';const f=h.k===3||h.k===5?1.95:2.1,[x,y]=HEAD[h.k];return`translate(${x*f} ${y*f}) rotate(-5) scale(.85)`};
-const COL=[['#e9559b','#b32d6f','#ffe1ee'],['#4b8df0','#275fb8','#ffe08a'],['#8d5fe0','#6239b0','#ffd04a'],['#23b5a5','#12796e','#fff0b8'],['#5aa83a','#39751f','#f2f7b5'],['#f0873a','#b85a14','#fff0b8'],['#e8483f','#a52620','#ffc929'],['#f2b51d','#b57d06','#fff6dc']];
-const KIND=[1,3,2,0,4,5,2,1].map((k,i)=>({k,c:COL[i]}));
-const GOLD=`<g transform="scale(1.22)"><path d="${'M-30-30C-30-56-14-78 0-78S30-56 30-30C30-10 18 0 0 0S-30-10-30-30Z'}" fill="#ffcb32"/><path d="M6-77C24-60 28-18 4 0 20 0 30-12 30-30 30-54 18-76 6-77Z" fill="#e09a12"/><path d="M-16-58Q-22-46-22-34" stroke="#fff6d0" stroke-width="5" fill="none" stroke-linecap="round"/><path transform="translate(0 -34) scale(1.5)" d="M0-11 3.500-4 11-3 5.500 2.500 7 10 0 6.500-7 10-5.500 2.500-11-3-3.500-4Z" fill="#fff"/></g>`;
-const STAR='<svg viewBox="-14 -14 28 28" role="img" aria-label="★"><path d="M0-11 3.500-4 11-3 5.500 2.500 7 10 0 6.500-7 10-5.500 2.500-11-3-3.500-4Z" fill="#ffd04a" stroke="#b8330f" stroke-width="2.500" stroke-linejoin="round"/></svg>';
-const EGG='M-30-30C-30-56-14-78 0-78S30-56 30-30C30-10 18 0 0 0S-30-10-30-30Z';
-const eggPic=c=>`<path d="${EGG}" fill="#fff6dc"/><path d="M6-77C24-60 28-18 4 0 20 0 30-12 30-30 30-54 18-76 6-77Z" fill="#ead9ac"/><circle cx="-12" cy="-46" r="8" fill="${c}"/><circle cx="11" cy="-28" r="9" fill="${c}"/><circle cx="8" cy="-58" r="5" fill="${c}"/><circle cx="-14" cy="-18" r="5" fill="${c}"/>`;
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- scene ---------- */
 const wave=(y,a,b,f,s)=>{let d=`M0 ${H}`;for(let x=0;x<=P;x+=20){const r=x/P*Math.PI*2;d+=`L${x} ${(y+a*Math.sin(r*f+s)+b*Math.sin(r*(f+3)+s*2)).toFixed(1)}`}return d+`h3V${H}Z`};
@@ -274,11 +303,12 @@ function setWorld(i){
 const gy=x=>hill(WD,x+scroll), tilt=x=>Math.atan(slope(WD,x+scroll))*57.3*.8;
 
 /* ---------- state ---------- */
-const S={view:'menu',mode:'idle',op:0,lvl:0,n:0,q:null,buf:'',miss:0,seen:[],redo:[],won:0,hatAt:3};
+const S={view:'menu',mode:'idle',op:0,lvl:0,n:0,q:null,buf:'',miss:0,seen:[],redo:[],won:0,hatAt:3,help:false,two:false,turn:0,who:[],list:[],pos:0};
+const reading=()=>S.op==='r'; /* 'r' stands in for the operation when the topic is reading */
 let scroll=0,left=0,wait=0,phase=0,jump=0,wob=0,last=0,nest=null,nests=[],babies=[],bits=[],sayT=0;
 let dinoL=[],fly=null;
 const dx=()=>Math.min(W-250,Math.max(W*.5,440)), ex=()=>dx()+187;
-function setHero(){const h=HERO[sv.dino]||HERO[0];$('dino').innerHTML=heroPic(h)+`<g id="hatG" transform="${heroHat(h)}">${HATS[sv.hat]||''}</g>`;dinoL=parts($('dino'))}
+function setHero(h=HERO[sv.dino]||HERO[0]){$('dino').innerHTML=heroPic(h)+`<g id="hatG" transform="${heroHat(h)}">${HATS[sv.hat]||''}</g>`;dinoL=parts($('dino'))}
 /* a found hat sails from the baby to the player's dinosaur */
 function wearHat(){if(!fly)return;fly.e.remove();sv.hat=fly.i;fly=null;save();$('hatG').innerHTML=HATS[sv.hat];jump=1;tone(784,0,.12);tone(1175,.1,.25)}
 
@@ -288,6 +318,14 @@ const good=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.2));
 const bad=()=>tone(260,0,.25,'sine',.14,190);
 const roar=()=>{tone(150,0,.45,'sawtooth',.09,60);tone(95,.05,.4,'square',.04,50)};
 
+/* reading aloud: prefer a voice that is on the device, so it works offline */
+const talk=window.speechSynthesis;
+const hush=()=>talk?.cancel();
+function read(s){
+ hush();const u=new SpeechSynthesisUtterance(s),vs=talk.getVoices().filter(v=>v.lang.startsWith(sv.lang));
+ u.lang=sv.lang==='de'?'de-AT':'en-GB';u.rate=.9;u.voice=vs.find(v=>v.localService&&v.default)||vs.find(v=>v.localService)||vs[0]||null;if(u.voice)u.lang=u.voice.lang;
+ talk.speak(u);
+}
 const say=(s,ms=0)=>{$('say').textContent=s;$('say').hidden=!s;sayT=ms};
 /*GEN*/
 const two=(x,y)=>10*x+y;
@@ -310,13 +348,66 @@ const GEN=[
 ];
 function make(op,l){
  for(let i=0;i<500;i++){
-  const[m,k]=op===4?any(MIX[l]):[op,l],[a,b]=GEN[m][k](),key=a+'x'+m+'x'+b;
-  if(S.seen.includes(key))continue;
-  S.seen.push(key);return{a,b,m,r:[a+b,a-b,a*b,a/b][m]};
+  const[m,k]=op>3?any([MIX,HOLE,TALE][op-4][l]):[op,l],[a,b]=GEN[m][k](),h=op===5?(l<3?1:l===3?0:rnd(0,1)):undefined,key=a+'x'+m+'x'+b+'x'+h;
+  if(S.seen.includes(key)||(op===6&&(a<2||b<2)))continue;
+  S.seen.push(key);
+  const c=[a+b,a-b,a*b,a/b][m],q={a,b,m,c,r:h===undefined?c:h?b:a,h,k:op===4?m+'-'+k:op+'-'+l};
+  if(op===6)do q.s=rnd(0,T.en.tale[m].length-1);while(S.q&&S.q.m===m&&S.q.s===q.s);
+  return q;
  }
  S.seen=[];return make(op,l);
 }
 /*END*/
+/* ---------- reading tasks (German) ---------- */
+/* typ: bild (text, 3 pictures), jn (yes/no), teile (tap in order), frag (story) */
+const opts=(right,wrong)=>{const o=mix([[right,1],...wrong.map(w=>[w,0])]);return{opts:o.map(x=>x[0]),right:o.findIndex(x=>x[1])}};
+const three=a=>{const m=mix(a).slice(0,3);return[m[0],m.slice(1)]};
+function scenePic(i){
+ const k=rnd(0,3);
+ if(i%4===0){const[f,[g]]=three(FARBE),[o,[p]]=three(NEBEN);
+  return{text:`Der ${f[0]} Di|no steht ne|ben ${o[0]}.`,...opts(bild({k,c:f[1],obj:[o[1]]}),[bild({k,c:g[1],obj:[o[1]]}),bild({k,c:f[1],obj:[p[1]]})])}}
+ if(i%4===1){const[h,r]=three(KOPF),c=any(FARBE)[1];return{text:`Der Di|no trägt ${h[0]}.`,...opts(bild({k,c,hat:h[1]}),r.map(x=>bild({k,c,hat:x[1]})))}}
+ if(i%4===2){const[z,[y]]=three(ZAHL),[w,[v]]=three(WETTER);
+  return{text:`${z[0]} Di|nos spie|len ${w[0]}.`,...opts(bild({n:z[1],sky:w[1]}),[bild({n:y[1],sky:w[1]}),bild({n:z[1],sky:v[1]})])}}
+ const[a,[b,d]]=three(HAT),c=any(FARBE)[1];
+ return{text:`Der Di|no hat ${a[0]} und ${b[0]}.`,...opts(bild({k,c,obj:[a[1],b[1]]}),[bild({k,c,obj:[a[1],d[1]]}),bild({k,c,obj:[d[1],b[1]]})])};
+}
+function readingTasks(l){
+ const W=Object.keys(WORT);
+ if(l===0)return mix(W).slice(0,N).map(w=>{const r=mix(W.filter(x=>x!==w)),near=r.filter(x=>x[0]===w[0]);
+  return{typ:'bild',frage:'Welches Bild passt zum Wort?',text:WORT[w][0]+' '+WORT[w][1],...opts(icon(w),[...near,...r.filter(x=>x[0]!==w[0])].slice(0,2).map(icon))}});
+ if(l===1)return mix(W.filter(w=>WORT[w][1].includes('|'))).slice(0,N).sort((a,b)=>WORT[a][1].split('|').length-WORT[b][1].split('|').length).map(w=>{
+  const p=WORT[w][1].split('|'),x=any(['mo','lu','fi','ro','sa','be'].filter(s=>!p.some(q=>q.toLowerCase()===s)));
+  return{typ:'teile',frage:'Tippe die Silben an. Eine bleibt übrig.',icon:icon(w),teile:p,opts:mix([...p,x]),art:WORT[w][0],sep:''}});
+ if(l===2)return[...Array(N).keys()].map(i=>({typ:'bild',frage:'Welches Bild passt zum Satz?',...scenePic(i)}));
+ if(l===3)return mix(STIMMT).slice(0,N).map(s=>({typ:'jn',frage:'Stimmt das?',text:s[0],opts:['Ja','Nein'],right:s[1]?0:1}));
+ if(l===4)return mix(SATZ).slice(0,N).sort((a,b)=>a.split(' ').length-b.split(' ').length).map(s=>{const p=s.split(' ');let o;do o=mix(p);while(o.join()===p.join());return{typ:'teile',frage:'Tippe die Wörter in der richtigen Reihenfolge an.',teile:p,opts:o,sep:' '}});
+ const a=[sv.story%STORY.length,(sv.story+1)%STORY.length];sv.story=(sv.story+2)%STORY.length;save();
+ return a.flatMap(i=>STORY[i].q.map(q=>({typ:'frag',story:i,q:q[0],...opts(q[1][0],q[1].slice(1))})));
+}
+function slots(){
+ const q=S.q;
+ $('text').innerHTML=(q.icon||'')+(q.art?q.art+' ':'')+q.teile.map((p,i)=>i<S.pos?(q.sep?silben(p):`<span class="w"><i class="s${i%2}">${p}</i></span>`):'<span class="slot"></span>').join(q.sep);
+}
+function drawReading(){
+ const q=S.q,tale=q.typ==='frag';S.pos=0;
+ $('frage').textContent=q.frage||'';$('frage').hidden=tale;$('text').className=tale?'lang':'';$('opts').className=q.typ;
+ if(q.typ==='teile')slots();
+ else $('text').innerHTML=tale?`<h2>${esc(STORY[q.story].t)}</h2>${silben(STORY[q.story].x)}`:silben(q.text);
+ $('opts').innerHTML=(tale?`<div class="quest">${plain(q.q)}</div>`:'')+q.opts.map((o,i)=>`<button data-i="${i}" ${q.typ==='bild'?`aria-label="Bild ${i+1}"`:''}>${q.typ==='bild'?o:silben(o)}</button>`).join('');
+ if(!(tale&&S.n%4))$('panel').scrollTop=0;
+}
+function pick(b){
+ if(S.mode!=='ask'||b.disabled)return;
+ const q=S.q,i=+b.dataset.i,parts=q.typ==='teile';
+ if(!(parts?q.opts[i]===q.teile[S.pos]:i===q.right)){
+  S.miss++;S.help=true;wob=1;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');if(!parts)b.disabled=true;
+  if(S.two){S.turn=1-S.turn;turn()}
+  say(S.two?t().steal(S.turn):t().rno[S.miss>1?1:0],3);return;
+ }
+ if(parts){b.disabled=true;S.pos++;slots();tone(420+60*S.pos,0,.1);if(S.pos===q.teile.length)hatch(2.4)}
+ else{b.classList.add('ok');hatch()}
+}
 function addNest(i){
  const e=g('nests',`<ellipse cy="4" rx="58" ry="10" fill="#a56c1f" opacity=".5"/><g class="egg">${i===N-1?GOLD:eggPic(KIND[i].c[0])}</g><path d="M-52-20Q0 2 52-20 48 8 28 8H-28Q-48 8-52-20Z" fill="#8a5524"/><path d="M-50-14 30 4M-30-9 46-8M-40 2 48-16M-10 6 50-6" stroke="#c28a45" stroke-width="4" stroke-linecap="round"/>`);
  nest={e,egg:e.querySelector('.egg'),x:0};nests.push(nest);
@@ -330,34 +421,66 @@ const clear=()=>{wearHat();nests.forEach(n=>n.e.remove());babies.forEach(b=>b.e.
 function burst(x,y,n,cols){if(calm)return;for(let i=0;i<n;i++){const e=g('bits',`<rect x="-5" y="-4" width="10" height="8" rx="2" fill="${any(cols)}"/>`);bits.push({e,x,y,vx:rnd(-220,220),vy:rnd(-460,-150),r:rnd(0,360),life:1.8})}}
 
 /* ---------- flow ---------- */
-function show(v){S.view=v;for(const i of['menu','play','end'])$(i).hidden=i!==v;$('dress').hidden=v!=='dress';fit();$('title').hidden=v!=='menu';$('home').hidden=v==='menu';$('prog').style.visibility=v==='menu'||v==='dress'?'hidden':'';texts()}
+function show(v){S.view=v;const rp=v==='play'&&reading();$('mathP').hidden=rp;$('readP').hidden=!rp;$('app').classList.toggle('lesen',rp);for(const i of['menu','play','end','parents'])$(i).hidden=i!==v;$('app').classList.toggle('par',v==='parents');if(v==='parents')parents();$('dress').hidden=v!=='dress';fit();$('title').hidden=v!=='menu';$('home').hidden=v==='menu';$('prog').style.visibility=v==='menu'||v==='dress'?'hidden':'';texts()}
+function lvPic(i){
+ const x=t(),signs=l=>[...new Set(l.map(p=>x.op[p[0]]))].join(' ');
+ if(sv.op===4)return signs(MIX[i]);
+ if(sv.op===6)return signs(TALE[i]);
+ if(sv.op===5){const[a,m,b]=HOLE_EX[i];return`${a||'?'} ${x.op[m]} ${b||'?'}`}
+ return EX[sv.op][i].join(` ${x.op[sv.op]} `);
+}
+/* the sum with its gap: what stands before and after the answer box */
+const sides=q=>{const o=t().op[q.m];return q.h===0?['',`${o} ${q.b} = ${q.c}`]:q.h===1?[`${q.a} ${o}`,`= ${q.c}`]:[`${q.a} ${o} ${q.b} =`,'']};
+function parents(){
+ const x=t(),sk=Object.entries(st.skill),n=sk.reduce((s,[,v])=>s+v[0],0),ok=sk.reduce((s,[,v])=>s+v[1],0);
+ $('parT').textContent=x.par;$('parSum').textContent=n?x.parSum(n,Math.round(ok/n*100)):x.none;
+ for(const i of['skillT','skills','wipe'])$(i).hidden=!n;
+ for(const i of['hardT','hardP','hard'])$(i).hidden=!sk.some(([k])=>k[0]!=='r');
+ const hard=Object.entries(st.sums).sort(([,a],[,b])=>b[1]-a[1]||b[1]/b[0]-a[1]/a[0]).slice(0,16);
+ $('hardT').textContent=x.hard;$('hardP').textContent=hard.length?x.hardP:x.noHard;
+ $('hard').innerHTML=hard.map(([k,v])=>{const[a,m,b,h]=k.split('|'),c=[+a+ +b,a-b,a*b,a/b][m],gap=s=>`<u>${s}</u>`;return`<span>${h==='0'?gap(a):a} ${x.op[m]} ${h==='1'?gap(b):b} = ${h===''?gap(c):c}<small>${x.helped(v[1],v[0])}</small></span>`}).join('');
+ $('skillT').textContent=x.skill;
+ $('skills').innerHTML=sk.sort(([,a],[,b])=>a[1]/a[0]-b[1]/b[0]).map(([k,v])=>{const[o,l]=k.split('-');return`<span>${o==='r'?x.topics[1]+': '+x.rlv[l][0]:x.ops[o]+': '+x.lv[o][l]}</span><i><b style="width:${v[1]/v[0]*100}%"></b></i><em>${v[1]}/${v[0]}</em>`}).join('');
+ $('parNote').textContent=x.note;$('parOk').textContent=x.back;$('wipe').textContent=x.wipe;$('wipe').dataset.sure='';
+}
 function texts(){
  const x=t();document.documentElement.lang=sv.lang;$('title').textContent=x.title;$('hintB').textContent=x.hint;$('lang').textContent=sv.lang==='de'?'EN':'DE';$('lang').setAttribute('aria-label',sv.lang==='de'?'Switch to English':'Auf Deutsch umschalten');
- $('lv').innerHTML=x.lv[sv.op].map((s,i)=>`<button data-l="${i}"><b>${sv.op===4?[...new Set(MIX[i].map(p=>x.op[p[0]]))].join(' '):EX[sv.op][i].join(` ${x.op[sv.op]} `)}</b>${s}${sv.done[sv.op+'-'+i]?STAR:''}</button>`).join('');
+ const rt=sv.topic===1,menu=S.view==='menu';
+ $('topics').innerHTML=x.topics.map((s,i)=>`<button data-t="${i}" aria-pressed="${sv.topic===i}">${s}</button>`).join('');
+ $('ops').hidden=rt;$('lv').className=rt?'words':'';$('pdf').hidden=!rt;$('pdf').textContent=x.pdf;
+ $('app').classList.toggle('bunt',sv.silb);$('silb').hidden=!(S.view==='play'&&reading());$('silb').setAttribute('aria-label',x.silb);$('silb').setAttribute('aria-pressed',sv.silb);
+ if(rt)$('lv').innerHTML=x.rlv.map((s,i)=>`<button data-l="${i}"><b>${s[0]}</b>${s[1]}${sv.done['r-'+i]?STAR:''}</button>`).join('');
+ else $('lv').innerHTML=x.lv[sv.op].map((s,i)=>`<button data-l="${i}"><b>${lvPic(i)}</b>${s}${sv.done[sv.op+'-'+i]?STAR:''}</button>`).join('');
  $('dressT').textContent=x.mine;$('dressN').textContent=`${sv.dinos}/${HERO.length}`;$('dressB').firstChild.innerHTML=heroPic(HERO[sv.dino]);
  if(S.view==='dress'){
   $('dinos').innerHTML=HERO.map((h,i)=>`<button data-d="${i}" aria-label="${i<sv.dinos?x.name[h.name]:'?'}" aria-pressed="${sv.dino===i}" ${i>=sv.dinos?'disabled':''}><svg viewBox="-135 -210 260 215">${heroPic(h)}</svg></button>`).join('');
   $('hats').innerHTML=HATS.map((h,i)=>`<button data-h="${i}" aria-label="${i+1}" aria-pressed="${sv.hat===i}" ${i>=sv.hats?'disabled':''}><svg viewBox="-46 -62 92 74">${i<sv.hats?h:'<text y="0" text-anchor="middle" font-size="46" font-weight="800" fill="#6fa398">?</text>'}</svg></button>`).join('');
  }
- $('ops').innerHTML=x.ops.map((s,i)=>`<button data-o="${i}" aria-label="${s}" aria-pressed="${sv.op===i}">${x.op[i]||s}</button>`).join('');
- $('lang').hidden=S.view!=='menu';$('world').hidden=S.view!=='menu'&&S.view!=='dress';$('wName').textContent=x.worlds[sv.world];$('wPrev').setAttribute('aria-label',x.prev);$('wNext').setAttribute('aria-label',x.nxt);$('full').setAttribute('aria-label',x.full);$('nextL').textContent=x.nextL;$('nextL').hidden=S.lvl>4;
+ $('ops').innerHTML=x.ops.map((s,i)=>`<button data-o="${i}" aria-label="${s}" aria-pressed="${sv.op===i}">${x.op[i]||(i===4?s:i===5?'?':BOOK)}</button>`).join('');
+ $('lang').hidden=!menu;$('world').hidden=S.view!=='menu'&&S.view!=='dress';$('wName').textContent=x.worlds[sv.world];$('wPrev').setAttribute('aria-label',x.prev);$('wNext').setAttribute('aria-label',x.nxt);$('full').setAttribute('aria-label',x.full);$('nextL').textContent=x.nextL;$('nextL').hidden=S.lvl>4;
  $('wave').style.display=sv.snd?'':'none';$('mute').style.display=sv.snd?'none':'';$('snd').setAttribute('aria-pressed',sv.snd);
- $('prog').innerHTML=KIND.map((k,i)=>`<svg viewBox="-32 -80 64 82"><g opacity="${i<S.n?1:.45}">${i<S.n?`<path d="${EGG}" fill="${k.c[0]}"/><path d="M-14-38l10 12 20-26" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="${EGG}" fill="#fff"/>`}</g></svg>`).join('');
- $('endT').textContent=x.endT;$('endP').textContent=S.won?x.newDino(x.name[HERO[S.won].name]):x.noHat(sv.total);$('again').textContent=x.again;$('other').textContent=x.other;
+ $('twoB').textContent=x.two;$('twoB').setAttribute('aria-pressed',sv.two);$('parB').textContent=x.par;$('readB').setAttribute('aria-label',x.read);
+ $('duo').hidden=S.view!=='play'||!S.two;[...$('duo').children].forEach((e,i)=>{e.textContent=`${x.player(i)}: ${S.who.filter(w=>w===i).length}`;e.className=i===S.turn?'on':''});
+ $('prog').innerHTML=KIND.map((k,i)=>`<svg viewBox="-32 -80 64 82"><g opacity="${i<S.n?1:.45}">${i<S.n?`<path d="${EGG}" fill="${S.two?['#b8330f','#1f5fc0'][S.who[i]]:k.c[0]}"/><path d="M-14-38l10 12 20-26" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="${EGG}" fill="#fff"/>`}</g></svg>`).join('');
+ $('endT').textContent=x.endT;$('endP').textContent=(S.two?x.score(S.who.filter(w=>!w).length,S.who.filter(w=>w).length)+' ':'')+(S.won?x.newDino(x.name[HERO[S.won].name]):S.two?'':x.noHat(sv.total));$('again').textContent=x.again;$('other').textContent=x.other;
  if(S.view==='play'&&S.q)ask();
 }
 function ask(){
  const q=S.q,on=S.mode==='ask';
- $('q').textContent=`${q.a} ${t().op[q.m]} ${q.b} =`;$('ans').textContent=S.buf||'?';
+ if(reading()){$('opts').style.opacity=S.mode==='walk'?.45:1;return}
+ const tale=q.s!==undefined,[pre,post]=tale&&!S.help?['','']:sides(q); /* a story shows its sum only as a hint */
+ $('story').hidden=!tale;$('readB').hidden=!talk;if(tale)$('tale').textContent=t().tale[q.m][q.s](q.a,q.b);
+ $('q').textContent=pre;$('q2').textContent=post;$('q2').hidden=!post;$('q').hidden=!pre;$('sum').className=post?'long':'';$('ans').textContent=S.buf||'?';
  $('sum').style.opacity=S.mode==='walk'?.35:1;$('hintB').disabled=!on;
 }
 function next(){
  if(S.n>=N)return finish();
  const again=S.redo.findIndex(q=>q.due<=S.n);
- S.q=again<0?make(S.op,S.lvl):S.redo.splice(again,1)[0];S.buf='';S.miss=0;S.mode='walk';left=calm?0:Math.max(420,W-dx());$('hint').hidden=true;addNest(S.n);say('');ask();if(S.n===N-1)say(t().gold,3);
+ S.q=reading()?S.list[S.n]:again<0?make(S.op,S.lvl):S.redo.splice(again,1)[0];S.buf='';S.miss=0;S.help=false;S.mode='walk';hush();if(S.two){if(S.n)S.turn=1-S.who[S.n-1];turn()}left=calm?0:Math.max(420,W-dx());$('hint').hidden=true;addNest(S.n);if(reading())drawReading();say(S.two?t().turn(S.turn):'',3);ask();if(S.n===N-1)say(t().gold,3);
 }
-function leave(){if(S.mode==='party')setWorld(sv.world+1);setHero()}
-function start(op,l){clear();leave();save();Object.assign(S,{op,lvl:l,n:0,seen:[],redo:[],won:0,hatAt:rnd(2,5)});show('play');next();tone(440,0,.1);tone(660,.1,.15)}
+function turn(){setHero(S.turn?HERO2:undefined);texts()}
+function leave(){hush();if(S.mode==='party')setWorld(sv.world+1);setHero()}
+function start(op,l){clear();leave();save();Object.assign(S,{op,lvl:l,n:0,seen:[],redo:[],won:0,hatAt:rnd(2,5),q:null,two:sv.two,turn:0,who:[]});if(reading())S.list=readingTasks(l).map(q=>({...q,k:'r-'+l}));show('play');next();tone(440,0,.1);tone(660,.1,.15)}
 function menu(){clear();leave();save();S.mode='idle';S.n=0;say('');show('menu')}
 function finish(){
  S.mode='party';sv.done[S.op+'-'+S.lvl]=1;wearHat();if(sv.dinos<HERO.length){S.won=sv.dino=sv.dinos++}save();say('');show('end');
@@ -369,13 +492,29 @@ function groups(n,size){ /* n boxes with size dots each */
   for(let k=0;k<size;k++)s+=`<circle cx="${x+12+Math.floor(k/5)*14}" cy="${14+k%5*14}" r="5.5" fill="${i%2?'#2f74d8':'#f2603c'}"/>`}
  const W=n*(w+6)-2;return `<svg width="${W}" height="${h+4}" viewBox="0 0 ${W} ${h+4}">${s}</svg>`;
 }
+const line=l=>'<div>'+l.map(x=>`<span>${x}</span>`).join(' ')+'</div>';
+/* a missing number: show the parts, then turn the sum around */
+function holeHint(deep){
+ const{a,b,m,c,h}=S.q,o=t().op;
+ if(m===2)return groups(a,b)+(deep?line([`${c} ${o[3]} ${h?a:b} = ?`]):'');
+ const add=m===1&&h===0,all=m?a:c,part=add?c:m?c:h?a:b,flip=line([add?`${c} + ${b} = ?`:`${all} − ${part} = ?`]);
+ if(all>20)return flip+(deep?plainHint(add?c:all,add?b:part,add?0:1,true):'');
+ let s='';
+ for(let i=0;i<all;i++)s+=`<circle cx="${12+Math.floor(i/5)*20+(i>9?10:0)}" cy="${12+i%5*18}" r="7" ${i<part?'fill="#f2603c"':add?'fill="#2f74d8"':'fill="none" stroke="#2f74d8" stroke-width="2.500" stroke-dasharray="4 3"'}/>`;
+ return`<svg width="96" height="96" viewBox="0 0 96 96">${s}</svg>`+(deep?flip:'');
+}
 function hint(deep){
+ S.help=true;ask();
+ if(S.q.h!==undefined){$('hint').innerHTML=holeHint(deep);$('hint').hidden=false;return}
  if(S.q.m>1){
   const{a,b,m,r}=S.q,o=t().op[2],n=m===2?a:r;let h=groups(n,b);
   if(deep)h+='<div><span>'+(m===3?(n>10?`10 ${o} ${b} = ${10*b}</span> <span>`:'')+`? ${o} ${b} = ${a}`:a>10?`10 ${o} ${b} = ${10*b}</span> <span>${a-10} ${o} ${b} = ${(a-10)*b}</span> <span>${10*b} + ${(a-10)*b} = ?`:a===2?`${b} + ${b} = ?`:`${a-1} ${o} ${b} = ${r-b}</span> <span>${r-b} + ${b} = ?`)+'</span></div>';
   $('hint').innerHTML=h;$('hint').hidden=false;return;
  }
- const{a,b,m}=S.q,A=a-a%10,u=a%10,B=b-b%10,v=b%10;let h='';
+ $('hint').innerHTML=plainHint(S.q.a,S.q.b,S.q.m,deep);$('hint').hidden=false;
+}
+function plainHint(a,b,m,deep){
+ const A=a-a%10,u=a%10,B=b-b%10,v=b%10;let h='';
  if(!m){let x=4,s='';const put=(n,c)=>{for(let i=0;i<Math.floor(n/10);i++){for(let k=0;k<10;k++)s+=`<rect x="${x}" y="${4+k*9}" width="10" height="8" rx="2" fill="${c}"/>`;x+=14}x+=5;for(let i=0;i<n%10;i++)s+=`<circle cx="${x+6+Math.floor(i/5)*15}" cy="${86-i%5*15}" r="6" fill="${c}"/>`;x+=n%10>5?30:n%10?15:0};
   put(a,'#f2603c');x+=10;s+=`<path d="M${x} 49h18M${x+9} 40v18" stroke="#173b34" stroke-width="5" stroke-linecap="round"/>`;x+=30;put(b,'#2f74d8');
   h=`<svg width="${x+4}" height="96" viewBox="0 0 ${x+4} 96">${s}</svg>`}
@@ -389,8 +528,8 @@ function hint(deep){
  else if(!B)u<v?st.push(`${a} − ${u} = ${A}`,last(A,v-u,'−')):st.push(`${u} − ${v} = ${u-v}`,last(A,u-v,'+'));
  else if(v)st.push(`${a} − ${B} = ${a-B}`,last(a-B,v,'−'));
  else st.push(`${A} − ${B} = ${A-B}`,last(A-B,u,'+'));
- if(st.length&&(deep||m&&a>20))h+='<div>'+st.map(x=>`<span>${x}</span>`).join(' ')+'</div>';
- $('hint').innerHTML=h;$('hint').hidden=false;
+ if(st.length&&(deep||m&&a>20))h+=line(st);
+ return h;
 }
 function press(k){
  if(S.mode!=='ask')return;
@@ -399,21 +538,24 @@ function press(k){
  else if(S.buf.length<3)S.buf+=k;
  tone(k==='del'?300:420+20*k,0,.06,'sine',.1);ask();
 }
+function hatch(pause=1.7){
+ S.mode='hatch';wait=pause;const i=S.n++;sv.total++;if(S.two)S.who.push(S.turn);else record(S.q,!S.help);hush();save();$('hint').hidden=true;
+ nest.egg.innerHTML='';
+ const fresh=sv.hats<HATS.length,hat=i===S.hatAt?(fresh?sv.hats++:rnd(0,HATS.length-1)):-1,who=i===N-1&&sv.dinos<HERO.length?HERO[sv.dinos]:KIND[i];
+ addBaby(i,ex(),who,hat);save();
+ if(hat>=0&&fresh){wait=2.8;fly={i:hat,t:0,e:g('bits',HATS[hat])}}
+ if(i===N-1)wait=2.4;
+ burst(ex(),G-50+gy(ex()),22,['#fff6dc','#ead9ac',KIND[i].c[0]]);jump=1;good();
+ texts();say(fly?t().hat:`${any(t().yes)} ${t().name[who.name??who.k]}`);
+}
 function check(){
  if(!S.buf)return;
- if(+S.buf===S.q.r){
-  S.mode='hatch';wait=1.7;const i=S.n++;sv.total++;save();$('hint').hidden=true;
-  nest.egg.innerHTML='';
-  const fresh=sv.hats<HATS.length,hat=i===S.hatAt?(fresh?sv.hats++:rnd(0,HATS.length-1)):-1,who=i===N-1&&sv.dinos<HERO.length?HERO[sv.dinos]:KIND[i];
-  addBaby(i,ex(),who,hat);save();
-  if(hat>=0&&fresh){wait=2.8;fly={i:hat,t:0,e:g('bits',HATS[hat])}}
-  if(i===N-1)wait=2.4;
-  burst(ex(),G-50+gy(ex()),22,['#fff6dc','#ead9ac',KIND[i].c[0]]);jump=1;good();
-  texts();say(fly?t().hat:`${any(t().yes)} ${t().name[who.name??who.k]}`);
- }else{
-  if(!S.miss)S.redo.push({...S.q,due:S.n+2}); /* a missed sum comes back two eggs later */
+ if(+S.buf===S.q.r)hatch();
+ else{
+  if(!S.miss&&!S.two)S.redo.push({...S.q,due:S.n+2}); /* a missed sum comes back two eggs later */
   S.miss++;S.buf='';wob=1;bad();ask();const e=$('ans');e.classList.remove('no');void e.offsetWidth;e.classList.add('no');
-  say(t().no[S.miss>1?1:0],3);hint(S.miss>1);
+  if(S.two){S.turn=1-S.turn;turn()}
+  say(S.two?t().steal(S.turn):t().no[S.miss>1?1:0],3);hint(S.miss>1);
  }
 }
 
@@ -421,7 +563,7 @@ function check(){
 function frame(now){
  const d=Math.min(.05,(now-last)/1000||0);last=now;const walk=S.mode==='walk'||(S.mode==='idle'&&!calm);
  if(walk){const v=S.mode==='walk'?Math.min(left,340*d):70*d;scroll+=v;phase+=d*(S.mode==='walk'?13:5);left-=v;nests.forEach(n=>{if(n!==nest)n.x-=v});
-  if(S.mode==='walk'&&left<=.01){S.mode='ask';ask();if(!S.n)say(t().go)}}
+  if(S.mode==='walk'&&left<=.01){S.mode='ask';ask();if(!S.n&&!S.two)say(reading()?t().rgo:t().go)}}
  if(nest)nest.x=ex()+(S.mode==='walk'?left:0);
  if(S.mode==='hatch'&&(wait-=d)<=0)next();
  if(sayT>0&&(sayT-=d)<=0)say('');
@@ -448,11 +590,18 @@ function frame(now){
 /* ---------- input ---------- */
 $('pad').innerHTML=['1','2','3','4','5','del','6','7','8','9','0','ok'].map(k=>`<button data-k="${k}" class="${k}" ${k==='del'?'aria-label="Delete"':''}>${k==='del'?'⌫':k==='ok'?'OK':k}</button>`).join('');
 $('pad').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
-$('lv').onclick=e=>{const b=e.target.closest('button');if(b)start(sv.op,+b.dataset.l)};
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b)start(sv.topic===1?'r':sv.op,+b.dataset.l)};
+$('topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;sv.topic=+b.dataset.t;save();texts();$('topics').children[sv.topic].focus({preventScroll:true});tone(440+sv.topic*120,0,.1)};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(b)pick(b)};
+$('silb').onclick=()=>{sv.silb=!sv.silb;save();texts()};
 $('hats').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.h;sv.hat=sv.hat===i?-1:i;save();setHero();texts();$('hats').children[i].focus({preventScroll:true});jump=1;tone(600,0,.12)};
 $('dinos').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.d;sv.dino=i;save();setHero();texts();$('dinos').children[i].focus({preventScroll:true});say(t().name[HERO[i].name],2);jump=1;roar()};
 $('dressB').onclick=()=>show('dress');$('dressOk').onclick=()=>{say('');show('menu')};
 $('hintB').onclick=()=>{if(S.mode==='ask')hint(!$('hint').hidden||S.miss>1)};
+$('twoB').onclick=()=>{sv.two=!sv.two;save();texts();tone(sv.two?660:440,0,.1)};
+$('readB').onclick=()=>read($('tale').textContent);
+$('parB').onclick=()=>show('parents');$('parOk').onclick=()=>show('menu');
+$('wipe').onclick=()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure='1';b.textContent=t().sure;return}st={skill:{},sums:{}};saveSt();parents()};
 $('home').onclick=menu;$('other').onclick=menu;$('again').onclick=()=>start(S.op,S.lvl);$('nextL').onclick=()=>start(S.op,S.lvl+1);
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;sv.op=+b.dataset.o;save();texts();$('ops').children[sv.op].focus({preventScroll:true});tone(440+sv.op*70,0,.1)};
 $('wPrev').onclick=()=>{setWorld(sv.world-1);save();tone(420,0,.1)};$('wNext').onclick=()=>{setWorld(sv.world+1);save();tone(520,0,.1)};
@@ -467,18 +616,11 @@ $('snd').onclick=()=>{sv.snd=!sv.snd;save();texts();tone(660)};
 svg.onclick=()=>{if(jump<=0){jump=1;roar()}};
 addEventListener('keydown',e=>{
  if(S.view!=='play'||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(reading()){const b=/^[1-9]$/.test(e.key)&&$('opts').querySelectorAll('button')[e.key-1];if(b)pick(b);return}
  if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');
  else if(e.key==='Enter'&&!e.target.closest('#top,#hintB')){e.preventDefault();if(!e.repeat)press('ok')}
 });
-function boot(d){
- setWorld(sv.world|0);if(!HERO[sv.dino])sv.dino=0;setHero();
- if(d&&d.view==='play'&&d.q){if(d.op===undefined){const o=[[0,2],[0,3],[0,4],[4,1],[2,2],[3,2]][d.lvl]||[0,2];d={...d,op:o[0],lvl:o[1]}}Object.assign(S,d,{mode:'ask'});for(let i=0;i<S.n;i++)addBaby(i,-100);if(S.n<N){addNest(S.n);show('play')}else finish()}
- else show('menu');
- requestAnimationFrame(frame);
-}
-const hot=window.claude?.hot;
-hot?.snapshot?.(()=>{const{view,op,lvl,n,q,buf,miss,seen,redo,hatAt}=S;if(S.mode==='hatch'&&n<N)return{view,op,lvl,n,q:make(op,lvl),buf:'',miss:0,seen,redo,hatAt};return{view,op,lvl,n,q,buf,miss,seen,redo,hatAt}});
-hot?.ready?hot.ready(boot):boot(hot?.data);
+setWorld(sv.world|0);if(!HERO[sv.dino])sv.dino=0;setHero();show('menu');requestAnimationFrame(frame);
 }
 </script>
 <script>
