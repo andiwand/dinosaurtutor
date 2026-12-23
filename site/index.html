@@ -49,6 +49,7 @@ h1{position:absolute;top:60px;left:12px;right:12px;margin:0;text-align:center;fo
   <button id="silb"><span class="bunt"><i class="s0" style="font-style:normal">Sil</i><i class="s1" style="font-style:normal">ben</i></span></button>
   <button id="lang">DE</button>
   <button id="full" hidden><svg width="22" height="22" viewBox="0 0 24 24" style="display:block;margin:auto"><path id="fullP" fill="none" stroke="#173b34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="mus"><svg width="22" height="22" viewBox="0 0 24 24" style="display:block;margin:auto"><path d="M9 18V5l11-2v13" fill="none" stroke="#173b34" stroke-width="3" stroke-linejoin="round"/><ellipse cx="6" cy="18" rx="4" ry="3.200" fill="#173b34"/><ellipse cx="17" cy="16" rx="4" ry="3.200" fill="#173b34"/><path id="musOff" d="M3 3 21 21" stroke="#f2603c" stroke-width="3.500" stroke-linecap="round"/></svg></button>
   <button id="snd" aria-label="Sound"><svg width="24" height="22" viewBox="0 0 26 24" style="display:block;margin:auto"><path d="M3 9h5l6-5v16l-6-5H3z" fill="#173b34"/><path id="wave" d="M18 8q3 4 0 8M21 5q5 7 0 14" fill="none" stroke="#173b34" stroke-width="2.5" stroke-linecap="round"/><path id="mute" d="M18 9l6 6M24 9l-6 6" stroke="#f2603c" stroke-width="3" stroke-linecap="round"/></svg></button>
  </div>
  <h1 id="title">Hatch the dino eggs</h1>
@@ -64,6 +65,7 @@ h1{position:absolute;top:60px;left:12px;right:12px;margin:0;text-align:center;fo
 #topics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 #topics button{height:48px;font-size:20px;font-weight:800;background:#2a6d60;color:var(--key);box-shadow:0 4px 0 #082b25}
 #topics button[aria-pressed=true]{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #c08d15}
+#lv button:disabled{background:#1d574c;color:#8fbdb0;box-shadow:none;cursor:default}#lv button:disabled b{color:#8fbdb0}#lv .lock{width:20px;top:6px;right:6px}
 #lv.words b{font-size:clamp(15px,4.4vw,21px)}
 #pdf{display:block;width:max-content;max-width:100%;margin:12px auto 0;padding:8px 18px;border-radius:16px;background:var(--key);color:var(--ink);text-decoration:none;box-shadow:0 4px 0 #cdb987}
 #frage{font-size:18px}
@@ -120,7 +122,8 @@ h1{position:absolute;top:60px;left:12px;right:12px;margin:0;text-align:center;fo
 #parents p{text-align:left;margin:0 0 8px}#parents .soft{color:#a9cfc4;font-size:15px}
 #hard{display:flex;flex-wrap:wrap;gap:8px}#hard span{background:var(--key);color:var(--ink);border-radius:12px;padding:6px 12px;font-size:19px;font-weight:800}#hard small{display:block;font-size:14px;font-weight:600}
 #skills{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,30%) auto;gap:8px 12px;align-items:center}#skills i{height:12px;border-radius:6px;background:#2a6d60;overflow:hidden}#skills i b{display:block;height:100%;background:var(--sun)}#skills em{font-style:normal;text-align:right}
-#parOk,#wipe{padding:6px 20px;font-weight:800;margin:24px 10px 6px 0}#parOk{background:#2e9e4f;color:#fff;box-shadow:0 4px 0 #17602d}
+#wName small{opacity:.7;font-size:14px;margin-left:8px}
+#parOk,#wipe,#openB{padding:6px 20px;font-weight:800;margin:24px 10px 6px 0}#parOk{background:#2e9e4f;color:#fff;box-shadow:0 4px 0 #17602d}
 #hintB{font-size:16px;padding:0 14px;margin-left:8px;background:var(--sun);box-shadow:0 4px 0 #c08d15}
 #pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
 #pad button{height:clamp(50px,8.5vh,66px);font-size:29px;font-weight:800;padding:4px 0 0}
@@ -130,6 +133,7 @@ h1{position:absolute;top:60px;left:12px;right:12px;margin:0;text-align:center;fo
 #end{text-align:center}#end h2{font:400 34px/1.1 "Lilita One","Baloo 2",sans-serif;margin:0 0 6px;color:var(--sun)}
 #end button{padding:8px 22px;font-size:20px;margin:6px;font-weight:800}
 #nextL{background:var(--hot);color:#fff;box-shadow:0 4px 0 #a83316}
+@media(max-width:560px){#app.play #full,#app.play #mus{display:none}}
 @media(max-width:520px){#opts.frag{grid-template-columns:minmax(0,1fr);gap:8px}#opts.frag button{min-height:46px;padding:4px 10px}#opts{gap:8px}#ops{gap:6px}#ops button:nth-child(5){font-size:17px}#sum.long{font-size:32px}#story{font-size:17px}#lv{gap:9px 7px}#lv button{font-size:14px}#pad{gap:7px}#hintB{font-size:15px;padding:0 10px;margin-left:2px}}
 @media(max-height:520px) and (orientation:landscape){#app{flex-direction:row}#panel{width:46%;max-height:none;display:flex}#app.par #panel{width:100%}#app.lesen #panel{width:58%}#text{font-size:24px}#text.lang{font-size:18px}#text svg{height:60px}#topics button{height:44px;font-size:17px}#story{font-size:15px;padding:6px 8px 6px 12px;margin-bottom:8px}#ops{gap:5px}#ops button{font-size:22px;height:44px}#ops button:nth-child(5){font-size:15px}#panel section{width:100%}#lv b{font-size:18px}#lv button{font-size:13px}#sum{font-size:34px}#dressB{margin-top:10px}#dinos{grid-template-columns:repeat(4,minmax(0,1fr))}#hats{grid-template-columns:repeat(6,minmax(0,1fr))}#dinos button{height:54px}#hats button{height:44px}#dinos,#hats{margin-bottom:9px;gap:6px}h1{font-size:30px}}
 </style>
@@ -161,7 +165,7 @@ h1{position:absolute;top:60px;left:12px;right:12px;margin:0;text-align:center;fo
   <h3 id="hardT"></h3><p id="hardP" class="soft"></p><div id="hard"></div>
   <h3 id="skillT"></h3><div id="skills"></div>
   <p id="parNote" class="soft" style="margin-top:22px"></p>
-  <button id="parOk"></button><button id="wipe"></button>
+  <button id="parOk"></button><button id="openB"></button><button id="wipe"></button>
  </section>
  <section id="end" hidden>
   <h2 id="endT"></h2><p id="endP"></p>
@@ -179,14 +183,14 @@ const T={
  en:{title:'Hatch the dino eggs',ops:['Plus','Minus','Times','Divide','Mix','Missing number','Stories'],lv:[['Up to 10','Up to 20','Plus ones','No carrying','Carrying','Past 100'],['Up to 10','Up to 20','Minus ones','No borrowing','Borrowing','Past 100'],['2s','5s and 10s','3s and 4s','6s and 7s','8s and 9s','Big numbers'],['2s','5s and 10s','3s and 4s','6s and 7s','8s and 9s','Big numbers'],['Up to 10','Up to 20','With 2s','With 5s, 10s','With 3s, 4s','Expert'],['Up to 10','Up to 20','Minus','First number','Up to 100','Times'],['Up to 10','Up to 20','No carrying','Carrying','2s, 5s, 10s','3s and 4s']],worlds:['Jungle','Beach','Snow land','Canyon','Moon forest'],prev:'Previous place',nxt:'Next place',full:'Full screen',noFull:'Full screen is not possible here.',nextL:'Next level',op:['+','−','×','÷'],hint:'Hint',go:'Solve it to hatch the egg!',no:['Almost! Have another look.','Not yet. The hint can help.'],yes:['Hello, little one!','Hooray!','Super!','Roaaar!','You did it!'],name:['T. rex','Triceratops','Stegosaurus','Long-neck','Ankylosaurus','Parasaurolophus','Spinosaurus','Rainbow rex'],mine:'My dino',hat:'It brought you a hat!',gold:'The golden egg! Who is inside?',endT:'All 8 eggs hatched!',newDino:n=>`New dinosaur for you: ${n}!`,noHat:n=>`You have hatched ${n} babies so far.`,again:'Play again',other:'Menu'},
  de:{title:'Dino-Eier knacken',ops:['Plus','Minus','Mal','Geteilt','Mix','Fehlende Zahl','Geschichten'],lv:[['Bis 10','Bis 20','Plus Einer','Ohne Übertrag','Mit Übertrag','Über 100'],['Bis 10','Bis 20','Minus Einer','Ohne Übertrag','Mit Übertrag','Über 100'],['2er','5er und 10er','3er und 4er','6er und 7er','8er und 9er','Große Zahlen'],['2er','5er und 10er','3er und 4er','6er und 7er','8er und 9er','Große Zahlen'],['Bis 10','Bis 20','Mit 2er','Mit 5er, 10er','Mit 3er, 4er','Experte'],['Bis 10','Bis 20','Minus','Erste Zahl','Bis 100','Mal'],['Bis 10','Bis 20','Ohne Übertrag','Mit Übertrag','2er, 5er, 10er','3er und 4er']],worlds:['Dschungel','Strand','Schneeland','Schlucht','Mondwald'],prev:'Voriger Ort',nxt:'Nächster Ort',full:'Vollbild',noFull:'Vollbild geht hier leider nicht.',nextL:'Nächstes Level',op:['+','−','·',':'],hint:'Tipp',go:'Rechne, dann schlüpft das Ei!',no:['Fast! Schau noch einmal.','Noch nicht. Der Tipp hilft dir.'],yes:['Hallo, kleiner Dino!','Hurra!','Super!','Roaaar!','Geschafft!'],name:['T-Rex','Triceratops','Stegosaurus','Langhals','Ankylosaurus','Parasaurolophus','Spinosaurus','Regenbogen-Rex'],mine:'Mein Dino',hat:'Es hat dir einen Hut mitgebracht!',gold:'Das goldene Ei! Wer ist da drin?',endT:'Alle 8 Eier sind geschlüpft!',newDino:n=>`Neuer Dino für dich: ${n}!`,noHat:n=>`Du hast schon ${n} Babys schlüpfen lassen.`,again:'Nochmal',other:'Menü'}
 };
-Object.assign(T.en,{topics:['Math','German reading'],rlv:[['Words','Find the picture'],['Syllables','Build the word'],['Pictures','Which one fits?'],['Is it true?','Yes or no'],['Sentences','Order the words'],['Stories','Read and answer']],rgo:'Read closely to hatch the egg!',rno:['Almost! Read it once more.','Read slowly, one syllable at a time.'],pdf:'Worksheets (PDF)',silb:'Colour the syllables',two:'2 players',player:i=>`Player ${i+1}`,turn:i=>`Player ${i+1}, your turn!`,steal:i=>`Not quite. Player ${i+1}, can you do it?`,score:(a,b)=>`Player 1 hatched ${a}, player 2 hatched ${b}.`,read:'Read aloud',
+Object.assign(T.en,{worldNew:n=>`New place: ${n}!`,openB:'Open all levels and places',closeB:'Lock levels again',locked:'locked',music:'Music',topics:['Math','German reading'],rlv:[['Words','Find the picture'],['Syllables','Build the word'],['Pictures','Which one fits?'],['Is it true?','Yes or no'],['Sentences','Order the words'],['Stories','Read and answer']],rgo:'Read closely to hatch the egg!',rno:['Almost! Read it once more.','Read slowly, one syllable at a time.'],pdf:'Worksheets (PDF)',silb:'Colour the syllables',two:'2 players',player:i=>`Player ${i+1}`,turn:i=>`Player ${i+1}, your turn!`,steal:i=>`Not quite. Player ${i+1}, can you do it?`,score:(a,b)=>`Player 1 hatched ${a}, player 2 hatched ${b}.`,read:'Read aloud',
  par:'For parents',parSum:(n,p)=>`${n} tasks solved, ${p}% of them without help.`,none:'Nothing to show yet. Come back after a round.',hard:'Hard sums',hardP:'Needed a hint or a second try. A sum leaves this list after three right answers in a row.',noHard:'No hard sums right now.',helped:(k,n)=>`help ${k} of ${n} times`,skill:'Solved without help',note:'These numbers stay on this device. Two-player rounds are not counted.',wipe:'Clear numbers',sure:'Tap again to clear',back:'Back',
  tale:[
   [(a,b)=>`${a} dinos are drinking at the river. ${b} more come along. How many dinos are there now?`,(a,b)=>`A T. rex finds ${a} bones in the morning and ${b} bones in the evening. How many bones does it find?`,(a,b)=>`There are ${a} eggs in one nest and ${b} eggs in another nest. How many eggs are there in all?`,(a,b)=>`A long-neck eats ${a} leaves. Then it eats ${b} more. How many leaves does it eat?`],
   [(a,b)=>`There are ${a} eggs in the nest. ${b} of them hatch. How many eggs are left?`,(a,b)=>`${a} dinos are playing. ${b} of them go to sleep. How many dinos are still playing?`,(a,b)=>`A triceratops has ${a} berries. It eats ${b} of them. How many berries are left?`,(a,b)=>`It is ${a} steps to the volcano. You have already walked ${b} steps. How many steps are left?`],
   [(a,b)=>`There are ${a} nests. In each nest there are ${b} eggs. How many eggs are there?`,(a,b)=>`${a} dinos each carry ${b} stones. How many stones do they carry?`,(a,b)=>`A long-neck eats ${b} branches every day. How many branches does it eat in ${a} days?`],
   [(a,b)=>`You have ${a} eggs. You put ${b} eggs in each nest. How many nests do you need?`,(a,b)=>`${a} dinos want to cross the river. ${b} dinos fit on each raft. How many rafts do they need?`,(a,b)=>`There are ${a} berries. Each dino gets ${b} berries. How many dinos get some?`]]});
-Object.assign(T.de,{topics:['Rechnen','Lesen'],rlv:[['Wörter','Finde das Bild'],['Silben','Baue das Wort'],['Bilder','Welches Bild passt?'],['Stimmt das?','Ja oder nein'],['Sätze','Ordne die Wörter'],['Geschichten','Lies und antworte']],rgo:'Lies genau, dann schlüpft das Ei!',rno:['Fast! Lies noch einmal genau.','Lies ganz langsam, Silbe für Silbe.'],pdf:'Arbeitsblätter (PDF)',silb:'Silben farbig anzeigen',two:'2 Spieler',player:i=>`Spieler ${i+1}`,turn:i=>`Spieler ${i+1}, du bist dran!`,steal:i=>`Noch nicht. Spieler ${i+1}, schaffst du es?`,score:(a,b)=>`Eier von Spieler 1: ${a}, Eier von Spieler 2: ${b}.`,read:'Vorlesen',
+Object.assign(T.de,{worldNew:n=>`Neuer Ort: ${n}!`,openB:'Alle Levels und Orte öffnen',closeB:'Levels wieder sperren',locked:'gesperrt',music:'Musik',topics:['Rechnen','Lesen'],rlv:[['Wörter','Finde das Bild'],['Silben','Baue das Wort'],['Bilder','Welches Bild passt?'],['Stimmt das?','Ja oder nein'],['Sätze','Ordne die Wörter'],['Geschichten','Lies und antworte']],rgo:'Lies genau, dann schlüpft das Ei!',rno:['Fast! Lies noch einmal genau.','Lies ganz langsam, Silbe für Silbe.'],pdf:'Arbeitsblätter (PDF)',silb:'Silben farbig anzeigen',two:'2 Spieler',player:i=>`Spieler ${i+1}`,turn:i=>`Spieler ${i+1}, du bist dran!`,steal:i=>`Noch nicht. Spieler ${i+1}, schaffst du es?`,score:(a,b)=>`Eier von Spieler 1: ${a}, Eier von Spieler 2: ${b}.`,read:'Vorlesen',
  par:'Für Eltern',parSum:(n,p)=>`Gelöste Aufgaben: ${n}, davon ${p} % ohne Hilfe.`,none:'Noch nichts zu sehen. Schau nach einer Runde wieder vorbei.',hard:'Schwierige Aufgaben',hardP:'Hier war ein Tipp oder ein zweiter Versuch nötig. Nach drei richtigen Antworten in Folge verschwindet eine Aufgabe von der Liste.',noHard:'Gerade keine schwierigen Aufgaben.',helped:(k,n)=>`Hilfe bei ${k} von ${n}`,skill:'Ohne Hilfe gelöst',note:'Diese Zahlen bleiben auf diesem Gerät. Runden zu zweit zählen nicht mit.',wipe:'Zahlen löschen',sure:'Zum Löschen nochmal tippen',back:'Zurück',
  tale:[
   [(a,b)=>`${a} Dinos trinken am Fluss. ${b} weitere kommen dazu. Wie viele Dinos sind es jetzt?`,(a,b)=>`Ein T-Rex findet am Morgen ${a} Knochen und am Abend ${b} Knochen. Wie viele Knochen findet er?`,(a,b)=>`In einem Nest liegen ${a} Eier, in einem anderen Nest ${b} Eier. Wie viele Eier sind es zusammen?`,(a,b)=>`Ein Langhals frisst ${a} Blätter. Dann frisst er noch ${b} Blätter. Wie viele Blätter frisst er?`],
@@ -200,8 +204,9 @@ const MIX=[[[0,0],[1,0]],[[0,1],[1,1]],[[0,2],[1,2],[2,0],[3,0]],[[0,3],[1,3],[2
 const HOLE=[[[0,0]],[[0,1]],[[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]],[[0,2],[0,3],[1,2],[1,3]],[[2,0],[2,1],[2,2]]];
 const TALE=[[[0,0],[1,0]],[[0,1],[1,1]],[[0,3],[1,3]],[[0,4],[1,4]],[[2,0],[2,1],[3,0],[3,1]],[[2,2],[3,2]]];
 const HOLE_EX=[[7,0],[8,0],[14,1],[0,0,5],[34,0],[4,2]];
+const LOCK='<svg class="lock" viewBox="0 0 20 22" aria-hidden="true"><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#8fbdb0" stroke-width="3"/><rect x="2" y="9" width="16" height="12" rx="3" fill="#8fbdb0"/></svg>';
 const BOOK='<svg viewBox="0 0 30 26" aria-hidden="true"><path d="M15 6C11 2 6 2 2 3V21C6 20 11 20 15 24 19 20 24 20 28 21V3C24 2 19 2 15 6Z" fill="#fff6dc"/><path d="M15 6V23M6 8q3 0 5 2M6 13q3 0 5 2M24 8q-3 0-5 2M24 13q-3 0-5 2" stroke="#173b34" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-let sv={lang:(navigator.language||'').startsWith('de')?'de':'en',snd:true,hats:0,hat:-1,total:0,op:0,world:0,done:{},two:false,topic:0,silb:true,story:0};
+let sv={lang:(navigator.language||'').startsWith('de')?'de':'en',snd:true,hats:0,hat:-1,total:0,op:0,world:0,done:{},two:false,topic:0,silb:true,story:0,worlds:1,open:false,music:true};
 try{Object.assign(sv,JSON.parse(localStorage.getItem('dinoEggs')||'{}'))}catch(e){}
 /* for the parents' page. skill: '<operation>-<level>' -> [solved, solved without help]; sums: 'a|operation|b|hole' -> [solved, helped, right in a row] */
 let st={skill:{},sums:{}};
@@ -279,7 +284,7 @@ const WORLDS=[
 const tile=s=>[0,1,2].map(i=>`<g transform="translate(${i*P} 0)">${s}</g>`).join('');
 const svg=$('scene');
 svg.innerHTML=`<defs><linearGradient id="sky" x2="0" y2="1"><stop id="sk0" offset=".64"/><stop id="sk1" offset=".93"/></linearGradient><linearGradient id="rb"><stop stop-color="#8d5fe0"/><stop offset=".25" stop-color="#3f8df0"/><stop offset=".45" stop-color="#35b56a"/><stop offset=".65" stop-color="#ffc929"/><stop offset=".85" stop-color="#f2603c"/></linearGradient></defs>
-<rect y="-900" width="4000" height="${H+900}" fill="url(#sky)"/><circle id="sunC" cy="120" r="46"/><g id="far"></g><g id="ptero"><path class="wg" d="M-4-4C6-40 40-56 74-52 50-40 34-20 16 0Z"/><path d="M-34-6 8-10C22-14 30-8 44 6 26 4 18 8 4 8L-30 4-62-2-36-2Z"/></g><g id="mid"></g><g id="gnd"></g>
+<rect y="-900" width="4000" height="${H+900}" fill="url(#sky)"/><circle id="sunC" cy="120" r="46"/><g id="far"></g><g id="ptero"><path class="wg" d="M-4-4C6-40 40-56 74-52 50-40 34-20 16 0Z"/><path d="M-34-6 8-10C22-14 30-8 44 6 26 4 18 8 4 8L-30 4-62-2-36-2Z"/></g><g id="mid"></g><g id="gnd"></g><g id="peek"></g>
 <g id="nests"></g><g id="dinoS"></g><g id="row0"></g><g id="row1"></g><g id="dino"></g><g id="bits"></g><g id="wx"></g><g id="front"></g>`;
 $('dinoS').innerHTML='<ellipse rx="78" ry="9" fill="#2b1c40" opacity=".28"/>';
 let W=800;
@@ -291,15 +296,28 @@ const parts=e=>[...e.querySelectorAll('.lg')].map(e=>({e,x:+e.dataset.x,s:+e.dat
 const step=(l,ph,on,k)=>{const r=on?Math.sin(ph)*k:0;for(const g of l)tr(g.e,g.x,0,`rotate(${(r*g.s).toFixed(1)} 0 -${g.p})`)};
 
 let WD=WORLDS[0],wx=[];
+/* places and levels open up one by one; the parents' page can open them all */
+const places=()=>sv.open?WORLDS.length:sv.worlds;
+const isOpen=(op,l)=>sv.open||!l||sv.done[op+'-'+l]||sv.done[op+'-'+(l-1)];
+/* at the end of a round the next place shows at the right edge of the scene */
+let peekX=0;
+function peek(i){
+ const w={...WORLDS[i],amp:WD.amp,f:WD.f},l=W*.7,off=k=>`translate(${(l-scroll*k%P).toFixed(1)} 0)`; /* same hills as here, so the ground meets */
+ $('peek').innerHTML=`<defs><linearGradient id="sky2" x2="0" y2="1"><stop offset=".64" stop-color="${w.sky[0]}"/><stop offset=".93" stop-color="${w.sky[1]}"/></linearGradient><clipPath id="peekC"><path d="M${l+50} -900C${l+20} -500 ${l+90} -200 ${l+30} 60S${l+70} 260 ${l} ${H+160}H4000V-900Z"/></clipPath></defs>
+<g clip-path="url(#peekC)"><rect y="-900" width="4000" height="${H+900}" fill="url(#sky2)"/>${['far','mid'].map(k=>`<g transform="${off(0)}">${w[k](w)}</g>`).join('')}<g transform="translate(${(-(scroll%P)).toFixed(1)} 0)">${tile(w.gnd(w))}</g></g>
+<path d="M${l+50} -900C${l+20} -500 ${l+90} -200 ${l+30} 60S${l+70} 260 ${l} ${H+160}" fill="none" stroke="#fff6dc" stroke-width="7"/>`;
+ peekX=calm?0:W*.32;
+}
 function setWorld(i){
- sv.world=(i+WORLDS.length)%WORLDS.length;WD=WORLDS[sv.world];
+ sv.world=(i+places())%places();WD=WORLDS[sv.world];$('peek').innerHTML='';WD=WORLDS[sv.world];
  for(const k of['far','mid','gnd','front'])$(k).innerHTML=tile(WD[k](WD));
  $('sk0').setAttribute('stop-color',WD.sky[0]);$('sk1').setAttribute('stop-color',WD.sky[1]);
  $('sunC').setAttribute('fill',WD.sun);$('title').style.color=WD.h1;$('ptero').setAttribute('fill',sv.world===4?'#0f1038':'#7d4a63');
  $('wx').innerHTML='';wx=[];
  if(WD.wx&&!calm)for(let k=0;k<30;k++){const snow=WD.wx==='snow',e=g('wx',`<circle r="${snow?2+k%4:4}" fill="${snow?'#fff':'#fff28a'}"/>`);wx.push({e,x:rnd(0,3000),y:rnd(snow?-300:120,H),v:rnd(30,70),p:rnd(0,60)/10})}
- $('wName').textContent=t().worlds[sv.world];
+ placeName();
 }
+function placeName(){const n=places();$('wName').innerHTML=t().worlds[sv.world]+`<small>${n}/${WORLDS.length}</small>`;$('wPrev').hidden=$('wNext').hidden=n<2}
 const gy=x=>hill(WD,x+scroll), tilt=x=>Math.atan(slope(WD,x+scroll))*57.3*.8;
 
 /* ---------- state ---------- */
@@ -314,6 +332,45 @@ function wearHat(){if(!fly)return;fly.e.remove();sv.hat=fly.i;fly=null;save();$(
 
 let ac;
 const tone=(f,at=0,d=.14,type='triangle',v=.16,f2)=>{if(!sv.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),q=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);q.gain.setValueAtTime(v,s);q.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(q).connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}};
+/* ---------- music ---------- */
+/* A small tune per place, made on the fly: bass, plucked chords and a pentatonic melody, 8 bars of 8 notes. */
+const MAJ={ch:[[0,4,7],[-3,0,4],[-7,-3,0],[-5,-1,2]],sc:[0,2,4,7,9,12,14,16]}, MIN={ch:[[0,3,7],[-4,0,3],[-9,-5,-2],[-2,2,5]],sc:[0,3,5,7,10,12,15,17]};
+const TUNES=[
+ {bpm:104,root:60,k:MAJ,wave:'triangle',mel:'2.3.4.3.5...4...4.3.2.0.1.......2.3.4.3.5.6.5...4.3.1.2.0.......'},
+ {bpm:92,root:65,k:MAJ,wave:'sine',mel:'4..3..2.3...2...0..2..3.1.......4..3..5.4...3...2..1..2.0.......'},
+ {bpm:84,root:67,k:MAJ,wave:'sine',mel:'5...4...5.6.5...3...2...3.......5...6...7.6.5...4...3...2.......'},
+ {bpm:98,root:62,k:MIN,wave:'triangle',mel:'0.2.3...4.3.2...3.2.1...0.......0.2.3...5.4.3...2.3.1...0.......'},
+ {bpm:76,root:57,k:MIN,wave:'sine',mel:'3...5...4...3...2...3...........5...7...6...5...4...3...........'}];
+let musG,musAt=0,musN=0,musW=-1;
+const musOn=()=>sv.snd&&sv.music&&!document.hidden;
+function pluck(m,at,d,v,type){
+ const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);
+ q.gain.setValueAtTime(.0001,at);q.gain.linearRampToValueAtTime(v,at+.015);q.gain.exponentialRampToValueAtTime(.0008,at+d);
+ o.connect(q).connect(musG);o.start(at);o.stop(at+d+.02);
+}
+function playMusic(){
+ if(!ac)return;
+ if(!musG){musG=ac.createGain();musG.gain.value=0;musG.connect(ac.destination)}
+ const on=musOn();
+ /* softer during a task, almost silent while a story is read aloud */
+ musG.gain.setTargetAtTime(!on?0:talk?.speaking?.08:S.view==='play'?.45:.8,ac.currentTime,on?.3:.05);
+ if(!on||ac.state!=='running'){musAt=0;return}
+ if(musAt<ac.currentTime){musAt=ac.currentTime+.08}
+ if(musW!==sv.world){musW=sv.world;musN=0}
+ const u=TUNES[sv.world],e=30/u.bpm;
+ while(musAt<ac.currentTime+.35){
+  const i=musN++%64,b=i%8,c=u.k.ch[(i>>3)%4],r=u.root,x=u.mel[i];
+  if(b===0||b===4)pluck(r+c[b?2:0]-24,musAt,e*3.5,.13,'triangle');
+  if(b%2)pluck(r+c[(b>>1)%3],musAt,e*1.6,.035,'sine');
+  if(x!=='.')pluck(r+12+u.k.sc[+x],musAt,e*3,.06,u.wave);
+  musAt+=e;
+ }
+}
+/* browsers allow sound only after the first touch or key */
+const audio=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()};
+for(const n of['pointerup','keydown'])addEventListener(n,()=>{if(sv.snd)try{audio()}catch(e){}});
+document.addEventListener('visibilitychange',playMusic);
+setInterval(playMusic,120);
 const good=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.2));
 const bad=()=>tone(260,0,.25,'sine',.14,190);
 const roar=()=>{tone(150,0,.45,'sawtooth',.09,60);tone(95,.05,.4,'square',.04,50)};
@@ -421,7 +478,7 @@ const clear=()=>{wearHat();nests.forEach(n=>n.e.remove());babies.forEach(b=>b.e.
 function burst(x,y,n,cols){if(calm)return;for(let i=0;i<n;i++){const e=g('bits',`<rect x="-5" y="-4" width="10" height="8" rx="2" fill="${any(cols)}"/>`);bits.push({e,x,y,vx:rnd(-220,220),vy:rnd(-460,-150),r:rnd(0,360),life:1.8})}}
 
 /* ---------- flow ---------- */
-function show(v){S.view=v;const rp=v==='play'&&reading();$('mathP').hidden=rp;$('readP').hidden=!rp;$('app').classList.toggle('lesen',rp);for(const i of['menu','play','end','parents'])$(i).hidden=i!==v;$('app').classList.toggle('par',v==='parents');if(v==='parents')parents();$('dress').hidden=v!=='dress';fit();$('title').hidden=v!=='menu';$('home').hidden=v==='menu';$('prog').style.visibility=v==='menu'||v==='dress'?'hidden':'';texts()}
+function show(v){S.view=v;$('app').classList.toggle('play',v==='play');const rp=v==='play'&&reading();$('mathP').hidden=rp;$('readP').hidden=!rp;$('app').classList.toggle('lesen',rp);for(const i of['menu','play','end','parents'])$(i).hidden=i!==v;$('app').classList.toggle('par',v==='parents');if(v==='parents')parents();$('dress').hidden=v!=='dress';fit();$('title').hidden=v!=='menu';$('home').hidden=v==='menu';$('prog').style.visibility=v==='menu'||v==='dress'?'hidden':'';texts()}
 function lvPic(i){
  const x=t(),signs=l=>[...new Set(l.map(p=>x.op[p[0]]))].join(' ');
  if(sv.op===4)return signs(MIX[i]);
@@ -441,28 +498,28 @@ function parents(){
  $('hard').innerHTML=hard.map(([k,v])=>{const[a,m,b,h]=k.split('|'),c=[+a+ +b,a-b,a*b,a/b][m],gap=s=>`<u>${s}</u>`;return`<span>${h==='0'?gap(a):a} ${x.op[m]} ${h==='1'?gap(b):b} = ${h===''?gap(c):c}<small>${x.helped(v[1],v[0])}</small></span>`}).join('');
  $('skillT').textContent=x.skill;
  $('skills').innerHTML=sk.sort(([,a],[,b])=>a[1]/a[0]-b[1]/b[0]).map(([k,v])=>{const[o,l]=k.split('-');return`<span>${o==='r'?x.topics[1]+': '+x.rlv[l][0]:x.ops[o]+': '+x.lv[o][l]}</span><i><b style="width:${v[1]/v[0]*100}%"></b></i><em>${v[1]}/${v[0]}</em>`}).join('');
- $('parNote').textContent=x.note;$('parOk').textContent=x.back;$('wipe').textContent=x.wipe;$('wipe').dataset.sure='';
+ $('openB').textContent=sv.open?x.closeB:x.openB;$('parNote').textContent=x.note;$('parOk').textContent=x.back;$('wipe').textContent=x.wipe;$('wipe').dataset.sure='';
 }
 function texts(){
  const x=t();document.documentElement.lang=sv.lang;$('title').textContent=x.title;$('hintB').textContent=x.hint;$('lang').textContent=sv.lang==='de'?'EN':'DE';$('lang').setAttribute('aria-label',sv.lang==='de'?'Switch to English':'Auf Deutsch umschalten');
- const rt=sv.topic===1,menu=S.view==='menu';
+ const rt=sv.topic===1,menu=S.view==='menu',lock=i=>isOpen(rt?'r':sv.op,i)?'':`disabled aria-description="${x.locked}"`,mark=i=>isOpen(rt?'r':sv.op,i)?sv.done[(rt?'r':sv.op)+'-'+i]?STAR:'':LOCK;
  $('topics').innerHTML=x.topics.map((s,i)=>`<button data-t="${i}" aria-pressed="${sv.topic===i}">${s}</button>`).join('');
  $('ops').hidden=rt;$('lv').className=rt?'words':'';$('pdf').hidden=!rt;$('pdf').textContent=x.pdf;
  $('app').classList.toggle('bunt',sv.silb);$('silb').hidden=!(S.view==='play'&&reading());$('silb').setAttribute('aria-label',x.silb);$('silb').setAttribute('aria-pressed',sv.silb);
- if(rt)$('lv').innerHTML=x.rlv.map((s,i)=>`<button data-l="${i}"><b>${s[0]}</b>${s[1]}${sv.done['r-'+i]?STAR:''}</button>`).join('');
- else $('lv').innerHTML=x.lv[sv.op].map((s,i)=>`<button data-l="${i}"><b>${lvPic(i)}</b>${s}${sv.done[sv.op+'-'+i]?STAR:''}</button>`).join('');
+ if(rt)$('lv').innerHTML=x.rlv.map((s,i)=>`<button data-l="${i}" ${lock(i)}><b>${s[0]}</b>${s[1]}${mark(i)}</button>`).join('');
+ else $('lv').innerHTML=x.lv[sv.op].map((s,i)=>`<button data-l="${i}" ${lock(i)}><b>${lvPic(i)}</b>${s}${mark(i)}</button>`).join('');
  $('dressT').textContent=x.mine;$('dressN').textContent=`${sv.dinos}/${HERO.length}`;$('dressB').firstChild.innerHTML=heroPic(HERO[sv.dino]);
  if(S.view==='dress'){
   $('dinos').innerHTML=HERO.map((h,i)=>`<button data-d="${i}" aria-label="${i<sv.dinos?x.name[h.name]:'?'}" aria-pressed="${sv.dino===i}" ${i>=sv.dinos?'disabled':''}><svg viewBox="-135 -210 260 215">${heroPic(h)}</svg></button>`).join('');
   $('hats').innerHTML=HATS.map((h,i)=>`<button data-h="${i}" aria-label="${i+1}" aria-pressed="${sv.hat===i}" ${i>=sv.hats?'disabled':''}><svg viewBox="-46 -62 92 74">${i<sv.hats?h:'<text y="0" text-anchor="middle" font-size="46" font-weight="800" fill="#6fa398">?</text>'}</svg></button>`).join('');
  }
  $('ops').innerHTML=x.ops.map((s,i)=>`<button data-o="${i}" aria-label="${s}" aria-pressed="${sv.op===i}">${x.op[i]||(i===4?s:i===5?'?':BOOK)}</button>`).join('');
- $('lang').hidden=!menu;$('world').hidden=S.view!=='menu'&&S.view!=='dress';$('wName').textContent=x.worlds[sv.world];$('wPrev').setAttribute('aria-label',x.prev);$('wNext').setAttribute('aria-label',x.nxt);$('full').setAttribute('aria-label',x.full);$('nextL').textContent=x.nextL;$('nextL').hidden=S.lvl>4;
- $('wave').style.display=sv.snd?'':'none';$('mute').style.display=sv.snd?'none':'';$('snd').setAttribute('aria-pressed',sv.snd);
+ $('lang').hidden=!menu;$('world').hidden=S.view!=='menu'&&S.view!=='dress';placeName();$('wPrev').setAttribute('aria-label',x.prev);$('wNext').setAttribute('aria-label',x.nxt);$('full').setAttribute('aria-label',x.full);$('nextL').textContent=x.nextL;$('nextL').hidden=S.lvl>4;
+ $('musOff').style.display=sv.snd&&sv.music?'none':'';$('mus').setAttribute('aria-pressed',sv.snd&&sv.music);$('mus').setAttribute('aria-label',x.music);$('wave').style.display=sv.snd?'':'none';$('mute').style.display=sv.snd?'none':'';$('snd').setAttribute('aria-pressed',sv.snd);
  $('twoB').textContent=x.two;$('twoB').setAttribute('aria-pressed',sv.two);$('parB').textContent=x.par;$('readB').setAttribute('aria-label',x.read);
  $('duo').hidden=S.view!=='play'||!S.two;[...$('duo').children].forEach((e,i)=>{e.textContent=`${x.player(i)}: ${S.who.filter(w=>w===i).length}`;e.className=i===S.turn?'on':''});
  $('prog').innerHTML=KIND.map((k,i)=>`<svg viewBox="-32 -80 64 82"><g opacity="${i<S.n?1:.45}">${i<S.n?`<path d="${EGG}" fill="${S.two?['#b8330f','#1f5fc0'][S.who[i]]:k.c[0]}"/><path d="M-14-38l10 12 20-26" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="${EGG}" fill="#fff"/>`}</g></svg>`).join('');
- $('endT').textContent=x.endT;$('endP').textContent=(S.two?x.score(S.who.filter(w=>!w).length,S.who.filter(w=>w).length)+' ':'')+(S.won?x.newDino(x.name[HERO[S.won].name]):S.two?'':x.noHat(sv.total));$('again').textContent=x.again;$('other').textContent=x.other;
+ $('endT').textContent=x.endT;$('endP').textContent=(S.two?x.score(S.who.filter(w=>!w).length,S.who.filter(w=>w).length)+' ':'')+(S.won?x.newDino(x.name[HERO[S.won].name]):S.two||S.newW?'':x.noHat(sv.total))+(S.newW?' '+x.worldNew(x.worlds[S.nextW]):'');$('again').textContent=x.again;$('other').textContent=x.other;
  if(S.view==='play'&&S.q)ask();
 }
 function ask(){
@@ -479,11 +536,13 @@ function next(){
  S.q=reading()?S.list[S.n]:again<0?make(S.op,S.lvl):S.redo.splice(again,1)[0];S.buf='';S.miss=0;S.help=false;S.mode='walk';hush();if(S.two){if(S.n)S.turn=1-S.who[S.n-1];turn()}left=calm?0:Math.max(420,W-dx());$('hint').hidden=true;addNest(S.n);if(reading())drawReading();say(S.two?t().turn(S.turn):'',3);ask();if(S.n===N-1)say(t().gold,3);
 }
 function turn(){setHero(S.turn?HERO2:undefined);texts()}
-function leave(){hush();if(S.mode==='party')setWorld(sv.world+1);setHero()}
+function leave(){hush();if(S.mode==='party')setWorld(S.nextW);setHero()}
 function start(op,l){clear();leave();save();Object.assign(S,{op,lvl:l,n:0,seen:[],redo:[],won:0,hatAt:rnd(2,5),q:null,two:sv.two,turn:0,who:[]});if(reading())S.list=readingTasks(l).map(q=>({...q,k:'r-'+l}));show('play');next();tone(440,0,.1);tone(660,.1,.15)}
 function menu(){clear();leave();save();S.mode='idle';S.n=0;say('');show('menu')}
 function finish(){
- S.mode='party';sv.done[S.op+'-'+S.lvl]=1;wearHat();if(sv.dinos<HERO.length){S.won=sv.dino=sv.dinos++}save();say('');show('end');
+ S.mode='party';const key=S.op+'-'+S.lvl;S.newW=!sv.done[key]&&sv.worlds<WORLDS.length;sv.done[key]=1;if(S.newW)sv.worlds++;
+ S.nextW=S.newW?sv.worlds-1:(sv.world+1)%places();if(S.nextW!==sv.world)peek(S.nextW);
+ wearHat();if(sv.dinos<HERO.length){S.won=sv.dino=sv.dinos++}save();say('');show('end');
  [523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.14,.25));burst(W/2,200,50,COL.map(c=>c[0]));
 }
 function groups(n,size){ /* n boxes with size dots each */
@@ -568,6 +627,7 @@ function frame(now){
  if(S.mode==='hatch'&&(wait-=d)<=0)next();
  if(sayT>0&&(sayT-=d)<=0)say('');
  for(const[i,k]of[['far',.08],['mid',.35],['gnd',1],['front',1.4]])tr($(i),-(scroll*k%P),0);
+ if(peekX>.5){peekX*=Math.exp(-d*2.5);tr($('peek'),peekX,0)}
  const party=S.mode==='party',beat=now/1000*7;
  jump=Math.max(0,jump-d*1.9);const jy=calm?0:Math.sin(jump*Math.PI)*62+(party?Math.abs(Math.sin(beat*.6))*18:0);
  const X=party?W*.5:dx();tr($('dinoS'),X-10,G+3+gy(X),`scale(${1-jy/140} 1)`);
@@ -601,6 +661,7 @@ $('hintB').onclick=()=>{if(S.mode==='ask')hint(!$('hint').hidden||S.miss>1)};
 $('twoB').onclick=()=>{sv.two=!sv.two;save();texts();tone(sv.two?660:440,0,.1)};
 $('readB').onclick=()=>read($('tale').textContent);
 $('parB').onclick=()=>show('parents');$('parOk').onclick=()=>show('menu');
+$('openB').onclick=()=>{sv.open=!sv.open;save();setWorld(Math.min(sv.world,places()-1));parents()};
 $('wipe').onclick=()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure='1';b.textContent=t().sure;return}st={skill:{},sums:{}};saveSt();parents()};
 $('home').onclick=menu;$('other').onclick=menu;$('again').onclick=()=>start(S.op,S.lvl);$('nextL').onclick=()=>start(S.op,S.lvl+1);
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;sv.op=+b.dataset.o;save();texts();$('ops').children[sv.op].focus({preventScroll:true});tone(440+sv.op*70,0,.1)};
@@ -612,6 +673,7 @@ $('full').hidden=!(doc.fullscreenEnabled||doc.webkitFullscreenEnabled);fsIcon();
 for(const n of['fullscreenchange','webkitfullscreenchange'])doc.addEventListener(n,fsIcon);
 $('full').onclick=async()=>{try{if(fsOn())await(doc.exitFullscreen||doc.webkitExitFullscreen).call(doc);else await(root.requestFullscreen||root.webkitRequestFullscreen).call(root)}catch(e){say(t().noFull,3)}};
 $('lang').onclick=()=>{sv.lang=sv.lang==='de'?'en':'de';save();say('');texts()};
+$('mus').onclick=()=>{sv.music=!(sv.music&&sv.snd);if(sv.music)sv.snd=true;save();texts();playMusic()};
 $('snd').onclick=()=>{sv.snd=!sv.snd;save();texts();tone(660)};
 svg.onclick=()=>{if(jump<=0){jump=1;roar()}};
 addEventListener('keydown',e=>{
