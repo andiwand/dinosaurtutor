@@ -14,17 +14,26 @@ const THING=[
  ['flowers','Blumen',[0,72,144,216,288].map(a=>`<circle transform="rotate(${a})" cy="-12" r="9" fill="#e9559b"/>`).join('')+'<circle r="7" fill="#ffd04a"/>'],
  ['fish','Fische','<path d="M-8 0-22-12V12Z" fill="#275fb8"/><ellipse cx="4" rx="17" ry="12" fill="#4b8df0"/><circle cx="12" cy="-3" r="2.500" fill="#173b34"/>']];
 const ASK={
- en:{color:'Which egg has the same colour?',form:'Find the same shape.',big:'Which dino is the biggest?',small:'Which dino is the smallest?',shade:'Which shadow belongs to the dino?',same:'Where are just as many?',count:w=>`How many ${w} are there?`,most:w=>`Where are the most ${w}?`,least:w=>`Where are the fewest ${w}?`,next:'What comes next?',num:'Which number is missing?',odd:'Which one is different?',sum:'How many are there together?',sumIs:(a,b)=>`${a} plus ${b} is ${a+b}`},
- de:{color:'Welches Ei hat dieselbe Farbe?',form:'Finde die gleiche Form.',big:'Welcher Dino ist am größten?',small:'Welcher Dino ist am kleinsten?',shade:'Welcher Schatten gehört zum Dino?',same:'Wo sind es gleich viele?',count:w=>`Wie viele ${w} sind das?`,most:w=>`Wo sind die meisten ${w}?`,least:w=>`Wo sind die wenigsten ${w}?`,next:'Was kommt als Nächstes?',num:'Welche Zahl fehlt?',odd:'Was passt nicht dazu?',sum:'Wie viele sind es zusammen?',sumIs:(a,b)=>`${a} plus ${b} ist ${a+b}`}};
+ en:{color:'Which egg has the same colour?',hatch:'Which dino hatches from this egg?',what:c=>`What is ${c}?`,balloon:c=>`Find the ${c} balloon.`,form:'Find the same shape.',hole:'Which shape fits the outline?',where:f=>`Where is the ${f}?`,big:o=>`Which ${['dino','egg','apple'][o]} is the biggest?`,small:o=>`Which ${['dino','egg','apple'][o]} is the smallest?`,shade:'Which shadow belongs to the dino?',whose:'Whose shadow is this?',same:'Where are just as many?',some:(n,w)=>`Where are ${n} ${w}?`,after:'Which number comes next?',more:(a,b,w)=>`${a} ${w} and ${b} more. How many are there together?`,count:w=>`How many ${w} are there?`,most:w=>`Where are the most ${w}?`,least:w=>`Where are the fewest ${w}?`,next:'What comes next?',num:'Which number is missing?',odd:'Which one is different?',sum:'How many are there together?',sumIs:(a,b)=>`${a} plus ${b} is ${a+b}`},
+ de:{color:'Welches Ei hat dieselbe Farbe?',hatch:'Welcher Dino schlüpft aus diesem Ei?',what:c=>`Was ist ${c}?`,balloon:c=>`Finde den ${/a$/.test(c)?c:c+'en'} Ballon.`,form:'Finde die gleiche Form.',hole:'Welche Form passt in den Umriss?',where:f=>`Wo ist ${/^(Quadrat|Dreieck|Herz)$/.test(f)?'das':'der'} ${f}?`,big:o=>`${['Welcher Dino','Welches Ei','Welcher Apfel'][o]} ist am größten?`,small:o=>`${['Welcher Dino','Welches Ei','Welcher Apfel'][o]} ist am kleinsten?`,shade:'Welcher Schatten gehört zum Dino?',whose:'Wem gehört dieser Schatten?',same:'Wo sind es gleich viele?',some:(n,w)=>`Wo sind ${n} ${w}?`,after:'Welche Zahl kommt als Nächstes?',more:(a,b,w)=>`${a} ${w} und noch ${b} dazu. Wie viele sind es zusammen?`,count:w=>`Wie viele ${w} sind das?`,most:w=>`Wo sind die meisten ${w}?`,least:w=>`Wo sind die wenigsten ${w}?`,next:'Was kommt als Nächstes?',num:'Welche Zahl fehlt?',odd:'Was passt nicht dazu?',sum:'Wie viele sind es zusammen?',sumIs:(a,b)=>`${a} plus ${b} ist ${a+b}`}};
 const box=(s,v='-50 -50 100 100',c='')=>`<svg viewBox="${v}" class="${c}" aria-hidden="true">${s}</svg>`;
+/* things to match with a colour, in the order of SOLID */
+const HUED=[THING[0][2],THING[4][2],'<path d="M-18 18C-24-8-4-22 20-20 22 6 8 24-18 18Z" fill="#5aa83a"/><path d="M-20 22 8-8" stroke="#39751f" stroke-width="3" stroke-linecap="round"/>',
+ [0,45,90,135,180,225,270,315].map(a=>`<path transform="rotate(${a})" d="M-4-15 0-24 4-15Z" fill="#f2b51d"/>`).join('')+'<circle r="13" fill="#f2b51d"/>',
+ [[-11,-6],[0,-6],[11,-6],[-6,4],[6,4],[0,14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#8d5fe0"/>`).join('')+'<path d="M0-12V-22" stroke="#6b4a2a" stroke-width="3" stroke-linecap="round"/>',THING[3][2]];
+const balloon=c=>box(`<path d="M0 22Q-8 34 2 46" stroke="#8a7a55" stroke-width="3" fill="none"/><path d="M0 20-6 27H6Z" fill="${c}"/><ellipse cy="-13" rx="27" ry="33" fill="${c}"/><path d="M-14-26Q-17-18-16-10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`);
+const splash=c=>box(`<path d="M-8-36C8-46 14-28 26-28 44-28 34-10 40 2 46 18 28 18 20 28 10 42-4 30-16 32-34 36-32 18-40 8-48-6-30-12-28-22-24-34-18-30-8-36Z" fill="${c}"/><circle cx="38" cy="-36" r="6" fill="${c}"/><circle cx="-40" cy="34" r="5" fill="${c}"/>`);
+const HOLE_LINE='none" stroke="#8a7a55" stroke-width="4" stroke-dasharray="9 7" vector-effect="non-scaling-stroke';
 const at=(x,y,s)=>`<g transform="translate(${x} ${y})">${s}</g>`;
 const figure=n=>`<text y="27" text-anchor="middle" font-size="78" font-weight="800" fill="#173b34">${n}</text>`;
 const digit=n=>box(figure(n));
 const littleDino=(k,c,z=1,cls='')=>box(`<g transform="scale(${z})">${babyPic({k,c})}</g>`,'-76 -104 140 110',cls);
 const plainEgg=c=>box(`<path d="${EGG}" fill="${c}"/><path d="M-16-58Q-22-46-22-34" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`,'-40 -84 80 90');
+/* a thing that can be tapped while counting */
+const thing=(x,y,s)=>`<g class="ct" transform="translate(${x} ${y})"><rect x="-24" y="-24" width="48" height="48" opacity="0"/>${s}</g>`;
 /* n things in rows of w, centred on 0,0 */
-const rows=(n,s,w)=>{const h=Math.ceil(n/w);return[...Array(n).keys()].map(i=>{const r=Math.floor(i/w),m=r<h-1?w:n-w*(h-1);return at((i%w-(m-1)/2)*48,(r-(h-1)/2)*48,s)}).join('')};
-const heap=(n,s)=>box(rows(n,s,n===4?2:3),'-76 -76 152 152');
+const rows=(n,s,w,at=thing)=>{const h=Math.ceil(n/w);return[...Array(n).keys()].map(i=>{const r=Math.floor(i/w),m=r<h-1?w:n-w*(h-1);return at((i%w-(m-1)/2)*48,(r-(h-1)/2)*48,s)}).join('')};
+const heap=(n,s)=>box(rows(n,s,n===4?2:3,at),'-76 -76 152 152');
 const row=(n,s,w=5)=>{const c=Math.min(n,w),h=Math.ceil(n/w);return box(rows(n,s,w),`${-c*24} ${-h*24} ${c*48} ${h*48}`)};
 const line3=(l,w=100)=>box(l.map((s,i)=>at(i*w+w/2,0,s)).join(''),`0 -50 ${l.length*w} 100`);
 const GAP='<rect x="-40" y="-42" width="80" height="84" rx="14" fill="none" stroke="#c9b98c" stroke-width="5" stroke-dasharray="10 8"/>'+`<text y="22" text-anchor="middle" font-size="62" font-weight="800" fill="#b8330f">?</text>`;
@@ -45,11 +54,15 @@ function littleTasks(op,l,lang,N){
  const things=deal(THING);
  const make={
   a:[
-   ()=>deal(SOLID).map(s=>task(x.color,littleDino(R(0,5),col(s)),s,others(SOLID,s),o=>plainEgg(col(o)[0]),s[1+w],o=>o[1+w])),
-   ()=>deal(FORM).map(f=>{const c=mix(SOLID);return task(x.form,box(f[2](col(c[3])[0])),f,others(FORM,f),o=>box(o[2](col(c[0])[0])),f[w],o=>o[w])}),
-   ()=>deal([0,1,2,3,4,5]).map((k,i)=>{const c=col(SOLID[R(0,5)]),big=i%2===0;return task(big?x.big:x.small,cue(big?2:0),big?1:.4,big?[.4,.68]:[.68,1],z=>littleDino(k,c,z))}),
-   ()=>deal([0,1,2,3,4,5]).map(k=>task(x.shade,littleDino(k,col(SOLID[R(0,5)])),k,others([0,1,2,3,4,5],k),o=>littleDino(o,COL[0],1,'shade'))),
-   ()=>deal([1,2,3,4]).map((n,i)=>{const t=things[i],u=others(THING,t,1)[0];return task(x.same,row(n,t[2]),n,others([1,2,3,4],n),o=>heap(o,u[2]),String(n))}),
+   ()=>deal(SOLID).map((s,i)=>{const c=s[1+w],k=R(0,5),[ask,pic,draw]=[
+     [x.color,()=>littleDino(k,col(s)),o=>plainEgg(col(o)[0])],
+     [x.what(c),()=>splash(col(s)[0]),o=>box(HUED[SOLID.indexOf(o)],'-28 -28 56 56')],
+     [x.hatch,()=>plainEgg(col(s)[0]),o=>littleDino(k,col(o))],
+     [x.balloon(c),()=>splash(col(s)[0]),o=>balloon(col(o)[0])]][i%4];return task(ask,pic(),s,others(SOLID,s),draw,c,o=>o[1+w])}),
+   ()=>deal(FORM).map((f,i)=>{const c=mix(SOLID).map(s=>col(s)[0]);return task([x.form,x.where(f[w]),x.hole][i%3],box(f[2](i%3===2?HOLE_LINE:c[3])),f,others(FORM,f),o=>box(o[2](i%3===1?c[FORM.indexOf(o)]:c[0])),f[w],o=>o[w])}),
+   ()=>deal([0,1,2,3,4,5]).map((k,i)=>{const c=col(SOLID[R(0,5)]),big=i%2===0;o=(i>>1)%3;return task((big?x.big:x.small)(o),cue(big?2:0),big?1:.4,big?[.4,.68]:[.68,1],z=>o===0?littleDino(k,c,z):o===1?box(`<g transform="scale(${z})"><path d="${EGG}" fill="${c[0]}"/></g>`,'-52 -84 104 90'):box(`<g transform="translate(0 22) scale(${z}) translate(0 -20)">${THING[0][2]}</g>`,'-32 -26 64 52'))}),
+   ()=>deal([0,1,2,3,4,5]).map((k,i)=>{const c=col(SOLID[R(0,5)]),dino=o=>littleDino(o,c),dark=o=>littleDino(o,c,1,'shade');return task(i%2?x.whose:x.shade,(i%2?dark:dino)(k),k,others([0,1,2,3,4,5],k),i%2?dino:dark)}),
+   ()=>deal([1,2,3,4]).map((n,i)=>{const t=things[i],u=others(THING,t,1)[0];return task(n>1&&i%2?x.some(n,u[w]):x.same,row(n,t[2]),n,others([1,2,3,4],n),o=>heap(o,u[2]),String(n))}),
    ()=>deal([1,2,3,4,5]).map((n,i)=>num(x.count(things[i][w]),row(n,things[i][2]),n,1,5))],
   b:[
    ()=>deal(span(4,10)).map((n,i)=>num(x.count(things[i][w]),row(n,things[i][2]),n,3,10)),
@@ -57,10 +70,10 @@ function littleTasks(op,l,lang,N){
    ()=>deal(['ab','aab','abb','abc']).map((p,i)=>{
     const f=mix(FORM),c=mix(SOLID),d='abc'.split('').map((_,j)=>f[j][2](col(c[j])[0])),n=p.length===2?R(4,5):R(5,6),q=j=>'abc'.indexOf(p[j%p.length]);
     return task(x.next,line3([...span(0,n-1).map(j=>d[q(j)]),GAP]),q(n),[0,1,2].filter(j=>j!==q(n)),j=>box(d[j]))}),
-   ()=>deal(span(1,7)).map((a,i)=>{const g=i<4?3:R(0,3);return num(x.num,line3([0,1,2,3].map(j=>j===g?GAP:figure(a+j)),84),a+g,1,10)}),
+   ()=>deal(span(1,7)).map((a,i)=>{const g=i<4?3:R(0,3);return num(g===3?x.after:x.num,line3([0,1,2,3].map(j=>j===g?GAP:figure(a+j)),84),a+g,1,10)}),
    ()=>deal([0,1,2,3,4,5]).map((k,i)=>{const c=mix(SOLID).map(col),o=others([0,1,2,3,4,5],k,1)[0];return task(x.odd,'',0,[1,2,3],j=>littleDino(j?k:o,c[i<4?0:j]))}),
    ()=>deal(span(0,7)).map((_,i)=>{const s=i<4?R(2,5):R(5,8),a=R(Math.max(1,s-5),Math.min(5,s-1)),b=s-a,t=things[i][2],W=(s+1)*48;
-    return num(x.sum,box([...span(0,s)].map(j=>at(j*48+24,0,j===a?'<path d="M-13 0H13M0-13V13" stroke="#173b34" stroke-width="7" stroke-linecap="round"/>':t)).join(''),`0 -26 ${W} 52`),s,1,9,x.sumIs(a,b))})]};
+    return num(a>1&&i%2?x.more(a,b,things[i][w]):x.sum,box(span(0,s).map(j=>j===a?at(j*48+24,0,'<path d="M-13 0H13M0-13V13" stroke="#173b34" stroke-width="7" stroke-linecap="round"/>'):thing(j*48+24,0,t)).join(''),`0 -26 ${W} 52`),s,1,9,x.sumIs(a,b))})]};
  return make[op][l]();
 }
 /* pictures for the level buttons */

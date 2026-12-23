@@ -34,7 +34,8 @@ python3 -m http.server 8000 --directory site
 ```
 
 Then open <http://localhost:8000>. The service worker (`site/sw.js`) answers from
-its cache first, so a change shows up on the second reload.
+its cache first, so a change shows up on the second reload. The deploy gives that
+cache a version, so all files of a release change together.
 
 The PNG icons are rendered from `site/icons/icon.svg`:
 
