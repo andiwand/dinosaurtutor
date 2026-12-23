@@ -1,0 +1,61 @@
+// Offline support: answer from the cache at once, refresh it in the background.
+// A new deploy therefore shows up on the visit after the next one is loaded.
+// github.io projects share one origin, so only touch caches with our prefix.
+const PREFIX = 'dinosaurmath-';
+const CACHE = PREFIX + 'v1';
+const SHELL = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+// Must match the stylesheet link in index.html.
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lilita+One&display=swap';
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+
+async function cacheFonts(cache) {
+  const res = await fetch(FONT_CSS);
+  if (!res.ok) return;
+  const css = await res.clone().text();
+  await cache.put(FONT_CSS, res);
+  const urls = [...css.matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1]);
+  await cache.addAll([...new Set(urls)]);
+}
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })));
+    await cacheFonts(cache).catch(() => {}); // the game works with fallback fonts
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  const own = url.origin === location.origin;
+  if (!own && !FONT_HOSTS.includes(url.hostname)) return;
+
+  // The app is a single page: every navigation is served from './'.
+  const key = request.mode === 'navigate' ? './' : request;
+  const cached = caches.open(CACHE).then(cache => cache.match(key));
+  const refresh = async () => {
+    const res = await fetch(request, own ? { cache: 'no-cache' } : {});
+    if (res.ok) await (await caches.open(CACHE)).put(key, res.clone());
+    return res;
+  };
+
+  if (own) {
+    const fresh = refresh();
+    event.waitUntil(fresh.catch(() => {}));
+    event.respondWith(cached.then(hit => hit || fresh));
+  } else {
+    event.respondWith(cached.then(hit => hit || refresh()));
+  }
+});
