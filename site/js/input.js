@@ -1,0 +1,352 @@
+/* What happens on taps and keys. Comes last, because it also starts the game. */
+
+sceneObserver.observe($('stage'));
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && audioContext && save.snd) startAudio();
+  playMusic();
+});
+
+setInterval(playMusic, 120);
+
+$('text').onclick = event => {
+  const button = event.target.closest('button');
+  if (button)
+    return button.id === 'earB' ? readAloud(GRAM.loud(game.task), 'de') : pickAnswer(button);
+  const c = event.target.closest('.ct');
+  if (!c || game.mode !== 'ask') return;
+  const n = countThing(c);
+  if (n) speakIfOn(String(n));
+};
+
+$('pad').innerHTML = ['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', 'ok']
+  .map(
+    k =>
+      `<button data-k="${k}" class="${k}" ${k === 'del' ? 'aria-label="Delete"' : ''}>${k === 'del' ? '⌫' : k === 'ok' ? 'OK' : k}</button>`,
+  )
+  .join('');
+
+$('pad').onclick = event => {
+  const button = event.target.closest('button');
+  if (button) pressKey(button.dataset.k);
+};
+
+$('lv').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.getAttribute('aria-disabled')) {
+    button.classList.remove('no');
+    void button.offsetWidth;
+    button.classList.add('no');
+    say(t().first, 2);
+    playWrong();
+  } else startRound(currentExercise(), +button.dataset.l);
+};
+
+$('topics').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  save.topic = +button.dataset.t;
+  saveProfile();
+  renderScreen();
+  $('topics').querySelector(`[data-t="${save.topic}"]`).focus({ preventScroll: true });
+  tone(440 + save.topic * 120, 0, 0.1);
+};
+
+$('opts').onclick = event => {
+  const button = event.target.closest('button');
+  if (button) pickAnswer(button);
+};
+
+$('silb').onclick = () => {
+  save.silb = !save.silb;
+  saveProfile();
+  renderScreen();
+};
+
+$('panel').addEventListener('click', event => {
+  const b = event.target.closest('[data-th]');
+  if (!b) return;
+  const k = b.dataset.th,
+    p = b.parentNode.id;
+  setTheme(k);
+  if (p === 'themeL') {
+    if (addingKid) {
+      addingKid = false;
+      showScreen('parents');
+      $('kidName').focus();
+    } else showScreen('menu');
+    return;
+  }
+  renderScreen();
+  if (p === 'themeP') renderParents();
+  $(p).querySelector(`[data-th="${k}"]`).focus({ preventScroll: true });
+});
+
+$('hats').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button || button.disabled) return;
+  const i = +button.dataset.h;
+  save.hat = save.hat >= 0 && save.hat % currentTheme().hats === i ? -1 : i;
+  saveProfile();
+  setHero();
+  renderScreen();
+  $('hats').children[i].focus({ preventScroll: true });
+  jump = 1;
+  tone(600, 0, 0.12);
+};
+
+$('dinos').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button || button.disabled) return;
+  const i = +button.dataset.d;
+  save.dino = i;
+  saveProfile();
+  setHero();
+  renderScreen();
+  $('dinos').children[i].focus({ preventScroll: true });
+  say(currentTheme().name(i), 2);
+  jump = 1;
+  roar();
+};
+
+$('cols').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const i = +button.dataset.c;
+  currentTheme().dye(save, i);
+  saveProfile();
+  setHero();
+  renderScreen();
+  $('cols').children[i].focus({ preventScroll: true });
+  jump = 1;
+  tone(440 + i * 50, 0, 0.12);
+};
+
+$('tryB').onclick = () => {
+  save.dino = game.newAnimal;
+  saveProfile();
+  setHero();
+  renderScreen();
+  $('again').focus({ preventScroll: true });
+  jump = 1;
+  roar();
+};
+
+$('dressB').onclick = () => showScreen('dress');
+
+$('dressOk').onclick = () => {
+  say('');
+  showScreen('menu');
+};
+
+$('tippB').onclick = () => {
+  if (game.mode === 'ask') showCaseHint(!$('tipp').hidden);
+};
+
+$('weiter').onclick = () => {
+  if (game.mode === 'hatch') {
+    wearHat();
+    nextTask();
+  }
+};
+
+$('sheetB').onclick = () => showScreen('sheet');
+
+$('sheetOk').onclick = openMenu;
+
+$('hintB').onclick = () => {
+  if (game.mode === 'ask') showSumHint(!$('hint').hidden || game.misses > 1);
+};
+
+$('mateL').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  save.mate = +button.dataset.k;
+  save.two = true;
+  saveProfile();
+  tone(660, 0, 0.1);
+  showScreen('menu');
+};
+
+$('twoB').onclick = () => {
+  if (!save.two && otherKids().length) return showScreen('mate');
+  save.two = !save.two;
+  saveProfile();
+  renderScreen();
+  tone(save.two ? 660 : 440, 0, 0.1);
+};
+
+$('vox').onclick = () => {
+  save.voice = !save.voice;
+  saveProfile();
+  renderScreen();
+  if (save.voice) {
+    if (game.task) speakIfOn(game.task.frage);
+  } else stopSpeech();
+};
+
+$('sayB').onclick = () => readAloud(game.task.frage);
+
+$('readB').onclick = () => readAloud($('tale').textContent);
+
+$('parB').onclick = $('whoPar').onclick = () => showScreen('parents');
+
+$('parOk').onclick = () => openFirstScreen();
+
+$('kidB').onclick = () => showScreen('who');
+
+$('whoL').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const id = +button.dataset.k;
+  if (id !== kids.last) {
+    kids.prev = kids.last;
+    kids.last = id;
+  }
+  useKid(id);
+  openStartScreen();
+  jump = 1;
+  roar();
+};
+
+$('ageL').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  setAge(+button.dataset.a);
+  jump = 1;
+  roar();
+  showScreen('theme');
+};
+
+$('home').onclick = () => (game.view === 'parents' ? openFirstScreen() : openMenu());
+
+$('other').onclick = openMenu;
+
+$('again').onclick = () => startRound(game.exercise, game.level);
+
+$('nextL').onclick = () => startRound(game.exercise, game.level + 1);
+
+$('ops').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const o = +button.dataset.o;
+  save[currentTopic() === GRAMMAR ? 'mode' : 'op'] = o;
+  saveProfile();
+  renderScreen();
+  $('ops').querySelector(`[data-o="${o}"]`).focus({ preventScroll: true });
+  tone(440 + o * 70, 0, 0.1);
+};
+
+$('wPrev').onclick = () => {
+  setPlace(save.world - 1);
+  saveProfile();
+  tone(420, 0, 0.1);
+};
+
+$('wNext').onclick = () => {
+  setPlace(save.world + 1);
+  saveProfile();
+  tone(520, 0, 0.1);
+};
+
+/* ---------- full screen ---------- */
+
+/* older Safari needs the webkit names; iPhones have none, so the button stays hidden there */
+const page = document;
+const pageRoot = page.documentElement;
+const isFullScreen = () => page.fullscreenElement || page.webkitFullscreenElement;
+
+const drawFullScreenIcon = () =>
+  $('fullP').setAttribute(
+    'd',
+    isFullScreen()
+      ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6'
+      : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6',
+  );
+
+$('full').hidden = !(page.fullscreenEnabled || page.webkitFullscreenEnabled);
+
+drawFullScreenIcon();
+
+for (const n of ['fullscreenchange', 'webkitfullscreenchange'])
+  page.addEventListener(n, drawFullScreenIcon);
+
+$('full').onclick = async () => {
+  try {
+    if (isFullScreen()) await (page.exitFullscreen || page.webkitExitFullscreen).call(page);
+    else await (pageRoot.requestFullscreen || pageRoot.webkitRequestFullscreen).call(pageRoot);
+  } catch (e) {
+    say(t().noFull, 3);
+  }
+};
+
+$('lang').onclick = () => {
+  save.lang = save.lang === 'de' ? 'en' : 'de';
+  saveProfile();
+  say('');
+  renderScreen();
+};
+
+$('mus').onclick = () => {
+  save.music = !(save.music && save.snd);
+  if (save.music) save.snd = true;
+  saveProfile();
+  renderScreen();
+  playMusic();
+};
+
+$('snd').onclick = () => {
+  save.snd = !save.snd;
+  if (!save.snd) stopSpeech();
+  saveProfile();
+  renderScreen();
+  tone(660);
+};
+
+scene.onclick = () => {
+  if (jump <= 0) {
+    jump = 1;
+    roar();
+  }
+};
+
+addEventListener('keydown', event => {
+  if (game.view !== 'play' || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (isGrammar()) {
+    const b =
+      /^[1-9]$/.test(event.key) &&
+      (game.task.m === 2
+        ? $('text').querySelectorAll('.chips button')
+        : $('opts').querySelectorAll('button'))[event.key - 1];
+    if (b) pickAnswer(b);
+    return;
+  }
+  if (isChoiceTask()) {
+    const i =
+        game.task.lab && /^\d/.test(game.task.lab[0])
+          ? game.task.lab.indexOf(event.key)
+          : event.key - 1,
+      b = /^[1-9]$/.test(event.key) && $('opts').querySelectorAll('button')[i];
+    if (b) pickAnswer(b);
+    return;
+  }
+  if (/^\d$/.test(event.key)) pressKey(event.key);
+  else if (event.key === 'Backspace') pressKey('del');
+  else if (event.key === 'Enter' && !event.target.closest('#top,#hintB,#readB')) {
+    event.preventDefault();
+    if (!event.repeat) pressKey('ok');
+  }
+});
+
+/* ---------- start ---------- */
+
+setPlace(save.world);
+
+if (!HERO[save.dino]) save.dino = 0;
+
+setHero();
+
+openFirstScreen();
+
+requestAnimationFrame(frame);

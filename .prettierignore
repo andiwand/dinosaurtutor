@@ -1,0 +1,2 @@
+# only the site and the workflow are formatted; prose keeps its own line breaks
+*.md

@@ -2,17 +2,13 @@
   "id": "./",
   "name": "Dino tutor",
   "short_name": "Dino tutor",
-  "description": "A dinosaur game for children: math in English and German, and German reading.",
+  "description": "A learning game for children with dinosaurs or unicorns: math in English and German, German reading and grammar.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f4038",
   "theme_color": "#0f4038",
-  "categories": [
-    "education",
-    "games",
-    "kids"
-  ],
+  "categories": ["education", "games", "kids"],
   "icons": [
     {
       "src": "icons/icon.svg",

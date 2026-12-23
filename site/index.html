@@ -1,872 +1,350 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Dino tutor</title>
-<meta name="description" content="A dinosaur game for children: math in English and German, and German reading.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f4038">
-<meta name="apple-mobile-web-app-title" content="Dino tutor">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&family=Lilita+One&display=swap">
-<style>
-:root{color-scheme:light;--deep:#0f4038;--key:#fff6dc;--ink:#173b34;--hot:#f2603c;--sun:#ffd04a;--s0:#1a56c4;--s1:#c62d14}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--deep);color:var(--key);font:600 17px/1.35 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden}
-button{font:inherit;color:var(--ink);background:var(--key);border:0;border-radius:16px;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 0 #cdb987}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #cdb987}
-button:focus-visible{outline:4px solid #fff;outline-offset:2px}
-[hidden]{display:none!important}
-.w{display:inline-block}.w i{font-style:normal}
-.bunt .s0{color:var(--s0)}.bunt .s1{color:var(--s1)}
-#app{height:100%;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<div id="app">
-<style>
-#stage{flex:1 1 0;position:relative;overflow:hidden;background:#ffe08a;min-height:120px}
-#scene{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
-#top{position:absolute;top:max(10px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;gap:8px;align-items:center;pointer-events:none}
-#top button{pointer-events:auto;min-width:44px;padding:0 10px;border-radius:14px}
-#prog{flex:1;display:flex;justify-content:center;gap:3px}
-#prog svg{width:clamp(16px,4.5vw,32px);height:auto;overflow:visible}
-h1{position:absolute;top:calc(60px + env(safe-area-inset-top,0px));left:12px;right:12px;margin:0;text-align:center;font:400 clamp(34px,7vw,60px)/1 "Lilita One","Baloo 2",sans-serif;color:#8c2413;pointer-events:none}
-#world{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;align-items:center;gap:8px}
-#world button{width:48px;padding:0;display:grid;place-items:center}
-#wName{background:var(--deep);color:var(--key);border-radius:16px;min-width:170px;text-align:center;padding:10px 14px;font-weight:800;font-size:18px}
-#say{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#fff;color:var(--ink);font-weight:800;font-size:20px;padding:6px 18px;border-radius:20px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none}
-</style>
-<div id="stage">
- <svg id="scene" aria-hidden="true"></svg>
- <div id="top">
-  <button id="home" hidden aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" style="display:block;margin:auto"><path d="M3 12 12 4l9 8M6 10v10h12V10" fill="none" stroke="#173b34" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
-  <button id="kidB" hidden><svg viewBox="-135 -250 260 255"></svg><span></span></button>
-  <div id="prog"></div>
-  <button id="silb"><span class="bunt"><i class="s0" style="font-style:normal">Sil</i><i class="s1" style="font-style:normal">ben</i></span></button>
-  <button id="lang">DE</button>
-  <button id="full" hidden><svg width="22" height="22" viewBox="0 0 24 24" style="display:block;margin:auto"><path id="fullP" fill="none" stroke="#173b34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button id="mus"><svg width="22" height="22" viewBox="0 0 24 24" style="display:block;margin:auto"><path d="M9 18V5l11-2v13" fill="none" stroke="#173b34" stroke-width="3" stroke-linejoin="round"/><ellipse cx="6" cy="18" rx="4" ry="3.200" fill="#173b34"/><ellipse cx="17" cy="16" rx="4" ry="3.200" fill="#173b34"/><path id="musOff" d="M3 3 21 21" stroke="#f2603c" stroke-width="3.500" stroke-linecap="round"/></svg></button>
-  <button id="vox" hidden><svg width="24" height="22" viewBox="0 0 26 24" style="display:block;margin:auto"><path d="M4 3H22Q25 3 25 6V14Q25 17 22 17H13L7 22V17H4Q1 17 1 14V6Q1 3 4 3Z" fill="#173b34"/><path d="M7 8H19M7 12H15" stroke="#fff6dc" stroke-width="2.200" stroke-linecap="round"/><path id="voxOff" d="M3 2 23 22" stroke="#f2603c" stroke-width="3.500" stroke-linecap="round"/></svg></button>
-  <button id="snd" aria-label="Sound"><svg width="24" height="22" viewBox="0 0 26 24" style="display:block;margin:auto"><path d="M3 9h5l6-5v16l-6-5H3z" fill="#173b34"/><path id="wave" d="M18 8q3 4 0 8M21 5q5 7 0 14" fill="none" stroke="#173b34" stroke-width="2.5" stroke-linecap="round"/><path id="mute" d="M18 9l6 6M24 9l-6 6" stroke="#f2603c" stroke-width="3" stroke-linecap="round"/></svg></button>
- </div>
- <h1 id="title">Hatch the dino eggs</h1>
- <div id="duo" hidden><span></span><span></span></div>
- <div id="world"><button id="wPrev"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M13 3 5 11l8 8" fill="none" stroke="#173b34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="wName" aria-live="polite"></span><button id="wNext"><svg width="18" height="22" viewBox="0 0 18 22"><path d="m5 3 8 8-8 8" fill="none" stroke="#173b34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
- <div id="say" role="status" hidden></div>
-</div>
-<style>
-#silb[aria-pressed=false]{opacity:.65;text-decoration:line-through}
-#panel{flex:none;max-height:calc(100% - 120px);background:var(--deep);padding:14px max(16px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto}
-#panel section{max-width:680px;margin:auto}
-#panel p{margin:0 0 8px;text-align:center}
-#topics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-#topics button{height:48px;font-size:20px;font-weight:800;background:#2a6d60;color:var(--key);box-shadow:0 4px 0 #082b25}
-#topics button[aria-pressed=true]{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #c08d15}
-#lv button[aria-disabled=true]{background:#1d574c;color:#8fbdb0;box-shadow:none;cursor:default}#lv button.no{animation:no .4s}#lv button[aria-disabled=true] b{color:#8fbdb0}#lv .lock{width:18px;top:-8px;right:-3px}
-#lv.words b{font-size:clamp(15px,4.4vw,21px)}
-#pdf{display:block;width:max-content;max-width:100%;margin:22px 0 0;padding:8px 18px;border-radius:16px;background:var(--key);color:var(--ink);text-decoration:none;box-shadow:0 4px 0 #cdb987}
-#frage{font-size:18px}#frageL{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:8px}#frageL #frage{margin:0}#frageL.klein #frage{font-size:21px;font-weight:800}#sayB{flex:none;width:52px;height:46px;padding:0;background:var(--sun);box-shadow:0 4px 0 #c08d15}#sayB svg{display:block;margin:auto}
-#text .ct{cursor:pointer}#text .ct .nr{animation:pop .25s}
-@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.12)}}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}}
-@keyframes glow{50%{box-shadow:0 4px 0 #cdb987,0 0 0 5px var(--sun)}}
-#panel section:not([hidden]){animation:rise .28s ease-out}#opts button.ok{animation:pop .35s}
-#lv .next{animation:glow 1.8s ease-in-out infinite}#lv .st{position:absolute;right:3px;top:-10px;display:flex}#lv .st svg{position:static;width:22px;margin-left:-5px}
-#endS{display:flex;justify-content:center;gap:6px;height:58px;margin-bottom:4px}#endS svg{width:54px;animation:pop .4s backwards}#endS svg:nth-child(2){animation-delay:.25s}#endS svg:nth-child(3){animation-delay:.5s}#endS .dim{opacity:.22;filter:grayscale(1)}
-#frage:focus,#text:focus{outline:none}
-svg.shade *{fill:#173b34;stroke:none}
-#text{font-family:Andika,"Comic Sans MS",sans-serif;font-weight:400;background:#fffdf5;color:#1c2422;border-radius:18px;padding:10px 18px;margin-bottom:12px;text-align:center;font-size:clamp(25px,5.4vw,38px);line-height:1.35}
-#text.lang{font-size:clamp(19px,3.1vw,23px);line-height:1.6;text-align:left;padding:10px 18px 12px}
-#text h2{font:700 1.12em/1.3 Andika,sans-serif;margin:0 0 2px}
-#text svg{display:block;height:clamp(92px,15vh,150px);max-width:100%;margin:0 auto 4px}
-.slot{display:inline-block;min-width:1.7em;min-height:1.4em;border-bottom:4px solid #c9b98c;margin:0 4px;vertical-align:bottom}
-#opts{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
-#opts button{font-family:Andika,"Comic Sans MS",sans-serif;font-weight:700;font-size:clamp(17px,2.9vw,22px);line-height:1.25;padding:8px;min-height:56px}
-#opts .quest{grid-column:1/-1;text-align:center;font:700 clamp(19px,3vw,23px)/1.3 Andika,sans-serif}
-#opts.bild button{background:#fff;padding:7px;overflow:hidden}
-#opts.bild svg{display:block;width:100%;max-height:min(21vh,150px);border-radius:10px}
-#opts.vier{grid-template-columns:repeat(4,minmax(0,1fr))}
-#opts.jn{grid-template-columns:repeat(2,minmax(0,1fr))}
-#opts.jn button{font-size:26px}
-#opts.teile{display:flex;flex-wrap:wrap;justify-content:center}
-#opts.teile button{padding:6px 18px;font-size:clamp(22px,4vw,28px)}
-#opts button:disabled{opacity:.35;box-shadow:none;cursor:default}
-#opts button.ok{opacity:1;background:#c9f0b4;outline:4px solid #5aa83a}
-#opts button.no{animation:no .4s}
-#ops{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:12px}
-#ops button{height:50px;font-size:30px;line-height:1;font-weight:800;padding:2px 0 0;background:#2a6d60;color:var(--key);box-shadow:0 4px 0 #082b25}
-#ops button:nth-child(5){font-size:21px}#ops svg{display:block;margin:auto;width:30px;height:26px}
-#ops button[aria-pressed=true]{background:var(--hot);color:#fff;box-shadow:0 4px 0 #a83316}
-#lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#lv button{padding:9px 4px 7px;line-height:1.15;position:relative;font-size:16px}#lv svg{position:absolute;right:4px;top:-7px;width:26px}#lv b svg{position:static;display:block;margin:0 auto 3px;width:auto;max-width:100%;height:38px}#lv [aria-disabled=true] b svg{opacity:.4}
-#ageL{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#ageL button{padding:12px 8px;line-height:1.2}#ageL b{display:block;font-size:28px;color:#b8330f}
-#parents #ages button{margin-right:8px;padding:6px 16px}#parents #ages button[aria-pressed=true]{background:var(--sun);box-shadow:0 4px 0 #c08d15}
-#lv b{display:block;white-space:nowrap;font-size:clamp(19px,5.4vw,23px);font-weight:800;color:#b8330f}
-#extra{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:14px}
-#twoB{padding:4px 16px;font-size:17px;font-weight:800}#twoB[aria-pressed=true]{background:#2f74d8;color:#fff;box-shadow:0 4px 0 #1b4c96}
-#parB,#whoPar{display:block;margin:10px auto 0;background:none;box-shadow:none;color:#a9cfc4;font-size:15px;text-decoration:underline;text-underline-offset:3px}
-#dressB{display:flex;align-items:center;gap:10px;padding:4px 18px 4px 12px;background:var(--sun);box-shadow:0 4px 0 #c08d15;font-size:19px;font-weight:800}
-#dressB svg{width:50px;height:42px}#dinos,#hats{display:grid;gap:8px;grid-template-columns:repeat(8,minmax(0,1fr));margin-bottom:12px}
-#hats{grid-template-columns:repeat(12,minmax(0,1fr))}
-#dinos button,#hats button{height:62px;padding:3px;background:#f6dfa4}
-#hats button{height:48px;border-radius:12px}
-#dinos button[aria-pressed=true],#hats button[aria-pressed=true]{background:var(--sun);outline:4px solid var(--hot);outline-offset:-1px}
-#dinos button:disabled,#hats button:disabled{background:#1d574c;box-shadow:none;cursor:default}
-#dinos svg,#hats svg{width:100%;height:100%;display:block}
-#dinos :disabled svg *{fill:#0f4038;stroke:none}
-#dressOk{display:block;margin:auto;min-width:130px;font-weight:800;font-size:20px;background:#2e9e4f;color:#fff;box-shadow:0 4px 0 #17602d}
-@media(max-width:620px){#dinos{grid-template-columns:repeat(4,minmax(0,1fr))}#hats{grid-template-columns:repeat(6,minmax(0,1fr))}}
-#sum{display:flex;justify-content:center;align-items:center;gap:.28em;font-weight:800;font-size:clamp(40px,9vw,58px);line-height:1;margin-bottom:12px}
-#ans{background:#fff;color:#b8330f;border-radius:16px;min-width:1.75em;height:1.3em;display:grid;place-items:center;padding-top:.08em;border:4px solid var(--sun)}
-#ans.no{animation:no .4s}
-@keyframes no{25%{transform:translateX(-9px)}60%{transform:translateX(9px)}}
-#story{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:16px;padding:10px 12px 10px 16px;margin-bottom:12px;font-size:19px;line-height:1.3}
-#tale{flex:1}#readB{flex:none;width:52px;height:48px;padding:0;background:var(--sun);box-shadow:0 4px 0 #c08d15}#readB svg{display:block;margin:auto}
-#duo{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:10px;pointer-events:none}
-#duo span{max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 16px;border-radius:16px;font-weight:800;font-size:18px;color:#fff;background:#b8330f;opacity:.5}#duo span+span{background:#1f5fc0}
-#duo .on{opacity:1;outline:4px solid var(--sun)}
-#app.par #stage{display:none}#app.par #panel{flex:1;max-height:none;padding-top:max(18px,env(safe-area-inset-top,0px))}
-#parents h2{font:400 30px/1.1 "Lilita One","Baloo 2",sans-serif;color:var(--sun);margin:0 0 8px}#parents h3{font-size:20px;margin:22px 0 8px}
-#parents .risky{background:#2a6d60;color:var(--key);box-shadow:0 4px 0 #082b25}#parents .sure{background:var(--hot);color:#fff;box-shadow:0 4px 0 #a83316}
-#parents p{text-align:left;margin:0 0 8px}#parents .soft{color:#a9cfc4;font-size:15px}
-#parents #kids button[aria-pressed=true]{background:var(--sun);box-shadow:0 4px 0 #c08d15}
-#nameL{display:flex;align-items:center;gap:10px}#nameL input{flex:0 1 260px;font:inherit;font-size:18px;padding:8px 14px;border:0;border-radius:12px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
-#progress{display:flex;flex-wrap:wrap;gap:8px 26px;margin:0 0 12px}#progress div{display:flex;flex-direction:column-reverse}#progress dt{font-size:15px;color:#a9cfc4}#progress dd{margin:0;font-size:24px;line-height:1.1;font-weight:800}
-#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:420px;height:130px}#week div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:15px}#week i{width:24px;border-radius:4px 4px 0 0;background:var(--sun)}#week span{width:100%;text-align:center;border-top:1px solid #2a6d60;color:#a9cfc4}
-#hard{display:flex;flex-wrap:wrap;gap:8px}#hard span{background:var(--key);color:var(--ink);border-radius:12px;padding:6px 12px;font-size:19px;font-weight:800}#hard small{display:block;font-size:14px;font-weight:600}
-#skills{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,30%) auto;gap:8px 12px;align-items:center}#skills i{height:12px;border-radius:6px;background:#2a6d60;overflow:hidden}#skills i b{display:block;height:100%;background:var(--sun)}#skills em{font-style:normal;text-align:right}
-#wName .dots{display:flex;justify-content:center;align-items:center;gap:7px;height:14px;margin-top:3px}#wName i{width:9px;height:9px;border-radius:50%;background:#a9cfc4}#wName i.on{width:14px;height:14px;background:var(--sun)}#wName i.shut{background:none;border:2px solid #4d8a7c}
-#whoL{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}#whoL button{flex:1 1 140px;max-width:200px;background:#f6dfa4;padding:8px 10px;font-size:21px;font-weight:800;overflow-wrap:anywhere}#whoL svg{display:block;width:100%;height:clamp(80px,17vh,130px)}
-#kidB{background:#f6dfa4;display:flex;align-items:center;gap:6px;max-width:45%;font-weight:800}#kidB svg{flex:none;width:38px;height:36px}#kidB span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#cols{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:12px}#cols button{width:44px;height:44px;border-radius:50%;padding:0;border:4px solid var(--key);box-shadow:none}#cols button[aria-pressed=true]{outline:4px solid var(--hot)}
-#parents button{padding:6px 20px;font-weight:800;margin:0 10px 12px 0}#parents #parOk{margin-top:14px;background:#2e9e4f;color:#fff;box-shadow:0 4px 0 #17602d}
-#hintB{font-size:16px;padding:0 14px;margin-left:8px;background:var(--sun);box-shadow:0 4px 0 #c08d15}
-#pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
-#pad button{height:clamp(50px,8.5vh,66px);font-size:29px;font-weight:800;padding:4px 0 0}
-#pad .ok{font-size:clamp(20px,6vw,29px);background:#2e9e4f;color:#fff;box-shadow:0 4px 0 #17602d}
-#hint{background:#fff6dc;color:var(--ink);border-radius:16px;padding:8px 12px;margin-bottom:12px;text-align:center;font-size:20px;font-weight:800}
-#hint span{display:inline-block;margin:0 9px}#hint svg{display:block;margin:auto;max-width:100%;height:auto;max-height:96px}
-#end{text-align:center}#end h2{font:400 34px/1.1 "Lilita One","Baloo 2",sans-serif;margin:0 0 6px;color:var(--sun)}
-#end button{padding:8px 22px;font-size:20px;margin:6px;font-weight:800}
-#tryB{background:var(--sun);box-shadow:0 4px 0 #c08d15}
-#nextL{background:var(--hot);color:#fff;box-shadow:0 4px 0 #a83316}
-@media(max-width:560px){#app.play #full,#app.play #mus{display:none}}
-@media(max-width:520px){#opts.frag{grid-template-columns:minmax(0,1fr);gap:8px}#opts.frag button{min-height:46px;padding:4px 10px}#opts{gap:8px}#ops{gap:6px}#ops button:nth-child(5){font-size:17px}#sum.long{font-size:32px}#story{font-size:17px}#lv{gap:9px 7px}#lv button{font-size:14px}#pad{gap:7px}#hintB{font-size:15px;padding:0 10px;margin-left:2px}}
-@media(max-height:520px) and (orientation:landscape){#app{flex-direction:row}#panel{width:46%;max-height:none;display:flex}#app.par #panel{width:100%}#app.lesen #panel{width:58%}#text{font-size:24px}#text.lang{font-size:18px}#text svg{height:60px}#topics button{height:44px;font-size:17px}#story{font-size:15px;padding:6px 8px 6px 12px;margin-bottom:8px}#ops{gap:5px}#ops button{font-size:22px;height:44px}#ops button:nth-child(5){font-size:15px}#panel section{width:100%}#lv b{font-size:18px}#lv button{font-size:13px}#sum{font-size:34px}#dressB{margin-top:10px}#dinos{grid-template-columns:repeat(4,minmax(0,1fr))}#hats{grid-template-columns:repeat(6,minmax(0,1fr))}#dinos button{height:54px}#hats button{height:44px}#dinos,#hats{margin-bottom:9px;gap:6px}h1{font-size:30px}}
-</style>
-<div id="panel">
- <section id="who" hidden>
-  <div id="whoL"></div>
-  <button id="whoPar"></button>
- </section>
- <section id="age" hidden>
-  <div id="ageL"></div>
- </section>
- <section id="menu">
-  <div id="topics"></div>
-  <div id="ops"></div>
-  <div id="lv"></div>
-  <div id="extra"><button id="dressB"><svg viewBox="-135 -210 260 215"></svg><span id="dressT"></span></button><button id="twoB"></button></div>
-  <button id="parB"></button>
- </section>
- <section id="dress" hidden>
-  <div id="dinos"></div>
-  <div id="cols"></div>
-  <div id="hats"></div>
-  <button id="dressOk">OK</button>
- </section>
- <section id="play" hidden>
-  <div id="mathP">
-  <div id="story" hidden><span id="tale"></span><button id="readB"><svg width="26" height="24" viewBox="0 0 26 24"><path d="M3 9h5l6-5v16l-6-5H3z" fill="#173b34"/><path d="M18 8q3 4 0 8M21 5q5 7 0 14" fill="none" stroke="#173b34" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
-  <div id="hint" hidden></div>
-  <div id="sum"><span id="q"></span><span id="ans" aria-live="polite"></span><span id="q2"></span><button id="hintB">Hint</button></div>
-  <div id="pad"></div>
-  </div>
-  <div id="readP" lang="de-AT" hidden><div id="frageL"><p id="frage" tabindex="-1"></p><button id="sayB"><svg width="26" height="24" viewBox="0 0 26 24"><path d="M3 9h5l6-5v16l-6-5H3z" fill="#173b34"/><path d="M18 8q3 4 0 8M21 5q5 7 0 14" fill="none" stroke="#173b34" stroke-width="2.5" stroke-linecap="round"/></svg></button></div><div id="text" tabindex="-1"></div><div id="opts"></div></div>
- </section>
- <section id="parents" hidden>
-  <h2 id="parT"></h2>
-  <h3 id="kidsT"></h3><div id="kids"></div>
-  <label id="nameL"><span></span><input id="kidName" maxlength="20" autocomplete="off"></label>
-  <h3 id="ageT"></h3><div id="ages"></div><p id="ageP" class="soft"></p>
-  <h3 id="progT"></h3><dl id="progress"></dl><p id="parSum"></p>
-  <h3 id="weekT"></h3><div id="week"></div>
-  <h3 id="hardT"></h3><p id="hardP" class="soft"></p><div id="hard"></div>
-  <h3 id="skillT"></h3><div id="skills"></div>
-  <p id="parNote" class="soft" style="margin-top:22px"></p>
-  <a id="pdf" href="arbeitsblaetter.pdf" download="Dino-Leseabenteuer.pdf"></a>
-  <div id="inst"><h3 id="instT"></h3><p id="instP"></p><button id="instB"></button></div>
-  <h3 id="setT"></h3><button id="openB"></button><button id="dressAll"></button><br><button id="wipe" class="risky"></button><button id="reset" class="risky"></button><button id="dropKid" class="risky"></button><br>
-  <button id="parOk"></button>
- </section>
- <section id="end" hidden>
-  <div id="endS" role="img"></div><h2 id="endT"></h2><p id="endP"></p>
-  <button id="tryB"></button><button id="nextL"></button><button id="again"></button><button id="other"></button>
- </section>
-</div>
-</div>
-<script src="dinos.js"></script>
-<script src="reading.js"></script>
-<script src="little.js"></script>
-<script>
-{
-const $=i=>document.getElementById(i), N=8, G=372, H=450, P=1600;
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const T={
- en:{title:'Hatch the dino eggs',ops:['Plus','Minus','Times','Divide','Mix','Missing number','Stories'],lv:[['Up to 10','Up to 20','Plus ones','No carrying','Carrying','Past 100'],['Up to 10','Up to 20','Minus ones','No borrowing','Borrowing','Past 100'],['2s','5s and 10s','3s and 4s','6s and 7s','8s and 9s','Big numbers'],['2s','5s and 10s','3s and 4s','6s and 7s','8s and 9s','Big numbers'],['Up to 10','Up to 20','With 2s','With 5s, 10s','With 3s, 4s','Expert'],['Up to 10','Up to 20','Minus','First number','Up to 100','Times'],['Up to 10','Up to 20','No carrying','Carrying','2s, 5s, 10s','3s and 4s']],worlds:['Jungle','Beach','Snow land','Canyon','Moon forest'],prev:'Previous place',nxt:'Next place',full:'Full screen',noFull:'Full screen is not possible here.',nextL:'Next level',op:['+','−','×','÷'],hint:'Hint',go:'Solve it to hatch the egg!',no:['Almost! Have another look.','Not yet. The hint can help.'],yes:['Hello, little one!','Hooray!','Super!','Roaaar!','You did it!'],name:['T. rex','Triceratops','Stegosaurus','Long-neck','Ankylosaurus','Parasaurolophus','Spinosaurus','Rainbow rex'],mine:'My dino',hat:'It brought you a hat!',gold:'The golden egg! Who is inside?',endT:'All 8 eggs hatched!',newDino:n=>`New dinosaur for you: ${n}!`,noHat:n=>`You have hatched ${n} babies so far.`,again:'Play again',other:'Menu'},
- de:{title:'Dino-Eier knacken',ops:['Plus','Minus','Mal','Geteilt','Mix','Fehlende Zahl','Geschichten'],lv:[['Bis 10','Bis 20','Plus Einer','Ohne Übertrag','Mit Übertrag','Über 100'],['Bis 10','Bis 20','Minus Einer','Ohne Übertrag','Mit Übertrag','Über 100'],['2er','5er und 10er','3er und 4er','6er und 7er','8er und 9er','Große Zahlen'],['2er','5er und 10er','3er und 4er','6er und 7er','8er und 9er','Große Zahlen'],['Bis 10','Bis 20','Mit 2er','Mit 5er, 10er','Mit 3er, 4er','Experte'],['Bis 10','Bis 20','Minus','Erste Zahl','Bis 100','Mal'],['Bis 10','Bis 20','Ohne Übertrag','Mit Übertrag','2er, 5er, 10er','3er und 4er']],worlds:['Dschungel','Strand','Schneeland','Schlucht','Mondwald'],prev:'Voriger Ort',nxt:'Nächster Ort',full:'Vollbild',noFull:'Vollbild geht hier leider nicht.',nextL:'Nächstes Level',op:['+','−','·',':'],hint:'Tipp',go:'Rechne, dann schlüpft das Ei!',no:['Fast! Schau noch einmal.','Noch nicht. Der Tipp hilft dir.'],yes:['Hallo, kleiner Dino!','Hurra!','Super!','Roaaar!','Geschafft!'],name:['T-Rex','Triceratops','Stegosaurus','Langhals','Ankylosaurus','Parasaurolophus','Spinosaurus','Regenbogen-Rex'],mine:'Mein Dino',hat:'Es hat dir einen Hut mitgebracht!',gold:'Das goldene Ei! Wer ist da drin?',endT:'Alle 8 Eier sind geschlüpft!',newDino:n=>`Neuer Dino für dich: ${n}!`,noHat:n=>`Du hast schon ${n} Babys schlüpfen lassen.`,again:'Nochmal',other:'Menü'}
-};
-Object.assign(T.en,{first:'Solve the one before it first!',voxL:'Read questions aloud',stars:n=>`${n} of 3 stars`,ageQ:'How old is the player?',ageT:'Age',ages:['3–4','5','6–7','8+'],ageN:['First games','Preschool','First sums','All sums'],ageP:'Sets which games appear. Once the main games of an age are solved, the next age opens by itself. You can change it back at any time.',up:n=>`You are ready for something new: ${n}!`,pic:'Picture',pgo:'Tap the right picture to hatch the egg!',pno:['Almost! Try another one.','Look closely. You can do it!'],plv:{a:['Colours','Shapes','Big and small','Shadows','Just as many','Count to 5'],b:['Count to 10','Most and fewest','Patterns','Missing number','Odd one out','First plus']},who:'Who is playing?',swap:'Change player',tryD:n=>`Play as ${n}`,placeN:(i,n,o)=>`Place ${i} of ${n}, ${o} open`,cols:['Orange','Green','Blue','Teal','Purple','Brown','Pink','Yellow','Grey','Rainbow'],worldNew:n=>`New place: ${n}!`,openB:'Open all levels and places',dressAll:'Unlock all dinos and hats',reset:'Reset the game',instT:'Install as an app',inst:'Install',instIos:'In Safari, tap the Share button, then “Add to Home Screen”.',instHow:'Open the browser menu and choose “Install app” or “Add to Home screen”.',kid:n=>`Kid ${n}`,kidsT:'Kids',addKid:'Add a kid',kidName:'Name',dropKid:'Remove this profile',progT:n=>`Progress: ${n}`,prog:['Levels','Dinos','Hats','Places','Eggs hatched'],week:'Tasks solved in the last 7 days',closeB:'Lock levels again',locked:'locked',music:'Music',topics:['Math','German reading','First games','Preschool'],rlv:[['Words','Find the picture'],['Syllables','Build the word'],['Pictures','Which one fits?'],['Is it true?','Yes or no'],['Sentences','Order the words'],['Stories','Read and answer']],rgo:'Read closely to hatch the egg!',rno:['Almost! Read it once more.','Read slowly, one syllable at a time.'],pdf:'Worksheets (PDF)',silb:'Colour the syllables',two:'2 players',player:i=>`Player ${i+1}`,turn:n=>`${n}, your turn!`,steal:n=>`Not quite. ${n}, can you do it?`,score:(p,a,q,b)=>`${p} hatched ${a}, ${q} hatched ${b}.`,read:'Read aloud',
- par:'For parents',parSum:(n,p)=>`${n} tasks solved, ${p}% of them without help.`,none:'Nothing to show yet. Come back after a round.',hard:'Hard sums',hardP:'Needed a hint or a second try. A sum leaves this list after three right answers in a row.',noHard:'No hard sums right now.',helped:(k,n)=>`help ${k} of ${n} times`,skill:'Solved without help',note:'These numbers stay on this device. Two-player rounds are not counted.',wipe:'Clear only the numbers',sure:'Tap again to delete',settings:n=>`Settings for ${n}`,back:'Back',
- tale:[
-  [(a,b)=>`${a} dinos are drinking at the river. ${b} more come along. How many dinos are there now?`,(a,b)=>`A T. rex finds ${a} bones in the morning and ${b} bones in the evening. How many bones does it find?`,(a,b)=>`There are ${a} eggs in one nest and ${b} eggs in another nest. How many eggs are there in all?`,(a,b)=>`A long-neck eats ${a} leaves. Then it eats ${b} more. How many leaves does it eat?`],
-  [(a,b)=>`There are ${a} eggs in the nest. ${b} of them hatch. How many eggs are left?`,(a,b)=>`${a} dinos are playing. ${b} of them go to sleep. How many dinos are still playing?`,(a,b)=>`A triceratops has ${a} berries. It eats ${b} of them. How many berries are left?`,(a,b)=>`It is ${a} steps to the volcano. You have already walked ${b} steps. How many steps are left?`],
-  [(a,b)=>`There are ${a} nests. In each nest there are ${b} eggs. How many eggs are there?`,(a,b)=>`${a} dinos each carry ${b} stones. How many stones do they carry?`,(a,b)=>`A long-neck eats ${b} branches every day. How many branches does it eat in ${a} days?`],
-  [(a,b)=>`You have ${a} eggs. You put ${b} eggs in each nest. How many nests do you need?`,(a,b)=>`${a} dinos want to cross the river. ${b} dinos fit on each raft. How many rafts do they need?`,(a,b)=>`There are ${a} berries. Each dino gets ${b} berries. How many dinos get some?`]]});
-Object.assign(T.de,{first:'Löse zuerst das Spiel davor!',voxL:'Fragen vorlesen',stars:n=>`${n} von 3 Sternen`,ageQ:'Wie alt ist das Kind?',ageT:'Alter',ages:['3–4','5','6–7','8+'],ageN:['Erste Spiele','Vorschule','Erstes Rechnen','Alle Rechenarten'],ageP:'Bestimmt, welche Spiele erscheinen. Sind die wichtigsten Spiele eines Alters gelöst, öffnet sich das nächste von selbst. Du kannst es jederzeit zurückstellen.',up:n=>`Du bist bereit für etwas Neues: ${n}!`,pic:'Bild',pgo:'Tippe das richtige Bild an, dann schlüpft das Ei!',pno:['Fast! Probier ein anderes.','Schau genau. Du schaffst das!'],plv:{a:['Farben','Formen','Groß und klein','Schatten','Gleich viele','Zählen bis 5'],b:['Zählen bis 10','Am meisten','Muster','Zahl gesucht','Was passt nicht?','Erstes Plus']},who:'Wer spielt?',swap:'Spieler wechseln',tryD:n=>`Als ${n} spielen`,placeN:(i,n,o)=>`Ort ${i} von ${n}, ${o} offen`,cols:['Orange','Grün','Blau','Türkis','Lila','Braun','Rosa','Gelb','Grau','Regenbogen'],worldNew:n=>`Neuer Ort: ${n}!`,openB:'Alle Levels und Orte öffnen',dressAll:'Alle Dinos und Hüte freischalten',reset:'Spiel zurücksetzen',instT:'Als App installieren',inst:'Installieren',instIos:'In Safari auf „Teilen“ tippen, dann auf „Zum Home-Bildschirm“.',instHow:'Im Browser-Menü „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.',kid:n=>`Kind ${n}`,kidsT:'Kinder',addKid:'Kind hinzufügen',kidName:'Name',dropKid:'Dieses Profil entfernen',progT:n=>`Fortschritt: ${n}`,prog:['Levels','Dinos','Hüte','Orte','Eier geknackt'],week:'Gelöste Aufgaben in den letzten 7 Tagen',closeB:'Levels wieder sperren',locked:'gesperrt',music:'Musik',topics:['Rechnen','Lesen','Erste Spiele','Vorschule'],rlv:[['Wörter','Finde das Bild'],['Silben','Baue das Wort'],['Bilder','Welches Bild passt?'],['Stimmt das?','Ja oder nein'],['Sätze','Ordne die Wörter'],['Geschichten','Lies und antworte']],rgo:'Lies genau, dann schlüpft das Ei!',rno:['Fast! Lies noch einmal genau.','Lies ganz langsam, Silbe für Silbe.'],pdf:'Arbeitsblätter (PDF)',silb:'Silben farbig anzeigen',two:'2 Spieler',player:i=>`Spieler ${i+1}`,turn:n=>`${n}, du bist dran!`,steal:n=>`Noch nicht. ${n}, schaffst du es?`,score:(p,a,q,b)=>`Eier von ${p}: ${a}, Eier von ${q}: ${b}.`,read:'Vorlesen',
- par:'Für Eltern',parSum:(n,p)=>`Gelöste Aufgaben: ${n}, davon ${p} % ohne Hilfe.`,none:'Noch nichts zu sehen. Schau nach einer Runde wieder vorbei.',hard:'Schwierige Aufgaben',hardP:'Hier war ein Tipp oder ein zweiter Versuch nötig. Nach drei richtigen Antworten in Folge verschwindet eine Aufgabe von der Liste.',noHard:'Gerade keine schwierigen Aufgaben.',helped:(k,n)=>`Hilfe bei ${k} von ${n}`,skill:'Ohne Hilfe gelöst',note:'Diese Zahlen bleiben auf diesem Gerät. Runden zu zweit zählen nicht mit.',wipe:'Nur die Zahlen löschen',sure:'Zum Löschen nochmal tippen',settings:n=>`Einstellungen für ${n}`,back:'Zurück',
- tale:[
-  [(a,b)=>`${a} Dinos trinken am Fluss. ${b} weitere kommen dazu. Wie viele Dinos sind es jetzt?`,(a,b)=>`Ein T-Rex findet am Morgen ${a} Knochen und am Abend ${b} Knochen. Wie viele Knochen findet er?`,(a,b)=>`In einem Nest liegen ${a} Eier, in einem anderen Nest ${b} Eier. Wie viele Eier sind es zusammen?`,(a,b)=>`Ein Langhals frisst ${a} Blätter. Dann frisst er noch ${b} Blätter. Wie viele Blätter frisst er?`],
-  [(a,b)=>`Im Nest liegen ${a} Eier. Aus ${b} Eiern schlüpfen Babys. Wie viele Eier bleiben übrig?`,(a,b)=>`${a} Dinos spielen. ${b} davon gehen schlafen. Wie viele Dinos spielen noch?`,(a,b)=>`Ein Triceratops hat ${a} Beeren. Er frisst ${b} davon. Wie viele Beeren bleiben übrig?`,(a,b)=>`Bis zum Vulkan sind es ${a} Schritte. Du bist schon ${b} Schritte gegangen. Wie viele Schritte fehlen noch?`],
-  [(a,b)=>`Es gibt ${a} Nester. In jedem Nest liegen ${b} Eier. Wie viele Eier sind es?`,(a,b)=>`${a} Dinos tragen je ${b} Steine. Wie viele Steine tragen sie zusammen?`,(a,b)=>`Ein Langhals frisst jeden Tag ${b} Zweige. Wie viele Zweige frisst er in ${a} Tagen?`],
-  [(a,b)=>`Du hast ${a} Eier. In jedes Nest legst du ${b} Eier. Wie viele Nester brauchst du?`,(a,b)=>`${a} Dinos wollen über den Fluss. Auf jedes Floß passen ${b} Dinos. Wie viele Flöße brauchen sie?`,(a,b)=>`Es gibt ${a} Beeren. Jeder Dino bekommt ${b} Beeren. Wie viele Dinos bekommen welche?`]]});
-const EX=[[[4,3],[8,5],[34,5],[23,14],[27,15],[68,57]],[[8,3],[14,6],[38,5],[47,23],[42,18],[125,48]],[[6,2],[7,5],[6,4],[8,7],[6,9],[14,3]],[[12,2],[35,5],[24,4],[56,7],[54,9],[42,3]]];
-/* which [operation, level] pairs each mixed level draws from */
-const MIX=[[[0,0],[1,0]],[[0,1],[1,1]],[[0,2],[1,2],[2,0],[3,0]],[[0,3],[1,3],[2,1],[3,1]],[[0,4],[1,4],[2,2],[3,2]],[[0,5],[1,5],[2,3],[3,3],[2,4],[3,4]]];
-/* the same for missing numbers (7 + ? = 12) and for stories */
-const HOLE=[[[0,0]],[[0,1]],[[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]],[[0,2],[0,3],[1,2],[1,3]],[[2,0],[2,1],[2,2]]];
-const TALE=[[[0,0],[1,0]],[[0,1],[1,1]],[[0,3],[1,3]],[[0,4],[1,4]],[[2,0],[2,1],[3,0],[3,1]],[[2,2],[3,2]]];
-const HOLE_EX=[[7,0],[8,0],[14,1],[0,0,5],[34,0],[4,2]];
-const LOCK='<svg class="lock" viewBox="0 0 20 22" aria-hidden="true"><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#8fbdb0" stroke-width="3"/><rect x="2" y="9" width="16" height="12" rx="3" fill="#8fbdb0"/></svg>';
-const BOOK='<svg viewBox="0 0 30 26" aria-hidden="true"><path d="M15 6C11 2 6 2 2 3V21C6 20 11 20 15 24 19 20 24 20 28 21V3C24 2 19 2 15 6Z" fill="#fff6dc"/><path d="M15 6V23M6 8q3 0 5 2M6 13q3 0 5 2M24 8q-3 0-5 2M24 13q-3 0-5 2" stroke="#173b34" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-/* one profile per kid, each with its own progress and numbers; the first one uses the plain keys */
-const load=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const kids=load('dinoKids',{cur:0,list:[{id:0,name:''}]}), slot=k=>kids.cur?k+'-'+kids.cur:k;
-/* what a reset clears; language, sound and the like stay */
-const fresh=()=>({hats:0,hat:-1,dinos:1,dino:0,total:0,world:0,worlds:1,open:false,done:{},story:0,paint:{}}); /* paint: dinosaur -> its colour in PAINT */
-/* a kid's age decides the topics (0 math, 1 reading, 2 first games, 3 preschool) and the kinds of sums; saves from before have no age and keep everything */
-const AGES=[{topics:[2]},{topics:[3,2]},{topics:[0,1],ops:[0,1,5,6]},{topics:[0,1],ops:[0,1,2,3,4,5,6]}];
-/* asked: false until somebody has told the age of a new kid; saves from before count as asked */
-const known=k=>!!load(slot(k),{}).lang;
-let sv={age:3,asked:known('dinoEggs'),voice:true,lang:(navigator.language||'').startsWith('de')?'de':'en',snd:true,music:true,op:0,topic:0,two:false,silb:true,...fresh()};
-sv=load(slot('dinoEggs'),sv);
-/* for the parents' page. skill: '<operation>-<level>' -> [solved, solved without help]; sums: 'a|operation|b|hole' -> [solved, helped, right in a row]; days: '2026-12-24' -> solved */
-const noStats=()=>({skill:{},sums:{},days:{}});
-let st=load(slot('dinoEggsStats'),noStats());
-const saveSt=()=>store(slot('dinoEggsStats'),st);
-const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d}, day=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
-function record(q,ok){
- const s=st.skill[q.k]=st.skill[q.k]||[0,0],key=[q.a,q.m,q.b,q.h??''].join('|'),u=st.sums[key]||(ok?null:[0,0,0]);
- const d=day(new Date());
- s[0]++;if(ok)s[1]++;st.days[d]=(st.days[d]||0)+1;
- if(q.typ)return saveSt(); /* reading: no list of hard sums */
- if(u){u[0]++;if(ok)u[2]++;else{u[1]++;u[2]=0}st.sums[key]=u;if(u[2]>2)delete st.sums[key]}
- saveSt();
-}
-const save=()=>store(slot('dinoEggs'),sv);
-const t=()=>T[sv.lang], rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), any=a=>a[rnd(0,a.length-1)];
-const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-
-/* ---------- scene ---------- */
-const wave=(y,a,b,f,s)=>{let d=`M0 ${H}`;for(let x=0;x<=P;x+=20){const r=x/P*Math.PI*2;d+=`L${x} ${(y+a*Math.sin(r*f+s)+b*Math.sin(r*(f+3)+s*2)).toFixed(1)}`}return d+`h3V${H}Z`};
-const palm=(x,y,s,c,c2)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-7 0C-2-50-10-90 4-130L12-130C4-90 10-50 9 0Z" fill="${c2}"/>${[-165,-135,-95,-50,-15,12].map(a=>`<path transform="translate(8 -130) rotate(${a})" d="M0 0C25-20 60-16 80 12 55 0 25 6 0 0Z" fill="${c}"/>`).join('')}</g>`;
-const fern=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${[-60,-35,-10,15,40,62].map(a=>`<path transform="rotate(${a})" d="M0 0C-12-20-10-50 0-74 10-50 12-20 0 0Z" fill="${c}"/>`).join('')}</g>`;
-const TAU=Math.PI*2, each=(a,f)=>a.map(f).join('');
-const hill=(w,x)=>w.amp*Math.sin(x/P*TAU*w.f), slope=(w,x)=>w.amp*w.f*TAU/P*Math.cos(x/P*TAU*w.f);
-/* the walking ground follows the same hills as the dinosaurs */
-const land=(w,y,k,c)=>{let d=`M0 ${H+160}`;for(let x=0;x<=P;x+=20)d+=`L${x} ${(y+hill(w,x)*k).toFixed(1)}`;return `<path d="${d}h3V${H+160}Z" fill="${c}"/>`};
-const put=(w,x,y,s,g)=>`<g transform="translate(${x} ${(y+hill(w,x)).toFixed(1)}) scale(${s})">${g}</g>`;
-const stones=(w,c)=>each([70,300,600,880,1040,1330],(x,i)=>put(w,x,386+i%3*18,1,`<ellipse rx="${10+i%3*5}" ry="5" fill="${c}"/>`));
-const mount=(x,y,w,h,c,d,cap)=>`<g transform="translate(${x} ${y})"><path d="M${-w} 0C${-w*.5}-${h*.35} ${-w*.25}-${h} 0-${h}S${w*.5}-${h*.35} ${w} 0Z" fill="${c}"/><path d="M0-${h}C${w*.25}-${h} ${w*.5}-${h*.35} ${w} 0H${w*.15}C${w*.3}-${h*.3} ${-w*.05}-${h*.6} 0-${h}Z" fill="${d}"/>${cap?`<path d="M0-${h}C${w*.14}-${h} ${w*.22}-${h*.82} ${w*.3}-${h*.64}L${w*.12}-${h*.74} 0-${h*.58} ${-w*.13}-${h*.74} ${-w*.3}-${h*.64}C${-w*.22}-${h*.82} ${-w*.14}-${h} 0-${h}Z" fill="${cap}"/>`:''}</g>`;
-const pine=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-24" width="12" height="26" fill="#6b4a3a"/>${each([[-20,46,60],[-52,38,54],[-84,28,48]],([b,w,h])=>`<path d="M${-w} ${b}Q0 ${b+9} ${w} ${b}Q${w*.35} ${b-h*.5} 0 ${b-h}Q${-w*.35} ${b-h*.5} ${-w} ${b}Z" fill="#2c7a78"/><path d="M${-w*.52} ${b-h*.36}Q${-w*.2} ${b-h*.62} 0 ${b-h}Q${w*.2} ${b-h*.62} ${w*.52} ${b-h*.36}Q${w*.25} ${b-h*.22} 0 ${b-h*.38}Q${-w*.25} ${b-h*.22} ${-w*.52} ${b-h*.36}Z" fill="#fff"/>`)}</g>`;
-const mesa=(x,y,w,h)=>`<g transform="translate(${x} ${y})"><path d="M${-w-40} 0 ${-w} ${-h*.45} ${-w+8} ${-h}Q0 ${-h-10} ${w-8} ${-h}L${w} ${-h*.45} ${w+40} 0Z" fill="#c9553a"/><path d="M${w*.35} ${-h-4} ${w-8} ${-h} ${w} ${-h*.45} ${w+40} 0H${w*.5}Z" fill="#a03d2c"/><path d="M${-w+5} ${-h*.82}Q0 ${-h*.9} ${w-5} ${-h*.82}L${w-3} ${-h*.68}Q0 ${-h*.76} ${-w+3} ${-h*.68}Z" fill="#f0a05a"/><path d="M${-w-1} ${-h*.42}Q0 ${-h*.5} ${w+1} ${-h*.42}L${w+9} ${-h*.32}Q0 ${-h*.4} ${-w-9} ${-h*.32}Z" fill="#e58a4c"/></g>`;
-const cactus=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V-104M0-38H-30V-70M0-54H28V-88" stroke="#3f8a4c" stroke-width="24"/><path d="M5-6V-102M-26-44V-68M32-58V-86" stroke="#2c6b3c" stroke-width="5"/><circle cy="-116" r="7" fill="#ff7aa8"/></g>`;
-const shroom=(x,y,s,c,d)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-13 0C-6-40-9-70-11-92H11C9-70 6-40 13 0Z" fill="#cdbff0"/><path d="M3 0C6-40 4-70 3-92H11C9-70 6-40 13 0Z" fill="#a391d6"/><path d="M-62-84C-58-138-26-154 0-154S58-138 62-84Q0-66-62-84Z" fill="${c}"/><path d="M10-153C40-148 58-130 62-84Q42-78 22-76C36-104 30-134 10-153Z" fill="${d}"/><g fill="#fff6b0"><circle cx="-28" cy="-108" r="9"/><circle cx="2" cy="-130" r="8"/><circle cx="8" cy="-96" r="6"/><circle cx="38" cy="-104" r="8"/></g></g>`;
-const crystal=(c,d)=>`<path d="M-26 0-34-34-22-52-10-34-8 0Z" fill="${c}"/><path d="M-12 0-14-62 2-88 16-62 14 0Z" fill="${c}"/><path d="M2-88 16-62 14 0H2Z" fill="${d}"/><path d="M12 0 20-36 34-44 38-26 28 0Z" fill="${d}"/>`;
-const WORLDS=[
- {sky:['#ffc94d','#ffefb5'],sun:'#fff8dc',h1:'#8c2413',amp:7,f:2,
-  far:()=>`<path d="${wave(285,16,8,2,1)}" fill="#f4a65e"/><path d="M400 330C520 290 570 190 610 120L690 120C730 190 790 290 920 330Z" fill="#b9503a"/><path d="M660 120H690C730 190 790 290 920 330H740C700 250 690 180 660 120Z" fill="#8f3527"/><path d="M606 126 614 114H686L694 126C684 150 676 132 668 156 660 180 652 138 642 148 630 166 622 134 606 126Z" fill="#ffcf3f"/><g fill="#fff3cf"><circle cx="640" cy="88" r="20"/><circle cx="668" cy="66" r="26"/><circle cx="704" cy="46" r="20"/></g>`,
-  mid:()=>`<path d="${wave(312,12,7,3,0)}" fill="#3c9a7c"/>${each([60,250,420,700,930,1130,1390],(x,i)=>palm(x,325,.8+i%3*.22,'#2c8068','#2a6b55'))}<path d="${wave(336,7,5,5,2)}" fill="#1f6f5a"/>`,
-  gnd:w=>land(w,352,1,'#e8b45c')+land(w,398,.6,'#d0943d')+each([120,480,1180,1500],(x,i)=>put(w,x,360,.55+i%2*.2,fern(0,0,1,'#2f8f4e')))+stones(w,'#b97e2c')
-   +put(w,820,352,1,`<path d="M-90-2C-60 30-110 60-120 260H110C120 70 70 40 92-2Z" fill="#3fa9c9"/><path d="M-40 60q20-8 40 0M10 84q20-8 40 0" stroke="#bfeaf2" stroke-width="5" fill="none" stroke-linecap="round"/>${each([0,1,2,3,4,5,6,7,8,9],i=>`<rect x="${-112+i*22.5}" y="${4+Math.abs(i-4.5)*.8}" width="20" height="30" rx="4" fill="${i%2?'#9c6430':'#8a5524'}"/>`)}<path d="M-116 34Q0 26 116 34" stroke="#5f3816" stroke-width="7" fill="none" stroke-linecap="round"/>`),
-  front:()=>each([0,370,820,1240],(x,i)=>fern(x+60,H+14,.95+i%2*.25,i%2?'#14594a':'#1b6b50'))},
- {sky:['#58c4ea','#d9f5f2'],sun:'#fff3b0',h1:'#0e4766',amp:4,f:3,
-  far:()=>`<rect y="250" width="${P+3}" height="130" fill="#1f94bd"/><rect y="250" width="${P+3}" height="14" fill="#5fc3dc"/>${mount(330,254,120,70,'#5fae7c','#418c66')}${mount(440,254,80,42,'#5fae7c','#418c66')}${mount(1290,254,150,96,'#5fae7c','#418c66')}<g fill="#fff"><ellipse cx="620" cy="96" rx="70" ry="20"/><circle cx="600" cy="82" r="28"/><circle cx="640" cy="76" r="34"/><ellipse cx="1120" cy="60" rx="60" ry="17"/><circle cx="1110" cy="46" r="26"/></g>
-   ${each([760,1540],x=>`<g transform="translate(${x} 292)"><path d="M-6 6C4-30-14-54-2-78 8-96 40-92 44-78 42-68 26-72 20-66 12-50 30-24 26 6Z" fill="#7a5bd0"/><path d="M-96 6C-84-22-44-22-32 6Z" fill="#7a5bd0"/><circle cx="20" cy="-80" r="4.500" fill="#fff"/><circle cx="21.500" cy="-80" r="2.500" fill="#2a1512"/><path d="M-110 7H46" stroke="#bfeaf2" stroke-width="6" stroke-linecap="round"/></g>`)}
-   <path d="M60 286h70M240 312h90M520 300h60M960 284h80M1130 314h100M1400 296h70" stroke="#8fdbe8" stroke-width="5" stroke-linecap="round"/>`,
-  mid:()=>`<path d="${wave(326,7,3,3,0)}" fill="#e8fbf7"/><path d="${wave(332,7,3,3,0)}" fill="#fbe6ad"/>${each([130,560,640,1080,1420],(x,i)=>palm(x,345,1+i%3*.2,'#2fa56b','#a8743c'))}`,
-  gnd:w=>land(w,352,1,'#f7d993')+land(w,398,.6,'#ecc271')+stones(w,'#dcae5a')
-   +each([190,700,1240],(x,i)=>put(w,x,404,.8+i*.1,`<path d="M0-22 6-7 22-6 10 5 14 20 0 12-14 20-10 5-22-6-6-7Z" fill="#ff7f5c" stroke="#ff7f5c" stroke-width="6" stroke-linejoin="round"/><circle r="3" fill="#ffd0b8"/>`))
-   +each([430,980,1460],x=>put(w,x,392,.9,'<path d="M0 0C-26-2-26-28 0-30 26-28 26-2 0 0Z" fill="#fff"/><path d="M0-1V-28M-4-2-14-24M4-2 14-24" stroke="#f3a6b8" stroke-width="3" stroke-linecap="round"/>'))
-   +each([60,860,1340],x=>put(w,x,362,.42,fern(0,0,1,'#5fae5c'))),
-  front:()=>each([0,520,1080],(x,i)=>fern(x+90,H+18,.9+i%2*.2,'#2b8a5e'))},
- {sky:['#5fb2e6','#e3f4fb'],sun:'#fffbe6',h1:'#123c66',amp:15,f:2,wx:'snow',
-  far:()=>mount(180,345,230,200,'#9cc7e6','#78aad2','#fff')+mount(1180,345,280,240,'#9cc7e6','#78aad2','#fff')+mount(620,345,260,170,'#b1d5ed','#8bb9dc','#fff')+mount(1490,345,109,130,'#b1d5ed','#8bb9dc','#fff')+`<path d="${wave(318,10,5,3,1)}" fill="#c6e2f2"/>`,
-  mid:()=>`<path d="${wave(322,12,6,2,2)}" fill="#dceffa"/>${each([90,300,390,690,980,1080,1420],(x,i)=>pine(x,338,.85+i%3*.25))}<path d="${wave(342,6,4,4,1)}" fill="#bcdcf0"/>`,
-  gnd:w=>land(w,352,1,'#fbfeff')+land(w,398,.6,'#d6e9f5')
-   +each([360,1160],x=>put(w,x,390,1,'<ellipse rx="120" ry="17" fill="#8fd0ea"/><path d="M-70-3 -30 5M0-8 46-2M30 8 74 4" stroke="#e6f8ff" stroke-width="5" stroke-linecap="round"/>'))
-   +put(w,770,360,1,'<circle cy="-20" r="25" fill="#fff" stroke="#c3dcec" stroke-width="3"/><circle cy="-58" r="18" fill="#fff" stroke="#c3dcec" stroke-width="3"/><circle cx="-6" cy="-62" r="2.500" fill="#173b34"/><circle cx="6" cy="-62" r="2.500" fill="#173b34"/><path d="M0-57 18-53 0-51Z" fill="#f0873a"/><path d="M-22-28-44-46M22-28 44-44" stroke="#7a4a22" stroke-width="4" stroke-linecap="round"/><path d="M-16-43H16" stroke="#e8483f" stroke-width="8" stroke-linecap="round"/>')
-   +each([110,560,1000,1500],(x,i)=>put(w,x,362,.35+i%2*.12,crystal('#a9e2f5','#6fbfe0'))),
-  front:()=>each([80,640,1200],(x,i)=>`<ellipse cx="${x+40}" cy="${H+14}" rx="130" ry="36" fill="#fff"/><g transform="translate(${x} ${H-10}) scale(${.8+i%2*.2})">${crystal('#7fcbe8','#4fa5cf')}</g>`)},
- {sky:['#ff9d6b','#ffe3b0'],sun:'#fff0c4',h1:'#6b1b10',amp:19,f:2,
-  far:()=>`<path d="${wave(300,8,5,2,0)}" fill="#f0a266"/>`+mesa(260,330,120,170)+mesa(560,330,60,110)+mesa(980,330,150,200)+mesa(1330,330,80,130),
-  mid:()=>`<path d="${wave(318,12,6,2,1)}" fill="#e07a45"/>${each([110,470,800,1210,1480],(x,i)=>cactus(x,340,.8+i%3*.2))}<path d="${wave(340,7,4,4,0)}" fill="#cf6538"/>`,
-  gnd:w=>land(w,352,1,'#f3b069')+land(w,398,.6,'#dd8a45')+stones(w,'#c06f30')
-   +each([300,1240],x=>put(w,x,378,1,`<g fill="none" stroke="#fff3d6" stroke-width="8" stroke-linecap="round"><path d="M-70 2Q0-14 78 0"/>${each([-44,-20,4,28,52],k=>`<path d="M${k}-4q-16-26 6-40"/>`)}</g><path d="M-74 6C-104 10-122-2-116-16-108-32-76-28-70-6Z" fill="#fff3d6"/><circle cx="-94" cy="-13" r="5" fill="#8f3527"/>`))
-   +each([600,1000,1530],(x,i)=>put(w,x,360,.5,cactus(0,0,1))),
-  front:()=>each([40,560,1120],(x,i)=>`<g transform="translate(${x} ${H+6})"><path d="M-80 10C-84-26-40-50-6-40 30-60 84-34 86 10Z" fill="#9c3f26"/><path d="M10 10C30-10 24-34-6-40 30-60 84-34 86 10Z" fill="#7d2f1d"/></g>`)},
- {sky:['#1b1c52','#5b4a9e'],sun:'#fdf3c4',h1:'#ffe9a0',amp:12,f:3,wx:'fly',
-  far:()=>each(Array(44).fill(0),(_,i)=>`<circle cx="${i*367%P}" cy="${i*97%430-200}" r="${1.500+i%3}" fill="#fff6d0"/>`)+mount(300,345,300,190,'#3d3585','#312a70')+mount(860,345,260,140,'#463c93','#383079')+mount(1340,345,250,210,'#3d3585','#312a70'),
-  mid:()=>`<path d="${wave(316,12,6,2,1)}" fill="#33307a"/>${each([120,430,690,990,1260,1480],(x,i)=>shroom(x,340,.8+i%3*.32,['#ff7eb6','#43cfc4','#ffb14a'][i%3],['#d4548f','#2aa39c','#dd8526'][i%3]))}<path d="${wave(340,7,4,4,0)}" fill="#272563"/>`,
-  gnd:w=>land(w,352,1,'#8a77cf')+land(w,398,.6,'#6f5cb5')+stones(w,'#5b499e')
-   +each([240,900,1380],(x,i)=>put(w,x,362,.5+i%2*.15,crystal('#7ff0e4','#3fc4bd')))
-   +each([80,560,720,1120],(x,i)=>put(w,x,362,.24+i%2*.08,shroom(0,0,1,i%2?'#ffb14a':'#ff7eb6',i%2?'#dd8526':'#d4548f'))),
-  front:()=>each([0,420,900,1300],(x,i)=>fern(x+60,H+14,.95+i%2*.25,i%2?'#1c1a4e':'#252260'))}
-];
-const tile=s=>[0,1,2].map(i=>`<g transform="translate(${i*P} 0)">${s}</g>`).join('');
-const svg=$('scene');
-svg.innerHTML=`<defs><linearGradient id="sky" x2="0" y2="1"><stop id="sk0" offset=".64"/><stop id="sk1" offset=".93"/></linearGradient>${[['rb',-128,108],['rbq',-60,56]].map(([i,a,b])=>`<linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="${a}" x2="${b}" y2="0"><stop stop-color="#8d5fe0"/><stop offset=".25" stop-color="#3f8df0"/><stop offset=".45" stop-color="#35b56a"/><stop offset=".65" stop-color="#ffc929"/><stop offset=".85" stop-color="#f2603c"/></linearGradient>`).join('')}</defs>
-<rect y="-900" width="4000" height="${H+900}" fill="url(#sky)"/><circle id="sunC" cy="120" r="46"/><g id="far"></g><g id="ptero"><path class="wg" d="M-4-4C6-40 40-56 74-52 50-40 34-20 16 0Z"/><path d="M-34-6 8-10C22-14 30-8 44 6 26 4 18 8 4 8L-30 4-62-2-36-2Z"/></g><g id="mid"></g><g id="gnd"></g><g id="peek"></g>
-<g id="nests"></g><g id="dinoS"></g><g id="row0"></g><g id="row1"></g><g id="dino"></g><g id="bits"></g><g id="wx"></g><g id="front"></g>`;
-$('dinoS').innerHTML='<ellipse rx="78" ry="9" fill="#2b1c40" opacity=".28"/>';
-let W=800;
-const fit=()=>{const r=$('stage').getBoundingClientRect();if(!r.height)return;W=Math.min(3000,Math.max(690,H*r.width/r.height));const h=Math.max(H,W*r.height/r.width);svg.setAttribute('viewBox',`0 ${H-h+(S.view==='menu'||S.view==='who'||S.view==='age'||S.view==='dress'?Math.min(75,12+(h-H)*.6):0)} ${W} ${h}`);svg.setAttribute('preserveAspectRatio','xMidYMax slice');$('sunC').setAttribute('cx',W*.2);};
-const ro=new ResizeObserver(fit);ro.observe($('stage'));
-const tr=(e,x,y,o='')=>e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) ${o}`);
-const g=(p,html)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','g');e.innerHTML=html;$(p).append(e);return e};
-const parts=e=>[...e.querySelectorAll('.lg')].map(e=>({e,x:+e.dataset.x,s:+e.dataset.s,p:e.dataset.p}));
-const step=(l,ph,on,k)=>{const r=on?Math.sin(ph)*k:0;for(const g of l)tr(g.e,g.x,0,`rotate(${(r*g.s).toFixed(1)} 0 -${g.p})`)};
-
-let WD=WORLDS[0],wx=[];
-/* places and levels open up one by one; the parents' page can open them all */
-const places=()=>sv.open?WORLDS.length:sv.worlds;
-/* the topic and operation on show, always ones that fit the age */
-const age=()=>AGES[sv.age]||AGES[3], topic=()=>age().topics.includes(sv.topic)?sv.topic:age().topics[0], sumOp=()=>age().ops.includes(sv.op)?sv.op:0;
-const opNow=()=>[()=>sumOp(),()=>'r',()=>'a',()=>'b'][topic()]();
-/* sums for age 6 and 7 stop before times */
-const levels=op=>sv.age===2?{5:5,6:4}[op]||6:6;
-const levelName=(op,l)=>{const x=t();return op==='r'?x.rlv[l][0]:x.plv[op]?x.plv[op][l]:x.lv[op][l]};
-const ageLevels=()=>age().topics.flatMap(p=>p?[' rab'[p]]:age().ops).flatMap(op=>[...Array(levels(op)).keys()].map(l=>op+'-'+l));
-/* what has to be solved before the next age opens */
-const STEP=[['a',6],['b',6],[0,5,1,5]];
-const ripe=()=>{const s=STEP[sv.age];if(!s)return false;for(let i=0;i<s.length;i+=2)for(let l=0;l<s[i+1];l++)if(!sv.done[s[i]+'-'+l])return false;return true};
-const isOpen=(op,l)=>sv.open||!l||sv.done[op+'-'+l]||sv.done[op+'-'+(l-1)];
-/* at the end of a round the next place shows at the right edge of the scene */
-let peekX=0;
-function peek(i){
- const w={...WORLDS[i],amp:WD.amp,f:WD.f},l=W*.7; /* same hills as here, so the ground meets */
- $('peek').innerHTML=`<defs><linearGradient id="sky2" x2="0" y2="1"><stop offset=".64" stop-color="${w.sky[0]}"/><stop offset=".93" stop-color="${w.sky[1]}"/></linearGradient><clipPath id="peekC"><path d="M${l+50} -900C${l+20} -500 ${l+90} -200 ${l+30} 60S${l+70} 260 ${l} ${H+160}H4000V-900Z"/></clipPath></defs>
-<g clip-path="url(#peekC)"><rect y="-900" width="4000" height="${H+900}" fill="url(#sky2)"/>${['far','mid'].map(k=>`<g transform="translate(${l} 0)">${w[k](w)}</g>`).join('')}<g transform="translate(${(-(scroll%P)).toFixed(1)} 0)">${tile(w.gnd(w))}</g></g>
-<path d="M${l+50} -900C${l+20} -500 ${l+90} -200 ${l+30} 60S${l+70} 260 ${l} ${H+160}" fill="none" stroke="#fff6dc" stroke-width="7"/>`;
- peekX=calm?0:W*.32;
-}
-function setWorld(i){
- sv.world=(i+places())%places();WD=WORLDS[sv.world];$('peek').innerHTML='';WD=WORLDS[sv.world];
- for(const k of['far','mid','gnd','front'])$(k).innerHTML=tile(WD[k](WD));
- $('sk0').setAttribute('stop-color',WD.sky[0]);$('sk1').setAttribute('stop-color',WD.sky[1]);
- $('sunC').setAttribute('fill',WD.sun);$('title').style.color=WD.h1;$('title').style.textShadow=[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]].map(([x,y])=>`${x}px ${y}px 0 ${WD.sky[sv.world===4?0:1]}`).join();$('ptero').setAttribute('fill',sv.world===4?'#0f1038':'#7d4a63');
- $('wx').innerHTML='';wx=[];
- if(WD.wx&&!calm)for(let k=0;k<30;k++){const snow=WD.wx==='snow',e=g('wx',`<circle r="${snow?2+k%4:4}" fill="${snow?'#fff':'#fff28a'}"/>`);wx.push({e,x:rnd(0,3000),y:rnd(snow?-300:120,H),v:rnd(30,70),p:rnd(0,60)/10})}
- placeName();
-}
-function placeName(){const n=places();$('wName').innerHTML=t().worlds[sv.world]+`<span class="dots" role="img" aria-label="${t().placeN(sv.world+1,WORLDS.length,n)}">${WORLDS.map((_,i)=>`<i class="${i===sv.world?'on':i<n?'':'shut'}"></i>`).join('')}</span>`;$('wPrev').hidden=$('wNext').hidden=n<2}
-const gy=x=>hill(WD,x+scroll), tilt=x=>Math.atan(slope(WD,x+scroll))*57.3*.8;
-
-/* ---------- state ---------- */
-const S={view:'menu',mode:'idle',op:0,lvl:0,n:0,q:null,buf:'',miss:0,seen:[],redo:[],won:0,hatAt:3,help:false,two:false,turn:0,who:[],list:[],pos:0};
-const reading=()=>typeof S.op==='string'; /* 'r' stands in for the operation when the topic is reading, 'a' and 'b' for the picture games */
-const little=()=>S.op==='a'||S.op==='b';
-let scroll=0,left=0,wait=0,phase=0,jump=0,wob=0,last=0,nest=null,nests=[],babies=[],bits=[],sayT=0;
-let dinoL=[],fly=null;
-const dx=()=>Math.min(W-250,Math.max(W*.5,440)), ex=()=>dx()+187;
-/* the dinosaur a kid plays as, in the colour the kid gave it */
-const look=(s=sv,i=s.dino)=>painted(HERO[i]||HERO[0],s.paint[i]);
-const dressed=s=>{const h=look(s);return heroPic(h)+`<g transform="${heroHat(h)}">${HATS[s.hat]||''}</g>`};
-function setHero(h=look(),hat=sv.hat){$('dino').innerHTML=heroPic(h)+`<g id="hatG" transform="${heroHat(h)}">${HATS[hat]||''}</g>`;dinoL=parts($('dino'))}
-/* a found hat sails from the baby to the player's dinosaur */
-function wearHat(){if(!fly)return;const i=fly.i;fly.e.remove();fly=null;$('hatG').innerHTML=HATS[i];if(!(S.two&&S.turn)){sv.hat=i;save()} /* player 2 only tries it on */
- jump=1;tone(784,0,.12);tone(1175,.1,.25)}
-
-let ac;
-const tone=(f,at=0,d=.14,type='triangle',v=.16,f2)=>{if(!sv.snd)return;try{audio();const o=ac.createOscillator(),q=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);q.gain.setValueAtTime(v,s);q.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(q).connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}};
-/* ---------- music ---------- */
-/* A small tune per place, made on the fly: bass, plucked chords and a pentatonic melody, 8 bars of 8 notes. */
-const MAJ={ch:[[0,4,7],[-3,0,4],[-7,-3,0],[-5,-1,2]],sc:[0,2,4,7,9,12,14,16]}, MIN={ch:[[0,3,7],[-4,0,3],[-9,-5,-2],[-2,2,5]],sc:[0,3,5,7,10,12,15,17]};
-const TUNES=[
- {bpm:104,root:60,k:MAJ,wave:'triangle',mel:'2.3.4.3.5...4...4.3.2.0.1.......2.3.4.3.5.6.5...4.3.1.2.0.......'},
- {bpm:92,root:65,k:MAJ,wave:'sine',mel:'4..3..2.3...2...0..2..3.1.......4..3..5.4...3...2..1..2.0.......'},
- {bpm:84,root:67,k:MAJ,wave:'sine',mel:'5...4...5.6.5...3...2...3.......5...6...7.6.5...4...3...2.......'},
- {bpm:98,root:62,k:MIN,wave:'triangle',mel:'0.2.3...4.3.2...3.2.1...0.......0.2.3...5.4.3...2.3.1...0.......'},
- {bpm:76,root:57,k:MIN,wave:'sine',mel:'3...5...4...3...2...3...........5...7...6...5...4...3...........'}];
-let musG,musAt=0,musN=0,musW=-1;
-const musOn=()=>sv.snd&&sv.music&&!document.hidden;
-function pluck(m,at,d,v,type){
- const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);
- q.gain.setValueAtTime(.0001,at);q.gain.linearRampToValueAtTime(v,at+.015);q.gain.exponentialRampToValueAtTime(.0008,at+d);
- o.connect(q).connect(musG);o.start(at);o.stop(at+d+.02);
-}
-function playMusic(){
- if(!ac)return;
- if(!musG){musG=ac.createGain();musG.gain.value=0;musG.connect(ac.destination)}
- const on=musOn();
- /* softer during a task, almost silent while a story is read aloud */
- musG.gain.setTargetAtTime(!on?0:talk?.speaking?.08:S.view==='play'?.45:.8,ac.currentTime,on?.3:.05);
- if(!on||ac.state!=='running'){musAt=0;return}
- if(musAt<ac.currentTime)musAt=ac.currentTime+.08;
- if(musW!==sv.world){musW=sv.world;musN=0}
- const u=TUNES[sv.world],e=30/u.bpm;
- while(musAt<ac.currentTime+.35){
-  const i=musN++%64,b=i%8,c=u.k.ch[(i>>3)%4],r=u.root,x=u.mel[i];
-  if(b===0||b===4)pluck(r+c[b?2:0]-24,musAt,e*3.5,.13,'triangle');
-  if(b%2)pluck(r+c[(b>>1)%3],musAt,e*1.6,.035,'sine');
-  if(x!=='.')pluck(r+12+u.k.sc[+x],musAt,e*3,.06,u.wave);
-  musAt+=e;
- }
-}
-/* browsers allow sound only after the first touch or key */
-const audio=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})};
-/* after a call, a screen lock or a switch of apps the sound can stay stuck, on iPhones above all:
-   if its clock has not moved since the touch before, start over with a new one */
-let stuck=null;
-function wake(){
- if(!sv.snd)return;
- try{
-  if(ac&&(ac.state==='closed'||stuck&&stuck.ac===ac&&stuck.at===ac.currentTime)){if(ac.state!=='closed')ac.close().catch(()=>{});ac=musG=null;musAt=0}
-  audio();const a=ac,at=a.currentTime;stuck=null;
-  setTimeout(()=>{if(a===ac&&a.currentTime===at)stuck={ac:a,at}},600);
- }catch(e){}
-}
-for(const n of['pointerup','keydown'])addEventListener(n,wake);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&sv.snd)audio();playMusic()});
-setInterval(playMusic,120);
-const good=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.2));
-const bad=()=>tone(260,0,.25,'sine',.14,190);
-const roar=()=>{tone(150,0,.45,'sawtooth',.09,60);tone(95,.05,.4,'square',.04,50)};
-
-/* reading aloud: prefer a voice that is on the device, so it works offline */
-const talk=window.speechSynthesis;
-const hush=()=>talk?.cancel();
-/* devices bring several voices of very different quality: take the natural ones first, never the joke voices of Apple;
-   a voice from the net only while online */
-const GOOD=[/natural|neural|premium/i,/enhanced|erweitert|siri/i,/google/i], JOKE=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
-const rate=(v,to)=>{const k=GOOD.findIndex(r=>r.test(v.name+' '+v.voiceURI));return(k<0?0:30-k*10)-(JOKE.test(v.name)?50:0)+(v.lang.replace('_','-')===to?3:0)+(v.localService?2:0)+(v.default?1:0)};
-const voice=(lang,to)=>talk.getVoices().filter(v=>v.lang.slice(0,2)===lang&&(v.localService||navigator.onLine)).sort((a,b)=>rate(b,to)-rate(a,to))[0]||null;
-talk?.getVoices(); /* browsers load the list late; asking early has it ready for the first task */
-function read(s){
- hush();const u=new SpeechSynthesisUtterance(s),to=sv.lang==='de'?'de-DE':'en-GB';
- u.voice=voice(sv.lang,to);u.lang=u.voice?u.voice.lang:to;u.rate=.9;
- talk.speak(u);
-}
-/* what the game says by itself; the speaker buttons always read */
-const speak=s=>{if(talk&&sv.snd&&sv.voice)read(s)};
-const say=(s,ms=0)=>{$('say').textContent=s;$('say').hidden=!s;sayT=ms};
-const two=(x,y)=>10*x+y;
-const TB=[[2],[5,10],[3,4],[6,7],[8,9]], fact=l=>l<5?[rnd(2,10),any(TB[l])]:[rnd(11,19),rnd(2,5)];
-const GEN=[
- [()=>{const a=rnd(1,8);return[a,rnd(1,10-a)]},
-  ()=>{const a=rnd(3,9);return[a,rnd(11-a,9)]},
-  ()=>[two(rnd(1,8),rnd(1,9)),rnd(2,9)],
-  ()=>{const x=rnd(1,7),y=rnd(1,8);return[two(x,y),two(rnd(1,9-x),rnd(1,9-y))]},
-  ()=>{const x=rnd(1,7),y=rnd(2,9);return[two(x,y),two(rnd(1,8-x),rnd(10-y,9))]},
-  ()=>{const x=rnd(3,9);return[two(x,rnd(1,9)),two(rnd(10-x,9),rnd(1,9))]}],
- [()=>{const a=rnd(3,10);return[a,rnd(1,a-1)]},
-  ()=>{const a=rnd(11,18);return[a,rnd(a-9,9)]},
-  ()=>[two(rnd(2,9),rnd(1,9)),rnd(2,9)],
-  ()=>{const x=rnd(3,9),y=rnd(2,9);return[two(x,y),two(rnd(1,x-1),rnd(1,y))]},
-  ()=>{const x=rnd(3,9),y=rnd(0,8);return[two(x,y),two(rnd(1,x-1),rnd(y+1,9))]},
-  ()=>{const a=100+rnd(5,80),b=rnd(Math.max(21,a-99),89);return[a,b%10?b:b+1]}],
- [0,1,2,3,4,5].map(l=>()=>fact(l)),
- [0,1,2,3,4,5].map(l=>()=>{const[n,b]=fact(l);return[n*b,b]})
-];
-function make(op,l){
- for(let i=0;i<500;i++){
-  const[m,k]=op>3?any([MIX,HOLE,TALE][op-4][l]):[op,l],[a,b]=GEN[m][k](),h=op===5?(l<3?1:l===3?0:rnd(0,1)):undefined,key=a+'x'+m+'x'+b+'x'+h;
-  if(S.seen.includes(key)||(op===6&&(a<2||b<2)))continue;
-  S.seen.push(key);
-  const c=[a+b,a-b,a*b,a/b][m],q={a,b,m,c,r:h===undefined?c:h?b:a,h,k:op===4?m+'-'+k:op+'-'+l};
-  if(op===6)do q.s=rnd(0,T.en.tale[m].length-1);while(S.q&&S.q.m===m&&S.q.s===q.s);
-  return q;
- }
- S.seen=[];return make(op,l);
-}
-/* ---------- reading tasks (German) ---------- */
-/* typ: bild (text, 3 pictures), jn (yes/no), teile (tap in order), frag (story) */
-const opts=(right,wrong)=>{const o=mix([[right,1],...wrong.map(w=>[w,0])]);return{opts:o.map(x=>x[0]),right:o.findIndex(x=>x[1])}};
-const three=a=>{const m=mix(a).slice(0,3);return[m[0],m.slice(1)]};
-function scenePic(i){
- const k=rnd(0,3);
- if(i%4===0){const[f,[g]]=three(FARBE),[o,[p]]=three(NEBEN);
-  return{text:`Der ${f[0]} Di|no steht ne|ben ${o[0]}.`,...opts(bild({k,c:f[1],obj:[o[1]]}),[bild({k,c:g[1],obj:[o[1]]}),bild({k,c:f[1],obj:[p[1]]})])}}
- if(i%4===1){const[h,r]=three(KOPF),c=any(FARBE)[1];return{text:`Der Di|no trägt ${h[0]}.`,...opts(bild({k,c,hat:h[1]}),r.map(x=>bild({k,c,hat:x[1]})))}}
- if(i%4===2){const[z,[y]]=three(ZAHL),[w,[v]]=three(WETTER);
-  return{text:`${z[0]} Di|nos spie|len ${w[0]}.`,...opts(bild({n:z[1],sky:w[1]}),[bild({n:y[1],sky:w[1]}),bild({n:z[1],sky:v[1]})])}}
- const[a,[b,d]]=three(HAT),c=any(FARBE)[1];
- return{text:`Der Di|no hat ${a[0]} und ${b[0]}.`,...opts(bild({k,c,obj:[a[1],b[1]]}),[bild({k,c,obj:[a[1],d[1]]}),bild({k,c,obj:[d[1],b[1]]})])};
-}
-function readingTasks(l){
- const W=Object.keys(WORT);
- if(l===0)return mix(W).slice(0,N).map(w=>{const r=mix(W.filter(x=>x!==w)),near=r.filter(x=>x[0]===w[0]);
-  return{typ:'bild',frage:'Welches Bild passt zum Wort?',text:WORT[w][0]+' '+WORT[w][1],...opts(icon(w),[...near,...r.filter(x=>x[0]!==w[0])].slice(0,2).map(icon))}});
- if(l===1)return mix(W.filter(w=>WORT[w][1].includes('|'))).slice(0,N).sort((a,b)=>WORT[a][1].split('|').length-WORT[b][1].split('|').length).map(w=>{
-  const p=WORT[w][1].split('|'),x=any(['mo','lu','fi','ro','sa','be'].filter(s=>!p.some(q=>q.toLowerCase()===s)));
-  return{typ:'teile',frage:'Tippe die Silben an. Eine bleibt übrig.',icon:icon(w),teile:p,opts:mix([...p,x]),art:WORT[w][0],sep:''}});
- if(l===2)return[...Array(N).keys()].map(i=>({typ:'bild',frage:'Welches Bild passt zum Satz?',...scenePic(i)}));
- if(l===3)return mix(STIMMT).slice(0,N).map(s=>({typ:'jn',frage:'Stimmt das?',text:s[0],opts:['Ja','Nein'],right:s[1]?0:1}));
- if(l===4)return mix(SATZ).slice(0,N).sort((a,b)=>a.split(' ').length-b.split(' ').length).map(s=>{const p=s.split(' ');let o;do o=mix(p);while(o.join()===p.join());return{typ:'teile',frage:'Tippe die Wörter in der richtigen Reihenfolge an.',teile:p,opts:o,sep:' '}});
- const a=[sv.story%STORY.length,(sv.story+1)%STORY.length];sv.story=(sv.story+2)%STORY.length;save();
- return a.flatMap(i=>STORY[i].q.map(q=>({typ:'frag',story:i,q:q[0],...opts(q[1][0],q[1].slice(1))})));
-}
-function slots(){
- const q=S.q;
- $('text').innerHTML=(q.icon||'')+(q.art?q.art+' ':'')+q.teile.map((p,i)=>i<S.pos?(q.sep?silben(p):`<span class="w"><i class="s${i%2}">${p}</i></span>`):'<span class="slot"></span>').join(q.sep);
-}
-function drawReading(){
- const q=S.q,tale=q.typ==='frag';S.pos=0;
- $('readP').lang=little()?sv.lang:'de-AT';$('frageL').className=little()?'klein':'';$('sayB').hidden=!little()||!talk;$('text').hidden=q.pic==='';if(little()&&q.frage!==S.said)speak(q.frage);S.said=q.frage; /* the same question is read only once */
- $('frage').textContent=q.frage||'';$('frage').hidden=tale;$('text').className=tale?'lang':'';$('opts').className=q.typ+(q.opts.length===4&&q.typ==='bild'?' vier':'');
- if(q.typ==='teile')slots();
- else $('text').innerHTML=tale?`<h2>${esc(STORY[q.story].t)}</h2>${silben(STORY[q.story].x)}`:q.pic??silben(q.text);
- $('opts').innerHTML=(tale?`<div class="quest">${plain(q.q)}</div>`:'')+q.opts.map((o,i)=>`<button data-i="${i}" ${q.typ==='bild'?`aria-label="${q.lab?q.lab[i]:t().pic+' '+(i+1)}"`:''}>${q.typ==='bild'?o:silben(o)}</button>`).join('');
- if(!(tale&&S.n%4))$('panel').scrollTop=0;
- if(!$('panel').contains(document.activeElement)||!document.activeElement.offsetParent)$(tale?'text':'frage').focus({preventScroll:true}); /* so the keyboard and screen readers go on from here */
-}
-/* tapping the things of a counting task numbers them; after a wrong answer the game counts them itself */
-function count(c){
- if(!c||c.querySelector('.nr'))return;
- const n=$('text').querySelectorAll('.nr').length+1;
- c.insertAdjacentHTML('beforeend',`<g class="nr"><circle cx="12" cy="12" r="10.500" fill="#173b34"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${n}</text></g>`);
- tone(380+n*45,0,.12);return n;
-}
-function countAll(){
- const q=S.q;$('text').querySelectorAll('.nr').forEach(e=>e.remove());
- [...$('text').querySelectorAll('.ct')].forEach((c,i)=>setTimeout(()=>{if(S.q===q&&S.view==='play'&&c.isConnected)count(c)},500+i*380));
-}
-$('text').onclick=e=>{const c=e.target.closest('.ct');if(!c||S.mode!=='ask')return;const n=count(c);if(n)speak(String(n))};
-function pick(b){
- if(S.mode!=='ask'||b.disabled)return;
- const q=S.q,i=+b.dataset.i,parts=q.typ==='teile';
- if(!(parts?q.opts[i]===q.teile[S.pos]:i===q.right)){
-  S.miss++;S.help=true;wob=1;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');if(!parts){const key=b.matches(':focus-visible');b.disabled=true;if(key)$('opts').querySelector('button:enabled')?.focus()}
-  if(little())countAll();
-  if(S.two){S.turn=1-S.turn;turn()}
-  say(S.two?t().steal(player(S.turn)):t()[little()?'pno':'rno'][S.miss>1?1:0],3);return;
- }
- if(parts){b.disabled=true;S.pos++;slots();tone(420+60*S.pos,0,.1);if(S.pos===q.teile.length)hatch(2.4)}
- else{b.classList.add('ok');hatch();if(q.tell)speak(q.tell)}
-}
-function addNest(i){
- const e=g('nests',`<ellipse cy="4" rx="58" ry="10" fill="#a56c1f" opacity=".5"/><g class="egg">${i===N-1?GOLD:eggPic(KIND[i].c[0])}</g><path d="M-52-20Q0 2 52-20 48 8 28 8H-28Q-48 8-52-20Z" fill="#8a5524"/><path d="M-50-14 30 4M-30-9 46-8M-40 2 48-16M-10 6 50-6" stroke="#c28a45" stroke-width="4" stroke-linecap="round"/>`);
- nest={e,egg:e.querySelector('.egg'),x:0};nests.push(nest);
- while(nests.length>2)nests.shift().e.remove();
-}
-function addBaby(i,x,h=KIND[i],hat=-1){
- const[a,b,z,r]=HEAD[h.k],e=g('row'+i%2,'<g>'+babyPic(h)+(hat<0?'':`<g transform="translate(${a} ${b}) rotate(${r}) scale(${z})">${HATS[hat]}</g>`)+'</g>');
- babies.push({e,l:parts(e),x,i});
-}
-const clear=()=>{wearHat();nests.forEach(n=>n.e.remove());babies.forEach(b=>b.e.remove());bits.forEach(b=>b.e.remove());nests=[];babies=[];bits=[];nest=null};
-function burst(x,y,n,cols){if(calm)return;for(let i=0;i<n;i++){const e=g('bits',`<rect x="-5" y="-4" width="10" height="8" rx="2" fill="${any(cols)}"/>`);bits.push({e,x,y,vx:rnd(-220,220),vy:rnd(-460,-150),r:rnd(0,360),life:1.8})}}
-
-/* ---------- flow ---------- */
-function show(v){S.view=v;const rp=v==='play'&&reading();
- $('mathP').hidden=rp;$('readP').hidden=!rp;for(const i of['who','age','menu','play','end','parents','dress'])$(i).hidden=i!==v;
- for(const[c,on]of[['play',v==='play'],['lesen',rp],['par',v==='parents']])$('app').classList.toggle(c,on);
- if(v==='parents')parents();fit();const quiet=v==='menu'||v==='who'||v==='age';$('title').hidden=!quiet;$('home').hidden=quiet;$('prog').style.visibility=quiet||v==='dress'?'hidden':'';texts()}
-function lvPic(i,op=sumOp()){
- const x=t(),signs=l=>[...new Set(l.map(p=>x.op[p[0]]))].join(' ');
- if(op===4)return signs(MIX[i]);
- if(op===6)return signs(TALE[i]);
- if(op===5){const[a,m,b]=HOLE_EX[i];return`${a||'?'} ${x.op[m]} ${b||'?'}`}
- return EX[op][i].join(` ${x.op[op]} `);
-}
-/* the sum with its gap: what stands before and after the answer box */
-const sides=q=>{const o=t().op[q.m];return q.h===0?['',`${o} ${q.b} = ${q.c}`]:q.h===1?[`${q.a} ${o}`,`= ${q.c}`]:[`${q.a} ${o} ${q.b} =`,'']};
-/* installing: Chrome hands over an install prompt; Safari has none, so there the page explains the steps */
-let offer=null;
-const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
-const installed=()=>matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
-const setOffer=e=>{offer=e;if(S.view==='parents')parents()};
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();setOffer(e)});
-addEventListener('appinstalled',()=>setOffer(null));
-const kid=()=>kids.list.find(k=>k.id===kids.cur), kidName=(k=kid())=>k.name||t().kid(kids.list.indexOf(k)+1);
-const saved=k=>k.id===kids.cur?sv:load(k.id?'dinoEggs-'+k.id:'dinoEggs',fresh());
-/* a new kid starts from zero; language, sound and the like are one setting for all kids */
-function useKid(id){
- const{lang,snd,music,voice}=sv;
- kids.cur=id;store('dinoKids',kids);sv=Object.assign(load(slot('dinoEggs'),{...sv,...fresh(),age:3,asked:known('dinoEggs'),two:false,op:0,topic:0}),{lang,snd,music,voice});st=load(slot('dinoEggsStats'),noStats());
- save();setWorld(sv.world);setHero();texts();parents();
-}
-function parents(){
- const x=t(),sk=Object.entries(st.skill),n=sk.reduce((s,[,v])=>s+v[0],0),ok=sk.reduce((s,[,v])=>s+v[1],0);
- const me=kidName(),week=[6,5,4,3,2,1,0].map(ago).map(d=>[d,st.days[day(d)]||0]),most=Math.max(1,...week.map(w=>w[1]));
- $('parT').textContent=x.par;$('kidsT').textContent=x.kidsT;
- $('kids').innerHTML=kids.list.map(k=>`<button data-k="${k.id}" aria-pressed="${k.id===kids.cur}">${esc(kidName(k))}</button>`).join('')+`<button data-k="new" class="risky">+ ${x.addKid}</button>`;
- $('nameL').firstChild.textContent=x.kidName;$('kidName').value=kid().name;$('kidName').placeholder=me;
- $('ageT').textContent=x.ageT;$('ageP').textContent=x.ageP;$('ages').innerHTML=x.ages.map((a,i)=>`<button data-a="${i}" aria-pressed="${sv.age===i}">${a} · ${x.ageN[i]}</button>`).join('');
- $('progT').textContent=x.progT(me);
- $('progress').innerHTML=[[ageLevels().filter(k=>sv.done[k]).length,ageLevels().length],[sv.dinos,HERO.length],[sv.hats,HATS.length],[places(),WORLDS.length],[sv.total]].map((v,i)=>`<div><dt>${x.prog[i]}</dt><dd>${v.join('/')}</dd></div>`).join('');
- $('weekT').hidden=$('week').hidden=!n;$('weekT').textContent=x.week;
- $('week').innerHTML=week.map(([d,v])=>`<div>${v||''}<i style="height:${v/most*75}px"></i><span>${d.toLocaleDateString(sv.lang,{weekday:'short'})}</span></div>`).join('');
- $('parSum').textContent=n?x.parSum(n,Math.round(ok/n*100)):x.none;
- for(const i of['skillT','skills','wipe'])$(i).hidden=!n;
- for(const i of['hardT','hardP','hard'])$(i).hidden=!sk.some(([k])=>/^\d/.test(k));
- const hard=Object.entries(st.sums).sort(([,a],[,b])=>b[1]-a[1]||b[1]/b[0]-a[1]/a[0]).slice(0,16);
- $('hardT').textContent=x.hard;$('hardP').textContent=hard.length?x.hardP:x.noHard;
- $('hard').innerHTML=hard.map(([k,v])=>{const[a,m,b,h]=k.split('|'),c=[+a+ +b,a-b,a*b,a/b][m],gap=s=>`<u>${s}</u>`;return`<span>${h==='0'?gap(a):a} ${x.op[m]} ${h==='1'?gap(b):b} = ${h===''?gap(c):c}<small>${x.helped(v[1],v[0])}</small></span>`}).join('');
- $('skillT').textContent=x.skill;
- $('skills').innerHTML=sk.sort(([,a],[,b])=>a[1]/a[0]-b[1]/b[0]).map(([k,v])=>{const[o,l]=k.split('-');return`<span>${{r:x.topics[1],a:x.topics[2],b:x.topics[3]}[o]||x.ops[o]}: ${levelName(o,l)}</span><i><b style="width:${v[1]/v[0]*100}%"></b></i><em>${v[1]}/${v[0]}</em>`}).join('');
- $('openB').textContent=sv.open?x.closeB:x.openB;$('parNote').textContent=x.note;$('parOk').textContent=x.back;$('inst').hidden=installed();$('instT').textContent=x.instT;$('instB').textContent=x.inst;$('instB').hidden=!offer;$('instP').hidden=!!offer;$('instP').textContent=ios?x.instIos:x.instHow;
- $('setT').textContent=x.settings(me);$('dropKid').hidden=kids.list.length<2;$('dressAll').textContent=x.dressAll;$('dressAll').hidden=sv.dinos===HERO.length&&sv.hats===HATS.length;
- for(const i of['wipe','reset','dropKid']){$(i).textContent=x[i];$(i).classList.remove('sure')}
-}
-function texts(){
- const x=t();document.documentElement.lang=sv.lang;$('title').textContent=S.view==='who'?x.who:S.view==='age'?x.ageQ:x.title;
- if(S.view==='age')$('ageL').innerHTML=x.ages.map((a,i)=>`<button data-a="${i}"><b>${a}</b>${x.ageN[i]}</button>`).join('');$('hintB').textContent=x.hint;$('lang').textContent=sv.lang==='de'?'EN':'DE';$('lang').setAttribute('aria-label',sv.lang==='de'?'Switch to English':'Auf Deutsch umschalten');
- const menu=S.view==='menu',tp=topic(),rt=tp===1,op=opNow(),pics=tp>1;
- $('topics').hidden=age().topics.length<2;$('topics').innerHTML=age().topics.map(i=>`<button data-t="${i}" aria-pressed="${tp===i}">${x.topics[i]}</button>`).join('');
- $('ops').hidden=tp>0;$('lv').className=rt?'words':'';$('pdf').textContent=x.pdf;
- $('app').classList.toggle('bunt',sv.silb);$('vox').hidden=!(S.view==='play'&&little()&&talk&&sv.snd);$('vox').setAttribute('aria-label',x.voxL);$('vox').setAttribute('aria-pressed',sv.voice);$('voxOff').style.display=sv.voice?'none':'';
- $('silb').hidden=!(S.view==='play'&&S.op==='r');$('silb').setAttribute('aria-label',x.silb);$('silb').setAttribute('aria-pressed',sv.silb);
- const todo=[...Array(levels(op)).keys()].find(i=>isOpen(op,i)&&!sv.done[op+'-'+i]); /* the one to play next glows */
- $('lv').innerHTML=(pics?x.plv[op].map((s,i)=>[LITTLE_ICON[op][i],s]):rt?x.rlv:x.lv[op].slice(0,levels(op)).map((s,i)=>[lvPic(i),s])).map(([b,s],i)=>`<button data-l="${i}" ${isOpen(op,i)?i===todo?'class="next"':'':`aria-disabled="true" aria-description="${x.locked}"`}><b>${b}</b>${s}${!isOpen(op,i)?LOCK:sv.done[op+'-'+i]?`<span class="st">${STAR.repeat(sv.done[op+'-'+i])}</span>`:''}</button>`).join('');
- $('dressT').textContent=x.mine;$('dressB').firstChild.innerHTML=heroPic(look());
- $('kidB').hidden=!menu||kids.list.length<2;$('kidB').setAttribute('aria-label',x.swap+': '+kidName());$('kidB').firstChild.innerHTML=dressed(sv);$('kidB').lastChild.textContent=kidName();$('whoPar').textContent=x.par;
- if(S.view==='who')$('whoL').innerHTML=kids.list.map(k=>`<button data-k="${k.id}"><svg viewBox="-135 -250 260 255" aria-hidden="true">${dressed(saved(k))}</svg>${esc(kidName(k))}</button>`).join('');
- if(S.view==='dress'){
-  $('dinos').innerHTML=HERO.map((h,i)=>`<button data-d="${i}" aria-label="${i<sv.dinos?x.name[h.name]:'?'}" aria-pressed="${sv.dino===i}" ${i>=sv.dinos?'disabled':''}><svg viewBox="-135 -210 260 215">${heroPic(look(sv,i))}</svg></button>`).join('');
-  const now=PAINT.findIndex(c=>c[0]===look().c[0]);
-  $('cols').innerHTML=PAINT.map((c,i)=>i===PAINT.length-1&&sv.dinos<HERO.length?'':`<button data-c="${i}" aria-label="${x.cols[i]}" aria-pressed="${now===i}" style="background:${c[0][0]==='#'?c[0]:'linear-gradient(90deg,#8d5fe0,#3f8df0,#35b56a,#ffc929,#f2603c)'}"></button>`).join('');
-  $('hats').innerHTML=HATS.map((h,i)=>`<button data-h="${i}" aria-label="${i+1}" aria-pressed="${sv.hat===i}" ${i>=sv.hats?'disabled':''}><svg viewBox="-46 -62 92 74">${i<sv.hats?h:'<text y="0" text-anchor="middle" font-size="46" font-weight="800" fill="#6fa398">?</text>'}</svg></button>`).join('');
- }
- const ops=age().ops||[];$('ops').style.gridTemplateColumns=`repeat(${ops.length||1},minmax(0,1fr))`;
- $('ops').innerHTML=x.ops.map((s,i)=>!ops.includes(i)?'':`<button data-o="${i}" aria-label="${s}" aria-pressed="${op===i}">${x.op[i]||(i===4?s:i===5?'?':BOOK)}</button>`).join('');
- $('lang').hidden=!menu&&S.view!=='who'&&S.view!=='age';$('world').hidden=S.view!=='menu'&&S.view!=='dress';placeName();$('wPrev').setAttribute('aria-label',x.prev);$('wNext').setAttribute('aria-label',x.nxt);$('full').setAttribute('aria-label',x.full);$('nextL').textContent=x.nextL;$('nextL').hidden=S.lvl+1>=levels(S.op);
- $('musOff').style.display=sv.snd&&sv.music?'none':'';$('mus').setAttribute('aria-pressed',sv.snd&&sv.music);$('mus').setAttribute('aria-label',x.music);$('wave').style.display=sv.snd?'':'none';$('mute').style.display=sv.snd?'none':'';$('snd').setAttribute('aria-pressed',sv.snd);
- $('twoB').textContent=x.two;$('twoB').setAttribute('aria-pressed',sv.two);$('parB').textContent=x.par;$('readB').setAttribute('aria-label',x.read);
- $('duo').hidden=S.view!=='play'||!S.two;[...$('duo').children].forEach((e,i)=>{e.textContent=`${player(i)}: ${S.who.filter(w=>w===i).length}`;e.className=i===S.turn?'on':''});
- $('prog').innerHTML=KIND.map((k,i)=>`<svg viewBox="-32 -80 64 82"><g opacity="${i<S.n?1:.45}">${i<S.n?`<path d="${EGG}" fill="${S.two?['#b8330f','#1f5fc0'][S.who[i]]:k.c[0]}"/><path d="M-14-38l10 12 20-26" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="${EGG}" fill="#fff"/>`}</g></svg>`).join('');
- $('endS').hidden=S.two;$('endS').setAttribute('aria-label',x.stars(S.stars));if(S.view==='end'&&!$('endS').children.length)$('endS').innerHTML=[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<S.stars?'':'dim'}"`)).join('');if(S.view!=='end')$('endS').innerHTML='';$('endT').textContent=x.endT;$('endP').textContent=(S.two?x.score(player(0),S.who.filter(w=>!w).length,player(1),S.who.filter(w=>w).length)+' ':'')+(S.won?x.newDino(x.name[HERO[S.won].name]):S.two||S.newW?'':x.noHat(sv.total))+(S.newW?' '+x.worldNew(x.worlds[S.nextW]):'')+(S.up?' '+x.up(x.ageN[sv.age]):'');$('tryB').hidden=!S.won||sv.dino===S.won;$('tryB').textContent=S.won?x.tryD(x.name[HERO[S.won].name]):'';$('again').textContent=x.again;$('other').textContent=x.other;
- if(S.view==='play'&&S.q)ask();
-}
-function ask(){
- const q=S.q,on=S.mode==='ask';
- if(reading()){$('opts').style.opacity=S.mode==='walk'?.45:1;return}
- const tale=q.s!==undefined,[pre,post]=tale&&!S.help?['','']:sides(q); /* a story shows its sum only as a hint */
- $('story').hidden=!tale;$('readB').hidden=!talk;if(tale)$('tale').textContent=t().tale[q.m][q.s](q.a,q.b);
- $('q').textContent=pre;$('q2').textContent=post;$('q2').hidden=!post;$('q').hidden=!pre;$('sum').className=post?'long':'';$('ans').textContent=S.buf||'?';
- $('sum').style.opacity=S.mode==='walk'?.35:1;$('hintB').disabled=!on;
-}
-function next(){
- if(S.n>=N)return finish();
- const again=S.redo.findIndex(q=>q.due<=S.n);
- S.q=reading()?S.list[S.n]:again<0?make(S.op,S.lvl):S.redo.splice(again,1)[0];S.buf='';S.miss=0;S.help=false;S.mode='walk';hush();if(S.two){if(S.n)S.turn=1-S.who[S.n-1];turn()}left=calm?0:Math.max(420,W-dx());$('hint').hidden=true;addNest(S.n);if(reading())drawReading();say(S.two?t().turn(player(S.turn)):'',3);ask();if(S.n===N-1)say(t().gold,3);
-}
-/* player 2 is the kid who played before this one, with that kid's own dinosaur; with a single profile it is a guest */
-const mate=()=>kids.list.find(k=>k.id===kids.prev&&k.id!==kids.cur)||kids.list.find(k=>k.id!==kids.cur);
-const player=i=>mate()?kidName(i?mate():kid()):t().player(i);
-function turn(){
- if(S.turn){
-  const s=mate()?saved(mate()):{hat:-1},a=look();let b=mate()?look(s):HERO2;
-  if(a.k===b.k&&a.c[0]===b.c[0])b=painted(b,b.c[0]===PAINT[2][0]?1:2); /* never two that look the same */
-  setHero(b,s.hat);
- }else setHero();
- texts();
-}
-function leave(){hush();if(S.mode==='party')setWorld(S.nextW);setHero()}
-function start(op,l){clear();leave();save();Object.assign(S,{op,lvl:l,n:0,seen:[],redo:[],won:0,up:false,clean:0,stars:0,said:'',hatAt:rnd(2,5),q:null,two:sv.two,turn:0,who:[]});if(reading())S.list=(little()?littleTasks(op,l,sv.lang,N):readingTasks(l)).map(q=>({...q,k:op+'-'+l}));show('play');next();tone(440,0,.1);tone(660,.1,.15)}
-function menu(){clear();leave();save();S.mode='idle';S.n=0;say('');show('menu')}
-/* counted as soon as the last egg hatches, so going home early loses nothing */
-function reward(){
- const key=S.op+'-'+S.lvl,was=ripe(),more=!sv.done[key]&&sv.worlds<WORLDS.length;if(more)sv.worlds++;
- S.stars=S.two?0:S.clean>=N-1?3:S.clean>=N-3?2:1;sv.done[key]=Math.max(sv.done[key]||1,S.stars);if(!was&&ripe()){sv.age++;S.up=true;sv.topic=age().topics[0]}S.newW=more&&!sv.open;
- S.nextW=S.newW?sv.worlds-1:(sv.world+1)%places();if(sv.dinos<HERO.length)S.won=sv.dinos++; /* the kid keeps the chosen dinosaur and can switch with a button */
- save();
-}
-function finish(){
- S.mode='party';if(S.nextW!==sv.world)peek(S.nextW);
- wearHat();save();say('');show('end');
- [523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.14,.25));burst(W/2,200,50,COL.map(c=>c[0]));
-}
-function groups(n,size){ /* n boxes with size dots each */
- const c=size>5?2:1,w=c*14+10,h=Math.min(5,size)*14+10;let s='';
- for(let i=0;i<n;i++){const x=i*(w+6)+2;s+=`<rect x="${x}" y="2" width="${w}" height="${h}" rx="8" fill="${i%2?'#cfe0fb':'#ffd9c9'}"/>`;
-  for(let k=0;k<size;k++)s+=`<circle cx="${x+12+Math.floor(k/5)*14}" cy="${14+k%5*14}" r="5.5" fill="${i%2?'#2f74d8':'#f2603c'}"/>`}
- const W=n*(w+6)-2;return `<svg width="${W}" height="${h+4}" viewBox="0 0 ${W} ${h+4}">${s}</svg>`;
-}
-const line=l=>'<div>'+l.map(x=>`<span>${x}</span>`).join(' ')+'</div>';
-/* a missing number: show the parts, then turn the sum around */
-function holeHint(deep){
- const{a,b,m,c,h}=S.q,o=t().op;
- if(m===2)return groups(a,b)+(deep?line([`${c} ${o[3]} ${h?a:b} = ?`]):'');
- const add=m===1&&h===0,all=m?a:c,part=add?c:m?c:h?a:b,flip=line([add?`${c} + ${b} = ?`:`${all} − ${part} = ?`]);
- if(all>20)return flip+(deep?plainHint(add?c:all,add?b:part,add?0:1,true):'');
- let s='';
- for(let i=0;i<all;i++)s+=`<circle cx="${12+Math.floor(i/5)*20+(i>9?10:0)}" cy="${12+i%5*18}" r="7" ${i<part?'fill="#f2603c"':add?'fill="#2f74d8"':'fill="none" stroke="#2f74d8" stroke-width="2.500" stroke-dasharray="4 3"'}/>`;
- return`<svg width="96" height="96" viewBox="0 0 96 96">${s}</svg>`+(deep?flip:'');
-}
-/* times and divide: equal groups, then a step from a sum that is easier */
-function timesHint(deep){
- const{a,b,m,r}=S.q,o=t().op[2],n=m===2?a:r,ten=`10 ${o} ${b} = ${10*b}`;
- return groups(n,b)+(deep?line(m===3?[...(n>10?[ten]:[]),`? ${o} ${b} = ${a}`]
-  :a>10?[ten,`${a-10} ${o} ${b} = ${(a-10)*b}`,`${10*b} + ${(a-10)*b} = ?`]
-  :a===2?[`${b} + ${b} = ?`]:[`${a-1} ${o} ${b} = ${r-b}`,`${r-b} + ${b} = ?`]):'');
-}
-function hint(deep){
- S.help=true;ask();const{a,b,m,h}=S.q;
- $('hint').innerHTML=h!==undefined?holeHint(deep):m>1?timesHint(deep):plainHint(a,b,m,deep);$('hint').hidden=false;
-}
-function plainHint(a,b,m,deep){
- const A=a-a%10,u=a%10,B=b-b%10,v=b%10;let h='';
- if(!m){let x=4,s='';const put=(n,c)=>{for(let i=0;i<Math.floor(n/10);i++){for(let k=0;k<10;k++)s+=`<rect x="${x}" y="${4+k*9}" width="10" height="8" rx="2" fill="${c}"/>`;x+=14}x+=5;for(let i=0;i<n%10;i++)s+=`<circle cx="${x+6+Math.floor(i/5)*15}" cy="${86-i%5*15}" r="6" fill="${c}"/>`;x+=n%10>5?30:n%10?15:0};
-  put(a,'#f2603c');x+=10;s+=`<path d="M${x} 49h18M${x+9} 40v18" stroke="#173b34" stroke-width="5" stroke-linecap="round"/>`;x+=30;put(b,'#2f74d8');
-  h=`<svg width="${x+4}" height="96" viewBox="0 0 ${x+4} 96">${s}</svg>`}
- if(m&&a<=20){let s='';for(let i=0;i<a;i++){const x=12+Math.floor(i/5)*20+(i>9?10:0),y=12+i%5*18,off=i>=a-b;s+=`<circle cx="${x}" cy="${y}" r="7.500" fill="${off?'#e3c98a':'#f2603c'}"/>`+(off?`<path d="M${x-6} ${y-6}l12 12m0-12-12 12" stroke="#173b34" stroke-width="2.500"/>`:'')}h=`<svg width="96" height="96" viewBox="0 0 96 96">${s}</svg>`}
- const last=(p,q,o)=>`${p} ${o} ${q} = ?`;
- const st=[];
- if(!m){
-  if(a<10&&b<10){if(a+b>10)st.push(`${a} + ${10-a} = 10`,last(10,a+b-10,'+'))}
-  else{if(B)st.push(`${A} + ${B} = ${A+B}`);st.push(`${u} + ${v} = ${u+v}`,last(A+B,u+v,'+'))}
- }else if(a<=20){if(a>10&&u&&u<b)st.push(`${a} − ${u} = 10`,last(10,b-u,'−'))}
- else if(!B)u<v?st.push(`${a} − ${u} = ${A}`,last(A,v-u,'−')):st.push(`${u} − ${v} = ${u-v}`,last(A,u-v,'+'));
- else if(v)st.push(`${a} − ${B} = ${a-B}`,last(a-B,v,'−'));
- else st.push(`${A} − ${B} = ${A-B}`,last(A-B,u,'+'));
- if(st.length&&(deep||m&&a>20))h+=line(st);
- return h;
-}
-function press(k){
- if(S.mode!=='ask')return;
- if(k==='del')S.buf=S.buf.slice(0,-1);
- else if(k==='ok')return check();
- else if(S.buf.length<3)S.buf+=k;
- tone(k==='del'?300:420+20*k,0,.06,'sine',.1);ask();
-}
-function hatch(pause=1.7){
- S.mode='hatch';wait=pause;const i=S.n++;sv.total++;if(S.two)S.who.push(S.turn);else record(S.q,!S.help);hush();save();$('hint').hidden=true;
- nest.egg.innerHTML='';
- const fresh=sv.hats<HATS.length,hat=i===S.hatAt?(fresh?sv.hats++:rnd(0,HATS.length-1)):-1,who=i===N-1&&sv.dinos<HERO.length?HERO[sv.dinos]:KIND[i];
- addBaby(i,ex(),who,hat);if(!S.help)S.clean++;if(i===N-1)reward();save();
- if(hat>=0&&fresh){wait=2.8;fly={i:hat,t:0,e:g('bits',HATS[hat])}}
- if(i===N-1)wait=2.4;
- burst(ex(),G-50+gy(ex()),22,['#fff6dc','#ead9ac',KIND[i].c[0]]);jump=1;good();
- texts();say(fly?t().hat:`${any(t().yes)} ${t().name[who.name??who.k]}`);
-}
-function check(){
- if(!S.buf)return;
- if(+S.buf===S.q.r)hatch();
- else{
-  if(!S.miss&&!S.two)S.redo.push({...S.q,due:S.n+2}); /* a missed sum comes back two eggs later */
-  S.miss++;S.buf='';wob=1;bad();ask();const e=$('ans');e.classList.remove('no');void e.offsetWidth;e.classList.add('no');
-  if(S.two){S.turn=1-S.turn;turn()}
-  say(S.two?t().steal(player(S.turn)):t().no[S.miss>1?1:0],3);hint(S.miss>1);
- }
-}
-
-/* ---------- loop ---------- */
-function frame(now){
- const d=Math.min(.05,(now-last)/1000||0);last=now;const walk=S.mode==='walk'||(S.mode==='idle'&&!calm);
- if(walk){const v=S.mode==='walk'?Math.min(left,340*d):70*d;scroll+=v;phase+=d*(S.mode==='walk'?13:5);left-=v;nests.forEach(n=>{if(n!==nest)n.x-=v});
-  if(S.mode==='walk'&&left<=.01){S.mode='ask';ask();if(!S.n&&!S.two)say(little()?t().pgo:reading()?t().rgo:t().go)}}
- if(nest)nest.x=ex()+(S.mode==='walk'?left:0);
- if(S.mode==='hatch'&&(wait-=d)<=0&&(wait<-3||!S.q.tell||!talk?.speaking))next(); /* let the answer be said to its end */
- if(sayT>0&&(sayT-=d)<=0)say('');
- for(const[i,k]of[['far',.08],['mid',.35],['gnd',1],['front',1.4]])tr($(i),-(scroll*k%P),0);
- if(peekX>.5){peekX*=Math.exp(-d*2.5);tr($('peek'),peekX,0)}
- const party=S.mode==='party',beat=now/1000*7;
- jump=Math.max(0,jump-d*1.9);const jy=calm?0:Math.sin(jump*Math.PI)*62+(party?Math.abs(Math.sin(beat*.6))*18:0);
- const X=party?W*.5:dx();tr($('dinoS'),X-10,G+3+gy(X),`scale(${1-jy/140} 1)`);
- tr($('dino'),X,G+gy(X)-jy-(walk?Math.abs(Math.sin(phase))*4:0),`rotate(${(tilt(X)+(walk?Math.sin(phase)*1.5:0)).toFixed(2)})`);step(dinoL,phase,walk,24);
- nests.forEach(n=>tr(n.e,n.x,G+8+gy(n.x),`rotate(${tilt(n.x).toFixed(1)})`));
- if(nest&&S.mode!=='party'){wob=Math.max(0,wob-d*1.6);nest.egg.setAttribute('transform',`rotate(${(calm?0:Math.sin(now/55)*wob*13+(S.mode==='ask'?Math.sin(now/300)*2.5:0)).toFixed(2)})`)}
- babies.forEach((b,i)=>{
-  const fresh=S.mode==='hatch'&&i===babies.length-1,sx=party?W*.5+(i<4?-1:1)*(Math.min(130,W*.24)+(i%4)*(W*.5-Math.min(130,W*.24)-34)/3.4):dx()-150-(babies.length-1-i)*Math.min(58,(dx()-205)/Math.max(1,babies.length-1));
-  if(!fresh)b.x+=(sx-b.x)*Math.min(1,d*3.2);
-  const y=calm?0:fresh?Math.abs(Math.sin(beat*.8))*34:party?Math.abs(Math.sin(beat*.8+i))*26:walk?Math.abs(Math.sin(phase+i))*6:0;
-  tr(b.e,b.x,(party?G+14+i%2*24:G-4+i%2*24)+gy(b.x)-y,`rotate(${tilt(b.x).toFixed(1)})`);step(b.l,phase+i,walk,20)});
- if(fly){fly.t+=d;const q=calm?(fly.t>1?1:0):Math.min(1,Math.max(0,(fly.t-.9)/.9)),h=$('hatG').getAttribute('transform').match(/-?[\d.]+/g),x0=ex()+20,y0=G-100+gy(ex()),x1=X+ +h[0],y1=G+gy(X)+ +h[1];
-  tr(fly.e,x0+(x1-x0)*q,y0+(y1-y0)*q-Math.sin(q*Math.PI)*90,`rotate(${(q*360).toFixed(0)}) scale(${(q?.4+.6*q:0).toFixed(2)})`);if(q>=1)wearHat()}
- bits=bits.filter(b=>{b.life-=d;if(b.life<=0){b.e.remove();return false}b.vy+=620*d;b.x+=b.vx*d;b.y+=b.vy*d;b.r+=300*d;tr(b.e,b.x,b.y,`rotate(${b.r.toFixed(0)})`);return true});
- const pt=now/1000,px=W+150-(pt*45)%(W+900);tr($('ptero'),calm?W*.75:px,150+Math.sin(pt*.9)*14,'scale(-.62 .62)');$('ptero').firstChild.setAttribute('transform',`scale(1 ${(calm?1:.25+.75*Math.cos(pt*3.5)).toFixed(2)})`);
- for(const p of wx){const M=W+40;if(WD.wx==='snow'){p.y+=p.v*d;if(p.y>H)p.y=-320;tr(p.e,(((p.x-scroll*.5+Math.sin(pt+p.p)*18)%M)+M)%M-20,p.y)}else{tr(p.e,(((p.x-scroll*.5+Math.sin(pt*.7+p.p)*40)%M)+M)%M-20,p.y+Math.sin(pt+p.p*2)*16);p.e.setAttribute('opacity',(.55+.45*Math.sin(pt*2.500+p.p*3)).toFixed(2))}}
- requestAnimationFrame(frame);
-}
-
-/* ---------- input ---------- */
-$('pad').innerHTML=['1','2','3','4','5','del','6','7','8','9','0','ok'].map(k=>`<button data-k="${k}" class="${k}" ${k==='del'?'aria-label="Delete"':''}>${k==='del'?'⌫':k==='ok'?'OK':k}</button>`).join('');
-$('pad').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
-$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.getAttribute('aria-disabled')){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');say(t().first,2);bad()}else start(opNow(),+b.dataset.l)};
-$('topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;sv.topic=+b.dataset.t;save();texts();$('topics').querySelector(`[data-t="${sv.topic}"]`).focus({preventScroll:true});tone(440+sv.topic*120,0,.1)};
-$('opts').onclick=e=>{const b=e.target.closest('button');if(b)pick(b)};
-$('silb').onclick=()=>{sv.silb=!sv.silb;save();texts()};
-$('hats').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.h;sv.hat=sv.hat===i?-1:i;save();setHero();texts();$('hats').children[i].focus({preventScroll:true});jump=1;tone(600,0,.12)};
-$('dinos').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.d;sv.dino=i;save();setHero();texts();$('dinos').children[i].focus({preventScroll:true});say(t().name[HERO[i].name],2);jump=1;roar()};
-$('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.c;sv.paint[sv.dino]=i;save();setHero();texts();$('cols').children[i].focus({preventScroll:true});jump=1;tone(440+i*50,0,.12)};
-$('tryB').onclick=()=>{sv.dino=S.won;save();setHero();texts();$('again').focus({preventScroll:true});jump=1;roar()};
-$('dressB').onclick=()=>show('dress');$('dressOk').onclick=()=>{say('');show('menu')};
-$('hintB').onclick=()=>{if(S.mode==='ask')hint(!$('hint').hidden||S.miss>1)};
-$('twoB').onclick=()=>{sv.two=!sv.two;save();texts();tone(sv.two?660:440,0,.1)};
-$('vox').onclick=()=>{sv.voice=!sv.voice;save();texts();if(sv.voice){if(S.q)speak(S.q.frage)}else hush()};
-$('sayB').onclick=()=>read(S.q.frage);
-$('readB').onclick=()=>read($('tale').textContent);
-$('parB').onclick=$('whoPar').onclick=()=>show('parents');$('parOk').onclick=()=>first();
-$('kidB').onclick=()=>show('who');
-$('whoL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=+b.dataset.k;if(id!==kids.last){kids.prev=kids.last;kids.last=id}useKid(id);start0();jump=1;roar()};
-/* with several kids the game opens with the question who plays; the parents' page may have switched the profile */
-const start0=()=>show(sv.asked?'menu':'age');
-function first(){if(kids.list.length>1)show('who');else start0()}
-let adding=false; /* the age question then leads back to the parents' page */
-const setAge=i=>{sv.age=i;sv.asked=true;save()};
-$('ageL').onclick=e=>{const b=e.target.closest('button');if(!b)return;setAge(+b.dataset.a);jump=1;roar();if(adding){adding=false;show('parents');$('kidName').focus()}else show('menu')};
-$('ages').onclick=e=>{const b=e.target.closest('button');if(!b)return;setAge(+b.dataset.a);parents();$('ages').children[sv.age].focus({preventScroll:true})};
-$('openB').onclick=()=>{sv.open=!sv.open;save();setWorld(Math.min(sv.world,places()-1));parents()};
-$('dressAll').onclick=()=>{sv.dinos=HERO.length;sv.hats=HATS.length;save();parents()};
-/* deleting takes a second tap on the same button */
-const twice=(id,f)=>$(id).onclick=()=>{const b=$(id),sure=b.classList.contains('sure');parents();if(sure)f();else{b.classList.add('sure');b.textContent=t().sure}};
-const wipe=()=>{st=noStats();saveSt();parents()};
-$('instB').onclick=()=>{offer.prompt();setOffer(null)};
-$('kids').onclick=e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.dataset.k!=='new')return useKid(+b.dataset.k);
- const id=Math.max(...kids.list.map(k=>k.id))+1;kids.list.push({id,name:''});useKid(id);adding=true;show('age');
-};
-/* only the labels change here: new buttons would swallow the tap that ends the typing */
-$('kidName').oninput=()=>{
- kid().name=$('kidName').value.trim();store('dinoKids',kids);const me=kidName();
- $('kids').querySelector(`[data-k="${kids.cur}"]`).textContent=me;$('progT').textContent=t().progT(me);$('setT').textContent=t().settings(me);
-};
-twice('dropKid',()=>{
- for(const k of['dinoEggs','dinoEggsStats'])localStorage.removeItem(slot(k));
- kids.list=kids.list.filter(k=>k.id!==kids.cur);useKid(kids.list[0].id);
-});
-twice('wipe',wipe);twice('reset',()=>{Object.assign(sv,fresh());save();setWorld(0);setHero();wipe()});
-$('home').onclick=()=>S.view==='parents'?first():menu();$('other').onclick=menu;$('again').onclick=()=>start(S.op,S.lvl);$('nextL').onclick=()=>start(S.op,S.lvl+1);
-$('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;sv.op=+b.dataset.o;save();texts();$('ops').querySelector(`[data-o="${sv.op}"]`).focus({preventScroll:true});tone(440+sv.op*70,0,.1)};
-$('wPrev').onclick=()=>{setWorld(sv.world-1);save();tone(420,0,.1)};$('wNext').onclick=()=>{setWorld(sv.world+1);save();tone(520,0,.1)};
-/* full screen: older Safari needs the webkit names; iPhones have none, so the button stays hidden there */
-const doc=document,root=doc.documentElement,fsOn=()=>doc.fullscreenElement||doc.webkitFullscreenElement;
-const fsIcon=()=>$('fullP').setAttribute('d',fsOn()?'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6':'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6');
-$('full').hidden=!(doc.fullscreenEnabled||doc.webkitFullscreenEnabled);fsIcon();
-for(const n of['fullscreenchange','webkitfullscreenchange'])doc.addEventListener(n,fsIcon);
-$('full').onclick=async()=>{try{if(fsOn())await(doc.exitFullscreen||doc.webkitExitFullscreen).call(doc);else await(root.requestFullscreen||root.webkitRequestFullscreen).call(root)}catch(e){say(t().noFull,3)}};
-$('lang').onclick=()=>{sv.lang=sv.lang==='de'?'en':'de';save();say('');texts()};
-$('mus').onclick=()=>{sv.music=!(sv.music&&sv.snd);if(sv.music)sv.snd=true;save();texts();playMusic()};
-$('snd').onclick=()=>{sv.snd=!sv.snd;if(!sv.snd)hush();save();texts();tone(660)};
-svg.onclick=()=>{if(jump<=0){jump=1;roar()}};
-addEventListener('keydown',e=>{
- if(S.view!=='play'||e.ctrlKey||e.metaKey||e.altKey)return;
- if(reading()){const i=S.q.lab&&/^\d/.test(S.q.lab[0])?S.q.lab.indexOf(e.key):e.key-1,b=/^[1-9]$/.test(e.key)&&$('opts').querySelectorAll('button')[i];if(b)pick(b);return}
- if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');
- else if(e.key==='Enter'&&!e.target.closest('#top,#hintB,#readB')){e.preventDefault();if(!e.repeat)press('ok')}
-});
-setWorld(sv.world|0);if(!HERO[sv.dino])sv.dino=0;setHero();first();requestAnimationFrame(frame);
-}
-</script>
-<script>
-if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Dino tutor</title>
+    <meta
+      name="description"
+      content="A learning game for children with dinosaurs or unicorns: math in English and German, German reading and grammar."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0f4038" />
+    <meta name="apple-mobile-web-app-title" content="Dino tutor" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&family=Lilita+One&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage">
+        <svg id="scene" aria-hidden="true"></svg>
+        <div id="top">
+          <button id="home" hidden aria-label="Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" style="display: block; margin: auto">
+              <path
+                d="M3 12 12 4l9 8M6 10v10h12V10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+          <button id="kidB" hidden><svg viewBox="-135 -250 260 255"></svg><span></span></button>
+          <div id="prog"></div>
+          <button id="silb">
+            <span class="bunt"
+              ><i class="s0" style="font-style: normal">Sil</i><i class="s1" style="font-style: normal">ben</i></span
+            >
+          </button>
+          <button id="lang">DE</button>
+          <button id="full" hidden>
+            <svg width="22" height="22" viewBox="0 0 24 24" style="display: block; margin: auto">
+              <path
+                id="fullP"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button id="mus">
+            <svg width="22" height="22" viewBox="0 0 24 24" style="display: block; margin: auto">
+              <path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+              <ellipse cx="6" cy="18" rx="4" ry="3.200" fill="currentColor" />
+              <ellipse cx="17" cy="16" rx="4" ry="3.200" fill="currentColor" />
+              <path id="musOff" d="M3 3 21 21" stroke="#f2603c" stroke-width="3.500" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button id="vox" hidden>
+            <svg width="24" height="22" viewBox="0 0 26 24" style="display: block; margin: auto">
+              <path d="M4 3H22Q25 3 25 6V14Q25 17 22 17H13L7 22V17H4Q1 17 1 14V6Q1 3 4 3Z" fill="currentColor" />
+              <path d="M7 8H19M7 12H15" stroke="#fff6dc" stroke-width="2.200" stroke-linecap="round" />
+              <path id="voxOff" d="M3 2 23 22" stroke="#f2603c" stroke-width="3.500" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button id="snd" aria-label="Sound">
+            <svg width="24" height="22" viewBox="0 0 26 24" style="display: block; margin: auto">
+              <path d="M3 9h5l6-5v16l-6-5H3z" fill="currentColor" />
+              <path
+                id="wave"
+                d="M18 8q3 4 0 8M21 5q5 7 0 14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <path id="mute" d="M18 9l6 6M24 9l-6 6" stroke="#f2603c" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <h1 id="title">Hatch the dino eggs</h1>
+        <div id="duo" hidden><span></span><span></span></div>
+        <div id="world">
+          <button id="wPrev">
+            <svg width="18" height="22" viewBox="0 0 18 22">
+              <path
+                d="M13 3 5 11l8 8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg></button
+          ><span id="wName" aria-live="polite"></span
+          ><button id="wNext">
+            <svg width="18" height="22" viewBox="0 0 18 22">
+              <path
+                d="m5 3 8 8-8 8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div id="say" role="status" hidden></div>
+      </div>
+      <div id="panel">
+        <section id="who" hidden>
+          <div id="whoL" class="kidL"></div>
+          <button id="whoPar"></button>
+        </section>
+        <section id="mate" hidden>
+          <div id="mateL" class="kidL"></div>
+        </section>
+        <section id="age" hidden>
+          <div id="ageL"></div>
+        </section>
+        <section id="theme" hidden>
+          <div id="themeL" class="themes"></div>
+        </section>
+        <section id="menu">
+          <div id="topics"></div>
+          <div id="ops"></div>
+          <p id="what" hidden></p>
+          <div id="lv"></div>
+          <div id="extra">
+            <button id="dressB"><svg viewBox="-135 -210 260 215"></svg><span id="dressT"></span></button
+            ><button id="twoB"></button><button id="sheetB" lang="de" hidden>Spickzettel</button>
+          </div>
+          <button id="parB"></button>
+        </section>
+        <section id="dress" hidden>
+          <div id="themeD" class="themes"></div>
+          <div id="dinos"></div>
+          <div id="cols"></div>
+          <div id="hats"></div>
+          <button id="dressOk">OK</button>
+        </section>
+        <section id="play" hidden>
+          <div id="mathP">
+            <div id="story" hidden>
+              <span id="tale"></span
+              ><button id="readB">
+                <svg width="26" height="24" viewBox="0 0 26 24">
+                  <path d="M3 9h5l6-5v16l-6-5H3z" fill="currentColor" />
+                  <path
+                    d="M18 8q3 4 0 8M21 5q5 7 0 14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div id="hint" hidden></div>
+            <div id="sum">
+              <span id="q"></span><span id="ans" aria-live="polite"></span><span id="q2"></span
+              ><button id="hintB">Hint</button>
+            </div>
+            <div id="pad"></div>
+          </div>
+          <div id="readP" lang="de-AT" hidden>
+            <div id="frageL">
+              <p id="frage" tabindex="-1"></p>
+              <button id="sayB">
+                <svg width="26" height="24" viewBox="0 0 26 24">
+                  <path d="M3 9h5l6-5v16l-6-5H3z" fill="currentColor" />
+                  <path
+                    d="M18 8q3 4 0 8M21 5q5 7 0 14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div id="text" tabindex="-1"></div>
+            <div id="tipp" hidden aria-live="polite"></div>
+            <div id="opts"></div>
+            <div id="foot" hidden><button id="tippB">Tipp</button><button id="weiter" hidden>Weiter</button></div>
+          </div>
+        </section>
+        <section id="parents" hidden>
+          <h2 id="parT"></h2>
+          <h3 id="kidsT"></h3>
+          <div id="kids"></div>
+          <label id="nameL"><span></span><input id="kidName" maxlength="20" autocomplete="off" /></label>
+          <h3 id="ageT"></h3>
+          <div id="ages"></div>
+          <p id="ageP" class="soft"></p>
+          <h3 id="themeT"></h3>
+          <div id="themeP" class="themes"></div>
+          <h3 id="progT"></h3>
+          <dl id="progress"></dl>
+          <p id="parSum"></p>
+          <h3 id="weekT"></h3>
+          <div id="week"></div>
+          <h3 id="hardT"></h3>
+          <p id="hardP" class="soft"></p>
+          <div id="hard"></div>
+          <h3 id="skillT"></h3>
+          <div id="skills"></div>
+          <h3 id="caseT"></h3>
+          <div id="cases"></div>
+          <p id="parNote" class="soft" style="margin-top: 22px"></p>
+          <a id="pdf" href="arbeitsblaetter.pdf" download="Dino-Leseabenteuer.pdf"></a>
+          <div id="inst">
+            <h3 id="instT"></h3>
+            <p id="instP"></p>
+            <button id="instB"></button>
+          </div>
+          <h3 id="bakT"></h3>
+          <p id="bakP" class="soft"></p>
+          <button id="expOne"></button><button id="expAll"></button><button id="impB"></button
+          ><input id="impF" type="file" accept=".json,application/json" hidden />
+          <p id="impMsg" role="status"></p>
+          <div id="impL" hidden>
+            <p id="impP"></p>
+            <div id="impK"></div>
+            <button id="impOk"></button><button id="impNo" class="risky"></button>
+          </div>
+          <h3 id="setT"></h3>
+          <button id="openB"></button><button id="dressAll"></button><br /><button id="wipe" class="risky"></button
+          ><button id="reset" class="risky"></button><button id="dropKid" class="risky"></button><br />
+          <button id="parOk"></button>
+        </section>
+        <section id="sheet" lang="de" hidden>
+          <h2>Die vier Fälle</h2>
+          <div class="card f1">
+            <h3>1. Fall <small>Werfall · Nominativ</small></h3>
+            <p>Frage: <b>Wer oder was?</b></p>
+            <p><b>Das Einhorn</b> tanzt. Wer oder was tanzt?</p>
+          </div>
+          <div class="card f2">
+            <h3>2. Fall <small>Wesfall · Genitiv</small></h3>
+            <p>Frage: <b>Wessen?</b></p>
+            <p>Das Horn <b>des Einhorns</b> glänzt. Wessen Horn glänzt?</p>
+          </div>
+          <div class="card f3">
+            <h3>3. Fall <small>Wemfall · Dativ</small></h3>
+            <p>Frage: <b>Wem?</b></p>
+            <p>Die Fee hilft <b>dem Einhorn</b>. Wem hilft die Fee?</p>
+          </div>
+          <div class="card f4">
+            <h3>4. Fall <small>Wenfall · Akkusativ</small></h3>
+            <p>Frage: <b>Wen oder was?</b></p>
+            <p>Das Kind sucht <b>das Einhorn</b>. Wen oder was sucht das Kind?</p>
+          </div>
+          <div class="card">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fall</th>
+                  <th>der</th>
+                  <th>die</th>
+                  <th>das</th>
+                  <th>Mehrzahl</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="f1">
+                  <th>1.</th>
+                  <td>der</td>
+                  <td>die</td>
+                  <td>das</td>
+                  <td>die</td>
+                </tr>
+                <tr class="f2">
+                  <th>2.</th>
+                  <td>des</td>
+                  <td>der</td>
+                  <td>des</td>
+                  <td>der</td>
+                </tr>
+                <tr class="f3">
+                  <th>3.</th>
+                  <td>dem</td>
+                  <td>der</td>
+                  <td>dem</td>
+                  <td>den</td>
+                </tr>
+                <tr class="f4">
+                  <th>4.</th>
+                  <td>den</td>
+                  <td>die</td>
+                  <td>das</td>
+                  <td>die</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card f4">
+            <h3 style="color: inherit">Der Zwergen-Trick</h3>
+            <p>
+              Unsicher? Setze „Zwerg“ ein. Beim Zwerg klingt jeder Fall anders: der Zwerg, des Zwergs, dem Zwerg, den
+              Zwerg.
+            </p>
+            <p>Das Kind sucht die Fee. → Das Kind sucht <b>den Zwerg</b>. Also 4. Fall!</p>
+          </div>
+          <button id="sheetOk">Zurück</button>
+        </section>
+        <section id="end" hidden>
+          <div id="endS" role="img"></div>
+          <h2 id="endT"></h2>
+          <p id="endP"></p>
+          <button id="tryB"></button><button id="nextL"></button><button id="again"></button
+          ><button id="other"></button>
+        </section>
+      </div>
+    </div>
+    <!-- plain scripts that share their names, in the order they need each other -->
+    <script src="js/state.js"></script>
+    <script src="js/scenery.js"></script>
+    <script src="js/dinos.js"></script>
+    <script src="js/unicorn.js"></script>
+    <script src="js/reading.js"></script>
+    <script src="js/picture-games.js"></script>
+    <script src="js/grammar.js"></script>
+    <script src="js/backup.js"></script>
+    <script src="js/texts.js"></script>
+    <script src="js/ages.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/themes.js"></script>
+    <script src="js/sums.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/round.js"></script>
+    <script src="js/screens.js"></script>
+    <script src="js/parents.js"></script>
+    <script src="js/input.js"></script>
+    <script>
+      if ('serviceWorker' in navigator)
+        addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    </script>
+  </body>
 </html>

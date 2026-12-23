@@ -6,9 +6,43 @@ const VERSION = 'dev';
 // github.io projects share one origin, so only touch caches with our prefix.
 const PREFIX = 'dinosaurtutor-';
 const CACHE = PREFIX + VERSION;
-const SHELL = ['./', 'dinos.js', 'reading.js', 'little.js', 'arbeitsblaetter.pdf', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const SHELL = [
+  './',
+  'style.css',
+  'js/state.js',
+  'js/scenery.js',
+  'js/dinos.js',
+  'js/unicorn.js',
+  'js/reading.js',
+  'js/picture-games.js',
+  'js/grammar.js',
+  'js/backup.js',
+  'js/texts.js',
+  'js/ages.js',
+  'js/sound.js',
+  'js/scene.js',
+  'js/themes.js',
+  'js/sums.js',
+  'js/tasks.js',
+  'js/round.js',
+  'js/screens.js',
+  'js/parents.js',
+  'js/input.js',
+  'arbeitsblaetter.pdf',
+  'manifest.webmanifest',
+  'icons/icon.svg',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/apple-touch-icon.png',
+  'manifest-unicorn.webmanifest',
+  'icons/unicorn.svg',
+  'icons/unicorn-192.png',
+  'icons/unicorn-512.png',
+  'icons/unicorn-touch-icon.png',
+];
 // Must match the stylesheet link in index.html.
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&family=Lilita+One&display=swap';
+const FONT_CSS =
+  'https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&family=Lilita+One&display=swap';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 async function cacheFonts(cache) {
@@ -21,21 +55,25 @@ async function cacheFonts(cache) {
 }
 
 self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    await cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })));
-    await cacheFonts(cache).catch(() => {}); // the game works with fallback fonts
-    await self.skipWaiting();
-  })());
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      await cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })));
+      await cacheFonts(cache).catch(() => {}); // the game works with fallback fonts
+      await self.skipWaiting();
+    })(),
+  );
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    for (const key of await caches.keys()) {
-      if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
-    }
-    await self.clients.claim();
-  })());
+  event.waitUntil(
+    (async () => {
+      for (const key of await caches.keys()) {
+        if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+      }
+      await self.clients.claim();
+    })(),
+  );
 });
 
 self.addEventListener('fetch', event => {
