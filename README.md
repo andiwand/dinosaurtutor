@@ -8,8 +8,10 @@ A dinosaur game for children. Every solved task hatches an egg.
   short word problems
 - **Reading** (German): words, syllables, sentences and short stories
 
-The parents' page holds a profile per kid with progress and statistics. All of it
-stays in the browser's local storage.
+Each kid picks a dinosaur, its colour and a hat. The parents' page holds a profile
+per kid with progress and statistics, and the printable worksheets. With two or
+more profiles the game opens by asking who is playing. All of it stays in the
+browser's local storage.
 
 Play it at <https://andiwand.github.io/dinosaurtutor/>. It is a PWA: add it to the
 home screen and it also works offline.

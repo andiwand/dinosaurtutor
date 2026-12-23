@@ -14,7 +14,8 @@ const HATS=[
  '<path d="M-30-1Q0-14 30-1" stroke="#39751f" stroke-width="6" fill="none"/>'+[[-28,-3,'#ff7aa8'],[-14,-11,'#fff'],[2,-13,'#ffd04a'],[17,-10,'#fff'],[30,-2,'#ff7aa8']].map(([x,y,c])=>[0,72,144,216,288].map(a=>`<circle transform="translate(${x} ${y}) rotate(${a})" cy="-6" r="5" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="${y}" r="3.500" fill="#f0873a"/>`).join('')
 ];
 const BODY='M-128-58C-90-62-72-96-30-113-5-122 6-140 10-162 14-190 40-201 66-197 96-193 110-178 108-160 106-146 90-142 72-141 58-140 52-132 50-118 50-95 54-68 36-50 16-32-25-30-46-42-70-54-98-46-128-58Z';
-const LEG='M-21-62C-27-34-14-28-13-10L-14 0H23C25-10 12-13 8-14 9-30 20-40 15-62Z';
+/* a round thigh, so the leg flows into the belly also while it swings */
+const LEG='M-28-60C-30-92 24-94 24-62 24-42 10-34 8-14 12-13 25-10 23 0H-14L-13-10C-14-28-26-38-28-60Z';
 let uid=0;
 const rex=(c,d,b)=>{const i='c'+uid++;return `<clipPath id="${i}"><path d="${BODY}"/></clipPath>
 <g class="lg" data-x="-26" data-s="-1" data-p="50" transform="translate(-26 0)"><path d="${LEG}" fill="${d}"/></g>
@@ -29,18 +30,19 @@ const rex=(c,d,b)=>{const i='c'+uid++;return `<clipPath id="${i}"><path d="${BOD
 `};
 const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#fff"/><circle cx="${x+1.5}" cy="${y}" r="3.4" fill="#2a1512"/>`;
 /* four-legged babies: far legs (dark) behind the body, near legs in front; diagonal legs swing together */
-const leg=(c,nail,x,s)=>`<g class="lg" data-x="${x}" data-s="${s}" data-p="24" transform="translate(${x} 0)"><path d="M-6-27H6L5-3Q5 0 2 0H-4Q-6 0-6-3Z" fill="${c}"/><path d="M-4 0q1.5-4 3.500 0M0 0q1.500-4 3.500 0" fill="${nail}"/></g>`;
+/* the top ends in a round shoulder, hidden in the body; the path keeps the body's x, so a colour gradient runs on */
+const leg=(c,nail,x,s)=>`<g class="lg" data-x="${x}" data-s="${s}" data-p="24" transform="translate(${x} 0)"><path transform="translate(${-x} 0)" d="M${x-7}-22C${x-7}-36 ${x+7}-36 ${x+7}-22L${x+5}-3Q${x+5} 0 ${x+2} 0H${x-4}Q${x-6} 0 ${x-6}-3Z" fill="${c}"/><path d="M-4 0q1.5-4 3.500 0M0 0q1.500-4 3.500 0" fill="${nail}"/></g>`;
 const quad=(c,d,b,x,body)=>leg(d,b,x[1],1)+leg(d,b,x[3],-1)+`<g transform="translate(0 -9)">${body}</g>`+leg(c,b,x[0],-1)+leg(c,b,x[2],1);
 const BABY=[
  (c,d,b)=>`<g transform="scale(.36)">${rex(c,d,b)}</g>`,
- (c,d,b)=>quad(c,d,b,[-25,-11,3,16],`<path d="M-46-20C-34-24-30-44-4-44 22-44 24-12 4-11H-18C-30-11-34-16-46-20Z" fill="${c}"/><path d="M4-58Q-4-40 8-22L24-26 22-60Z" fill="${d}"/><circle cx="6" cy="-54" r="4" fill="${b}"/><circle cx="3" cy="-41" r="4" fill="${b}"/><circle cx="7" cy="-28" r="4" fill="${b}"/><path d="M12-50C30-58 48-42 50-30 48-20 24-18 14-24Z" fill="${c}"/><path d="M28-50 40-68 37-46ZM42-40 52-50 49-33Z" fill="#fff6dc"/>${eye(27,-39)}<path d="M46-27Q38-23 32-27" stroke="#2a1512" stroke-width="2" fill="none"/>`),
- (c,d,b)=>quad(c,d,b,[-26,-11,6,20],`<path d="M-40-30-38-52-25-43-18-66-4-50 8-64 14-44 24-50 22-30Z" fill="${b}"/><path d="M-56-16C-40-20-36-46-6-46 18-46 22-34 34-36 48-38 54-28 52-22 48-14 34-18 24-13 10-9-20-9-30-12-42-15-48-14-56-16Z" fill="${c}"/><circle cx="-14" cy="-32" r="4" fill="${d}"/><circle cx="0" cy="-26" r="4" fill="${d}"/><circle cx="-26" cy="-25" r="3" fill="${d}"/>${eye(38,-29)}<path d="M50-21Q44-18 39-20" stroke="#2a1512" stroke-width="2" fill="none"/>`),
- (c,d,b)=>quad(c,d,b,[-28,-12,7,21],`<path d="M-54-14C-38-18-36-40-12-40 6-40 10-52 10-68 10-88 42-88 46-74 46-64 34-64 28-63 24-50 30-12 8-11H-20C-34-11-40-12-54-14Z" fill="${c}"/><path d="M-14-11C-8-24 14-20 20-30 20-18 16-11 8-11Z" fill="${b}"/><circle cx="-18" cy="-30" r="4" fill="${d}"/><circle cx="-6" cy="-33" r="3" fill="${d}"/>${eye(27,-75)}<path d="M44-71Q38-67 33-69" stroke="#2a1512" stroke-width="2" fill="none"/>`),
+ (c,d,b)=>quad(c,d,b,[-25,-11,3,16],`<path d="M-46-20C-34-24-30-44-4-44 28-44 34-11 4-11H-18C-30-11-34-16-46-20Z" fill="${c}"/><path d="M1-57Q-7-39 7-20L24-24 27-59Q14-69 1-57Z" fill="${d}"/><circle cx="6" cy="-54" r="4" fill="${b}"/><circle cx="3" cy="-41" r="4" fill="${b}"/><circle cx="7" cy="-28" r="4" fill="${b}"/><path d="M12-50C30-58 48-42 50-30 48-20 24-18 14-24Z" fill="${c}"/><path d="M28-50 40-68 37-46ZM42-40 52-50 49-33Z" fill="#fff6dc"/>${eye(27,-39)}<path d="M46-27Q38-23 32-27" stroke="#2a1512" stroke-width="2" fill="none"/>`),
+ (c,d,b)=>quad(c,d,b,[-26,-11,6,20],`<path d="M-40-30-38-52-25-43-18-66-4-50 8-64 14-44 24-50 22-30Z" fill="${b}"/><path d="M-56-16C-40-20-36-46-6-46 18-46 20-41 31-42 47-44 56-31 52-22 48-14 34-18 24-13 10-9-20-9-30-12-42-15-48-14-56-16Z" fill="${c}"/><circle cx="-14" cy="-32" r="4" fill="${d}"/><circle cx="0" cy="-26" r="4" fill="${d}"/><circle cx="-27" cy="-31" r="3" fill="${d}"/>${eye(38,-29)}<path d="M50-21Q44-18 39-20" stroke="#2a1512" stroke-width="2" fill="none"/>`),
+ (c,d,b)=>quad(c,d,b,[-28,-12,4,18],`<path d="M-54-14C-38-18-36-40-12-40 6-40 10-52 10-68 10-88 42-88 46-74 46-64 34-64 28-63 24-46 38-11 8-11H-20C-34-11-40-12-54-14Z" fill="${c}"/><path d="M-14-11C-8-24 14-20 20-30 20-18 16-11 8-11Z" fill="${b}"/><circle cx="-18" cy="-30" r="4" fill="${d}"/><circle cx="-6" cy="-33" r="3" fill="${d}"/>${eye(27,-73)}<path d="M44-71Q38-67 33-69" stroke="#2a1512" stroke-width="2" fill="none"/>`),
  (c,d,b)=>quad(c,d,b,[-27,-12,9,21],`<path d="M-32-24Q-46-12-60-16L-58-26Q-46-24-32-38Z" fill="${c}"/><ellipse cx="-62" cy="-21" rx="10" ry="9" fill="${d}"/><path d="M-32-42-34-57-18-49ZM-14-51-9-66 3-53ZM8-52 18-63 23-45Z" fill="${b}"/><path d="M-40-20C-40-46-16-54 2-52 22-50 30-36 28-20 26-9-34-9-40-20Z" fill="${c}"/><path d="M-40-23C-40-48-16-56 2-54 20-52 29-40 28-28 10-36-20-36-40-23Z" fill="${d}"/><circle cx="-20" cy="-41" r="4" fill="${b}"/><circle cx="-4" cy="-44" r="4" fill="${b}"/><circle cx="12" cy="-41" r="4" fill="${b}"/><path d="M27-38 24-51 36-41Z" fill="${b}"/><path d="M22-38C34-46 50-38 53-26 50-14 30-11 22-18Z" fill="${c}"/>${eye(38,-30)}<path d="M51-22Q44-17 38-20" stroke="#2a1512" stroke-width="2" fill="none"/>`),
- (c,d,b)=>quad(c,d,b,[-22,-9,5,16],`<path d="M32-79C20-92 2-98-14-92-4-85 8-78 18-66Z" fill="${d}"/><path d="M-58-24C-40-24-34-46-8-46 4-46 10-56 14-66 18-80 34-82 44-73 56-69 58-58 48-56 40-54 34-56 30-48 28-30 26-10 6-10H-18C-32-10-42-18-58-24Z" fill="${c}"/><path d="M-8-10C2-26 18-28 25-42 26-22 20-10 6-10Z" fill="${b}"/><circle cx="-20" cy="-33" r="4" fill="${d}"/><circle cx="-8" cy="-37" r="3" fill="${d}"/><circle cx="-31" cy="-27" r="3" fill="${d}"/>${eye(31,-68)}<path d="M52-61Q44-57 38-60" stroke="#2a1512" stroke-width="2" fill="none"/>`)
+ (c,d,b)=>quad(c,d,b,[-22,-9,5,16],`<path d="M32-79C20-92 2-98-14-92-4-85 8-78 18-66Z" fill="${d}"/><path d="M-58-24C-40-24-34-46-8-46 4-46 10-56 14-66 18-80 34-82 44-73 56-69 58-58 48-56 40-54 34-56 30-48 30-32 34-10 6-10H-18C-32-10-42-18-58-24Z" fill="${c}"/><path d="M-8-10C2-26 18-28 25-42 26-22 20-10 6-10Z" fill="${b}"/><circle cx="-20" cy="-33" r="4" fill="${d}"/><circle cx="-8" cy="-37" r="3" fill="${d}"/><circle cx="-31" cy="-27" r="3" fill="${d}"/>${eye(31,-68)}<path d="M52-61Q44-57 38-60" stroke="#2a1512" stroke-width="2" fill="none"/>`)
 ];
-/* where a hat sits on each kind: x, y, size */
-const HEAD=[[17,-70,.36],[13,-66,.4],[39,-46,.36],[28,-95,.4],[40,-50,.36],[36,-88,.38]];
+/* where a hat sits on each kind: x, y, size, turn */
+const HEAD=[[18.7,-68.8,.36,-4],[14,-69,.4,-4],[35,-49,.38,3],[27,-91,.4,3],[37,-46.5,.38,5],[31,-84,.4,-3]];
 const SAIL=(d,b)=>`<path d="M-104-66C-104-150-58-206-4-198 16-184 14-140 6-106Z" fill="${b}"/><path d="M-84-76Q-88-130-68-160M-56-92Q-60-150-38-186M-26-104Q-30-160-8-190" stroke="${d}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
 /* the dinosaurs the child can play as; each finished trail unlocks the next */
 const HERO=[
@@ -49,9 +51,12 @@ const HERO=[
  {k:2,name:2,c:['#8d5fe0','#6239b0','#ffd04a']},{k:4,name:4,c:['#d98a3a','#9a5417','#fff0b8']},
  {k:5,name:5,c:['#e9559b','#a82766','#ffe1ee']},{k:0,name:7,c:['url(#rb)','#5a35a8','#fff6dc']}];
 const HERO2={k:0,name:0,c:['#4b8df0','#275fb8','#ffe08a']};
-const babyPic=h=>h.k?BABY[h.k](...h.c):`<g transform="scale(.36)">${h.sail?SAIL(h.c[1],h.sail):''}${rex(...h.c)}</g>`;
+/* the colours to paint a dinosaur in; the rainbow comes last, it opens with the rainbow rex */
+const PAINT=[...[0,1,2,3,4,5,6].map(i=>HERO[i].c),['#f2b51d','#b57d06','#fff6dc'],['#6f8296','#475668','#e6eef5'],HERO[7].c];
+const painted=(h,p)=>{const c=PAINT[p]||h.c;return{...h,c,sail:h.sail===c[0]?'#ffd04a':h.sail}};
+const babyPic=h=>h.k?BABY[h.k](h.c[0]==='url(#rb)'?'url(#rbq)':h.c[0],h.c[1],h.c[2]):`<g transform="scale(.36)">${h.sail?SAIL(h.c[1],h.sail):''}${rex(...h.c)}</g>`;
 const heroPic=h=>h.k?`<g transform="scale(${h.k===3||h.k===5?1.95:2.1})">${babyPic(h)}</g>`:(h.sail?SAIL(h.c[1],h.sail):'')+rex(...h.c);
-const heroHat=h=>{if(!h.k)return'translate(48 -194) rotate(-6)';const f=h.k===3||h.k===5?1.95:2.1,[x,y]=HEAD[h.k];return`translate(${x*f} ${y*f}) rotate(-5) scale(.85)`};
+const heroHat=h=>{const f=!h.k?1/.36:h.k===3||h.k===5?1.95:2.1,[x,y,z,r]=HEAD[h.k];return`translate(${(x*f).toFixed(1)} ${(y*f).toFixed(1)}) rotate(${r}) scale(${(z*f).toFixed(2)})`};
 const COL=[['#e9559b','#b32d6f','#ffe1ee'],['#4b8df0','#275fb8','#ffe08a'],['#8d5fe0','#6239b0','#ffd04a'],['#23b5a5','#12796e','#fff0b8'],['#5aa83a','#39751f','#f2f7b5'],['#f0873a','#b85a14','#fff0b8'],['#e8483f','#a52620','#ffc929'],['#f2b51d','#b57d06','#fff6dc']];
 const KIND=[1,3,2,0,4,5,2,1].map((k,i)=>({k,c:COL[i]}));
 const GOLD=`<g transform="scale(1.22)"><path d="${'M-30-30C-30-56-14-78 0-78S30-56 30-30C30-10 18 0 0 0S-30-10-30-30Z'}" fill="#ffcb32"/><path d="M6-77C24-60 28-18 4 0 20 0 30-12 30-30 30-54 18-76 6-77Z" fill="#e09a12"/><path d="M-16-58Q-22-46-22-34" stroke="#fff6d0" stroke-width="5" fill="none" stroke-linecap="round"/><path transform="translate(0 -34) scale(1.5)" d="M0-11 3.500-4 11-3 5.500 2.500 7 10 0 6.500-7 10-5.500 2.500-11-3-3.500-4Z" fill="#fff"/></g>`;
