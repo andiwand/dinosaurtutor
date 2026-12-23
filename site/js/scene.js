@@ -24,7 +24,7 @@ const fitScene = () => {
   sceneWidth = Math.min(3000, Math.max(690, (SCENE_HEIGHT * r.width) / r.height));
   const h = Math.max(SCENE_HEIGHT, (sceneWidth * r.height) / r.width);
   /* on tall screens with a title the ground moves up a little, clear of the place name */
-  const roomy = ['menu', 'who', 'mate', 'age', 'theme', 'dress'].includes(game.view),
+  const roomy = [...TITLED, 'dress'].includes(game.view),
     lower = roomy ? Math.min(75, 12 + (h - SCENE_HEIGHT) * 0.6) : 0;
   scene.setAttribute('viewBox', `0 ${SCENE_HEIGHT - h + lower} ${sceneWidth} ${h}`);
   scene.setAttribute('preserveAspectRatio', 'xMidYMax slice');
@@ -142,6 +142,7 @@ const groundTilt = x => Math.atan(hillSlope(place, x + walked)) * 57.3 * 0.8;
 const game = {
   stars: 0,
   view: 'menu',
+  menuStep: 'topics',
   mode: 'idle',
   exercise: 0,
   level: 0,

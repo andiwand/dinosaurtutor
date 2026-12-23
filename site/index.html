@@ -27,6 +27,16 @@
           <button id="home" hidden aria-label="Menu">
             <svg width="22" height="22" viewBox="0 0 24 24" style="display: block; margin: auto">
               <path
+                id="arrow"
+                d="M20 12H5M12 5l-7 7 7 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+              <path
+                id="house"
                 d="M3 12 12 4l9 8M6 10v10h12V10"
                 fill="none"
                 stroke="currentColor"
@@ -86,7 +96,7 @@
             </svg>
           </button>
         </div>
-        <h1 id="title">Hatch the dino eggs</h1>
+        <h1 id="title" tabindex="-1">Hatch the dino eggs</h1>
         <div id="duo" hidden><span></span><span></span></div>
         <div id="world">
           <button id="wPrev">
@@ -124,16 +134,28 @@
         <section id="mate" hidden>
           <div id="mateL" class="kidL"></div>
         </section>
+        <section id="name" hidden>
+          <form id="nameF">
+            <input id="newName" maxlength="20" autocomplete="off" aria-describedby="nameP" />
+            <button id="nameOk"></button>
+          </form>
+          <p id="nameP" class="soft"></p>
+          <button id="haveFile" class="quiet"></button>
+          <button id="cancelKid" class="quiet"></button>
+        </section>
         <section id="age" hidden>
           <div id="ageL"></div>
+          <button id="toName" class="quiet"></button>
         </section>
         <section id="theme" hidden>
           <div id="themeL" class="themes"></div>
+          <button id="toAge" class="quiet"></button>
         </section>
         <section id="menu">
+          <p id="what" hidden></p>
           <div id="topics"></div>
           <div id="ops"></div>
-          <p id="what" hidden></p>
+
           <div id="lv"></div>
           <div id="extra">
             <button id="dressB"><svg viewBox="-135 -210 260 215"></svg><span id="dressT"></span></button

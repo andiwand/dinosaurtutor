@@ -239,9 +239,9 @@ $('kids').onclick = event => {
   const button = event.target.closest('button');
   if (!button) return;
   if (button.dataset.k !== 'new') return useKid(+button.dataset.k);
+  kidBefore = kids.cur;
   useKid(addProfile());
-  addingKid = true;
-  showScreen('age');
+  openSetup();
 };
 
 /* only the labels change here: new buttons would swallow the tap that ends the typing */
@@ -353,11 +353,13 @@ $('impNo').onclick = () => {
   $('impB').focus();
 };
 
-onSecondTap('dropKid', () => {
-  for (const k of ['dinoEggs', 'dinoEggsStats']) localStorage.removeItem(currentKey(k));
+function removeCurrentKid(next) {
+  for (const key of ['dinoEggs', 'dinoEggsStats']) localStorage.removeItem(currentKey(key));
   kids.list = kids.list.filter(k => k.id !== kids.cur);
-  useKid(kids.list[0].id);
-});
+  useKid(next);
+}
+
+onSecondTap('dropKid', () => removeCurrentKid(otherKids()[0].id));
 
 onSecondTap('wipe', clearStats);
 

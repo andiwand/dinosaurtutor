@@ -202,7 +202,7 @@ const GRAM = (() => {
       ],
     },
     {
-      n: 'Lesen',
+      n: 'Geschichten',
       w: 'Finde die Fälle in einer Geschichte.',
       lv: STORY.map((s, i) => [s[0], 'Geschichte ' + (i + 1)]),
     },

@@ -20,8 +20,9 @@ const UNI = (() => {
     ['Mitternacht', '#3a3a78', '#26265a', 2],
     ['Goldstern', '#ffd966', '#e0a92c', 7],
   ];
+  /* data-p: the leg turns around the middle of its round top, so the thigh stays inside the body */
   const leg = (x, s, c, h) =>
-    `<g class="lg" data-x="${x}" data-s="${s}" data-p="62" transform="translate(${x} 0)"><path d="M-17-72C-18-96 18-96 17-72 17-46 8-36 8.500-10H-8.500C-9-36-17-46-17-72Z" fill="${c}"/><path d="M-10-13H10L13-2Q13 0 11 0H-11Q-13 0-13-2Z" fill="${h}"/></g>`;
+    `<g class="lg" data-x="${x}" data-s="${s}" data-p="74" transform="translate(${x} 0)"><path d="M-17-72C-18-96 18-96 17-72 17-46 8-36 8.500-10H-8.500C-9-36-17-46-17-72Z" fill="${c}"/><path d="M-10-13H10L13-2Q13 0 11 0H-11Q-13 0-13-2Z" fill="${h}"/></g>`;
   /* h and m: numbers in HERO and MANE, or colours of their own; baby: bigger head, shorter legs */
   function uni(h, m, acc, baby) {
     const [, c, d] = HERO[h] || h,
@@ -30,13 +31,13 @@ const UNI = (() => {
       line = night ? '#15153a' : '#43122f',
       hoof = night ? '#ffd04a' : '#c98aa6',
       A = ACC[acc] || {};
-    return `<g>${leg(-46, 1, d, hoof)}${leg(26, -1, d, hoof)}
+    return `<g>${leg(-46, 1, d, hoof)}${leg(22, -1, d, hoof)}
 <g ${baby ? 'transform="translate(0 8)"' : ''}><g class="tail"><path d="M-70-104C-104-128-128-96-116-66-110-46-124-34-134-30-112-16-86-32-88-58-88-76-82-84-68-84Z" fill="${a}"/><path d="M-72-100C-98-114-114-90-106-66-100-46-108-30-116-24-98-24-86-40-90-60-90-78-82-86-70-88Z" fill="${b}"/><path d="M-74-96C-90-100-100-84-97-68-93-50-96-38-100-30-88-40-86-52-88-66-88-80-82-86-72-90Z" fill="${e}"/></g>
 <path d="M-78-86C-80-116-50-120-26-114-6-110 4-120 10-134 16-150 20-168 40-172 62-172 66-150 62-132 58-112 56-100 52-84 46-54 18-50-14-52-50-50-76-54-78-86Z" fill="${c}"/>
 <path d="M-77-80C-50-62 10-62 53-88 46-54 18-50-14-52-50-50-74-54-77-80Z" fill="${d}" opacity=".55"/>
 <g fill="${d}"><path transform="translate(-52 -96) scale(.62)" d="M0-11 3.500-4 11-3 5.500 2.500 7 10 0 6.500-7 10-5.500 2.500-11-3-3.500-4Z"/><circle cx="-36" cy="-84" r="3.500"/><circle cx="-60" cy="-78" r="3"/></g>
 ${A.body || ''}</g>
-${leg(-60, -1, c, hoof)}${leg(42, 1, c, hoof)}
+${leg(-60, -1, c, hoof)}${leg(37, 1, c, hoof)}
 <g ${baby ? 'transform="translate(40 -128) scale(1.28) translate(-40 142)"' : ''}>
 <path d="M34-186C10-186-2-164 0-144 2-126-14-122-20-116-6-104 16-112 22-130 26-146 36-150 46-160Z" fill="${a}"/><path d="M38-182C18-180 8-162 10-146 12-130 2-122-6-116 10-112 24-124 27-140 30-154 40-156 48-166Z" fill="${b}"/><path d="M42-180C28-174 20-160 22-146 22-134 16-126 10-122 24-124 32-138 34-150 38-160 46-162 52-170Z" fill="${e}"/>
 <path d="M34-184 32-210Q48-206 54-190Z" fill="${c}"/><path d="M39-188 38-202Q46-198 49-190Z" fill="#ff9dba"/>

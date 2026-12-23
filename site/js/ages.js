@@ -65,6 +65,12 @@ function exercisesOf(topic) {
   }
 }
 
+/* how much of these exercises is solved, from 0 to 1 */
+function solvedShare(exercises) {
+  const levels = exercises.flatMap(ex => upTo(levelCount(ex)).map(level => ex + '-' + level));
+  return levels.filter(key => save.done[key]).length / levels.length;
+}
+
 function currentExercise() {
   const topic = currentTopic();
   if (topic === MATH) return currentSumKind();

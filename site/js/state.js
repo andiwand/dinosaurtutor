@@ -51,7 +51,7 @@ const emptyProgress = () => ({
   mane: {},
 });
 
-/* asked: false until somebody has told the age of a new kid; saves from before count as asked */
+/* asked: false until a new kid has a name, an age and a theme; saves from before count as asked */
 const isKnown = k => !!loadJson(currentKey(k), {}).lang;
 
 /* one setting for all kids */

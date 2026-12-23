@@ -48,9 +48,8 @@ $('topics').onclick = event => {
   if (!button) return;
   save.topic = +button.dataset.t;
   saveProfile();
-  renderScreen();
-  $('topics').querySelector(`[data-t="${save.topic}"]`).focus({ preventScroll: true });
-  tone(440 + save.topic * 120, 0, 0.1);
+  tone(440 + save.topic * 60, 0, 0.1);
+  moveInMenu(1);
 };
 
 $('opts').onclick = event => {
@@ -70,14 +69,7 @@ $('panel').addEventListener('click', event => {
   const k = b.dataset.th,
     p = b.parentNode.id;
   setTheme(k);
-  if (p === 'themeL') {
-    if (addingKid) {
-      addingKid = false;
-      showScreen('parents');
-      $('kidName').focus();
-    } else showScreen('menu');
-    return;
-  }
+  if (p === 'themeL') return finishSetup();
   renderScreen();
   if (p === 'themeP') renderParents();
   $(p).querySelector(`[data-th="${k}"]`).focus({ preventScroll: true });
@@ -137,7 +129,7 @@ $('dressB').onclick = () => showScreen('dress');
 
 $('dressOk').onclick = () => {
   say('');
-  showScreen('menu');
+  showMenu();
 };
 
 $('tippB').onclick = () => {
@@ -153,7 +145,7 @@ $('weiter').onclick = () => {
 
 $('sheetB').onclick = () => showScreen('sheet');
 
-$('sheetOk').onclick = openMenu;
+$('sheetOk').onclick = () => showMenu(game.menuStep);
 
 $('hintB').onclick = () => {
   if (game.mode === 'ask') showSumHint(!$('hint').hidden || game.misses > 1);
@@ -166,7 +158,7 @@ $('mateL').onclick = event => {
   save.two = true;
   saveProfile();
   tone(660, 0, 0.1);
-  showScreen('menu');
+  showMenu();
 };
 
 $('twoB').onclick = () => {
@@ -210,6 +202,17 @@ $('whoL').onclick = event => {
   roar();
 };
 
+/* ---------- a new kid: name, age, theme ---------- */
+
+$('nameF').onsubmit = event => {
+  event.preventDefault();
+  currentKid().name = $('newName').value.trim();
+  storeJson('dinoKids', kids);
+  $('newName').blur();
+  tone(660, 0, 0.1);
+  showScreen('age');
+};
+
 $('ageL').onclick = event => {
   const button = event.target.closest('button');
   if (!button) return;
@@ -219,9 +222,41 @@ $('ageL').onclick = event => {
   showScreen('theme');
 };
 
-$('home').onclick = () => (game.view === 'parents' ? openFirstScreen() : openMenu());
+function finishSetup() {
+  save.asked = true;
+  saveProfile();
+  if (kidBefore === null) return showMenu();
+  kidBefore = null;
+  showScreen('parents');
+  $('kids').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+}
 
-$('other').onclick = openMenu;
+$('toName').onclick = openSetup;
+$('toAge').onclick = () => showScreen('age');
+
+$('haveFile').onclick = () => {
+  showScreen('parents');
+  $('impB').scrollIntoView({ block: 'center' });
+  $('impB').focus({ preventScroll: true });
+};
+
+$('cancelKid').onclick = () => {
+  const back = kidBefore;
+  kidBefore = null;
+  removeCurrentKid(back);
+  showScreen('parents');
+};
+
+/* ---------- moving around ---------- */
+
+$('home').onclick = () => {
+  if (game.view === 'menu') moveInMenu(-1);
+  else if (game.view === 'parents') openFirstScreen();
+  else openMenu();
+};
+
+/* back to the levels, unless a new age has just brought new topics */
+$('other').onclick = () => openMenu(game.olderNow ? 'topics' : 'levels');
 
 $('again').onclick = () => startRound(game.exercise, game.level);
 
@@ -230,12 +265,11 @@ $('nextL').onclick = () => startRound(game.exercise, game.level + 1);
 $('ops').onclick = event => {
   const button = event.target.closest('button');
   if (!button) return;
-  const o = +button.dataset.o;
-  save[currentTopic() === GRAMMAR ? 'mode' : 'op'] = o;
+  const number = +button.dataset.o;
+  save[currentTopic() === GRAMMAR ? 'mode' : 'op'] = number;
   saveProfile();
-  renderScreen();
-  $('ops').querySelector(`[data-o="${o}"]`).focus({ preventScroll: true });
-  tone(440 + o * 70, 0, 0.1);
+  tone(440 + number * 70, 0, 0.1);
+  moveInMenu(1);
 };
 
 $('wPrev').onclick = () => {

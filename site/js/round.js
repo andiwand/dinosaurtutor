@@ -76,14 +76,14 @@ function startRound(op, l) {
   tone(660, 0.1, 0.15);
 }
 
-function openMenu() {
+function openMenu(step) {
   clearScene();
   leaveRound();
   saveProfile();
   game.mode = 'idle';
   game.solved = 0;
   say('');
-  showScreen('menu');
+  showMenu(step);
 }
 
 /* counted as soon as the last egg hatches, so going home early loses nothing */

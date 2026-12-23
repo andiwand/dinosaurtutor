@@ -240,25 +240,6 @@ h1 {
   margin: 0 0 8px;
   text-align: center;
 }
-#topics {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-#topics button {
-  height: 48px;
-  font-size: 20px;
-  font-weight: 800;
-  background: var(--mid);
-  color: var(--key);
-  box-shadow: 0 4px 0 var(--low);
-}
-#topics button[aria-pressed='true'] {
-  background: var(--sun);
-  color: var(--ink);
-  box-shadow: 0 4px 0 #c08d15;
-}
 #lv button[aria-disabled='true'] {
   background: var(--shut);
   color: var(--faint);
@@ -496,35 +477,96 @@ svg.shade * {
 #opts button.no {
   animation: no 0.4s;
 }
+#panel #what {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--soft);
+}
+#title:focus {
+  outline: none;
+}
+/* the cards of the menu: topics with a picture, kinds of sums with a sign, grammar with a line of text */
+#topics,
 #ops {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 10px;
+}
+#topics button,
+#ops button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 6px 20px;
+  line-height: 1.15;
+}
+#topics button {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 220px;
+  min-height: 128px;
+  font-size: clamp(16px, 4.6vw, 21px);
+  font-weight: 800;
+}
+#topics svg {
+  width: 100%;
+  height: 48px;
+}
+#topics text {
+  font-size: 32px;
+  font-weight: 800;
+  fill: var(--acc);
+}
+#topics text.small {
+  font-size: 20px;
+  fill: #fff;
 }
 #ops button {
-  height: 50px;
-  font-size: 30px;
-  line-height: 1;
-  font-weight: 800;
-  padding: 2px 0 0;
-  background: var(--mid);
-  color: var(--key);
-  box-shadow: 0 4px 0 var(--low);
+  flex: 0 1 calc(25% - 8px);
+  min-height: 92px;
+  padding-inline: 2px;
+  font-size: clamp(12px, 3.4vw, 15px);
 }
-#ops button:nth-child(5) {
-  font-size: 21px;
+#ops b {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--acc);
 }
 #ops svg {
   display: block;
-  margin: auto;
-  width: 30px;
-  height: 26px;
+  width: 36px;
+  height: 32px;
 }
-#ops button[aria-pressed='true'] {
-  background: var(--hotFill);
-  color: #fff;
-  box-shadow: 0 4px 0 var(--hotE);
+#ops.modes button {
+  padding-inline: 8px;
+  font-size: 15px;
+  flex-basis: calc(50% - 5px);
+  min-height: 86px;
+}
+#ops.modes b {
+  font-size: 21px;
+}
+.bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 8px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.12);
+  overflow: hidden;
+}
+.bar b,
+#ops .bar b {
+  display: block;
+  height: 100%;
+  background: var(--sun);
 }
 #lv {
   display: grid;
@@ -553,6 +595,40 @@ svg.shade * {
 }
 #lv [aria-disabled='true'] b svg {
   opacity: 0.4;
+}
+#nameF {
+  display: flex;
+  gap: 10px;
+  max-width: 460px;
+  margin: 0 auto;
+}
+#nameF input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 24px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+#nameF input:focus-visible {
+  outline: 4px solid var(--sun);
+}
+#nameOk {
+  padding: 8px 22px;
+  font-size: 20px;
+  font-weight: 800;
+  background: #24833f;
+  color: #fff;
+  box-shadow: 0 4px 0 #125024;
+}
+#name #nameP {
+  margin: 16px 0 0;
+  text-align: center;
 }
 #ageL {
   display: grid;
@@ -601,7 +677,8 @@ svg.shade * {
   box-shadow: 0 4px 0 #1b4c96;
 }
 #parB,
-#whoPar {
+#whoPar,
+.quiet {
   display: block;
   margin: 10px auto 0;
   background: none;
@@ -1143,26 +1220,6 @@ svg.shade * {
   font-size: 15px;
   font-weight: 600;
 }
-#topics.t3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-#topics.t3 button {
-  font-size: clamp(15px, 4.2vw, 20px);
-  line-height: 1.1;
-  padding: 2px 6px;
-}
-#ops.modes button {
-  height: 44px;
-  font-size: clamp(15px, 4.2vw, 19px);
-  padding: 0;
-}
-#what {
-  color: var(--soft);
-  font-size: 16px;
-}
-#panel #what {
-  margin-bottom: 14px;
-}
 #lv.four {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -1510,12 +1567,6 @@ svg.shade * {
   #opts {
     gap: 8px;
   }
-  #ops {
-    gap: 6px;
-  }
-  #ops button:nth-child(5) {
-    font-size: 17px;
-  }
   #sum.long {
     font-size: 32px;
   }
@@ -1561,27 +1612,31 @@ svg.shade * {
   #text svg {
     height: 60px;
   }
-  #topics button {
-    height: 44px;
-    font-size: 17px;
-  }
   #story {
     font-size: 15px;
     padding: 6px 8px 6px 12px;
     margin-bottom: 8px;
   }
-  #ops {
-    gap: 5px;
-  }
-  #ops button {
-    font-size: 22px;
-    height: 44px;
-  }
-  #ops button:nth-child(5) {
-    font-size: 15px;
-  }
   #panel section {
     width: 100%;
+  }
+  #panel #what {
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+  #ops {
+    gap: 8px;
+  }
+  #ops.modes button {
+    min-height: 70px;
+    padding-block: 4px 16px;
+    font-size: 13px;
+  }
+  #ops.modes b {
+    font-size: 18px;
+  }
+  #extra {
+    margin-top: 10px;
   }
   #lv b {
     font-size: 18px;

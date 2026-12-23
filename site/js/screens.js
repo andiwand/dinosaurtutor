@@ -4,9 +4,13 @@ const LOCK_ICON =
   '<svg class="lock" viewBox="0 0 20 22" aria-hidden="true"><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" style="stroke:var(--faint)" stroke-width="3"/><rect x="2" y="9" width="16" height="12" rx="3" style="fill:var(--faint)"/></svg>';
 
 const BOOK_ICON =
-  '<svg viewBox="0 0 30 26" aria-hidden="true"><path d="M15 6C11 2 6 2 2 3V21C6 20 11 20 15 24 19 20 24 20 28 21V3C24 2 19 2 15 6Z" fill="#fff6dc"/><path d="M15 6V23M6 8q3 0 5 2M6 13q3 0 5 2M24 8q-3 0-5 2M24 13q-3 0-5 2" stroke="#173b34" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+  '<svg viewBox="0 0 30 26" aria-hidden="true"><path d="M15 6C11 2 6 2 2 3V21C6 20 11 20 15 24 19 20 24 20 28 21V3C24 2 19 2 15 6Z" style="fill:var(--acc)"/><path d="M15 6V23M6 8q3 0 5 2M6 13q3 0 5 2M24 8q-3 0-5 2M24 13q-3 0-5 2" stroke="#fff6dc" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 
-const SCREENS = ['who', 'mate', 'age', 'theme', 'menu', 'play', 'end', 'parents', 'dress', 'sheet'];
+/* the steps for a new kid */
+const SETUP = ['name', 'age', 'theme'];
+/* screens that show a title instead of the progress */
+const TITLED = ['menu', 'who', 'mate', ...SETUP];
+const SCREENS = [...TITLED, 'play', 'end', 'parents', 'dress', 'sheet'];
 
 function showScreen(view) {
   game.view = view;
@@ -29,10 +33,9 @@ function showScreen(view) {
   if (view === 'sheet') $('panel').scrollTop = 0;
   fitScene();
 
-  /* screens that show the title instead of the progress */
-  const titled = ['menu', 'who', 'age', 'theme', 'mate'].includes(view);
+  const titled = TITLED.includes(view);
   $('title').hidden = !titled;
-  $('home').hidden = titled && view !== 'mate';
+  $('home').hidden = titled && view !== 'mate' && !(view === 'menu' && !isMenuHome());
   $('prog').style.visibility = titled || view === 'dress' ? 'hidden' : '';
   renderScreen();
 }
@@ -46,29 +49,49 @@ function renderScreen() {
   const texts = t(),
     view = game.view;
   document.documentElement.lang = save.lang;
-  const titles = { who: texts.who, mate: texts.mateQ, age: texts.ageQ, theme: texts.themeQ };
-  $('title').textContent = titles[view] || texts.title;
+  const titles = {
+    who: texts.who,
+    mate: texts.mateQ,
+    name: texts.nameQ,
+    age: currentKid().name ? texts.ageOf(currentKid().name) : texts.ageQ,
+    theme: texts.themeQ,
+  };
+  $('title').textContent = titles[view] || menuTitle();
   $('app').classList.toggle('bunt', save.silb);
 
   renderTopBar();
   renderMenu();
   renderKidButtons();
-  if (view === 'age')
-    $('ageL').innerHTML = texts.ages
-      .map((age, i) => `<button data-a="${i}"><b>${age}</b>${texts.ageN[i]}</button>`)
-      .join('');
-  if (view === 'theme') $('themeL').innerHTML = themeButtons();
+  if (SETUP.includes(view)) renderSetup();
   if (view === 'dress') renderDress();
   renderRound();
   renderEnd();
   if (view === 'play' && game.task) drawSum();
 }
 
+function renderSetup() {
+  const texts = t();
+  $('newName').placeholder = texts.kidName;
+  setLabel('newName', texts.nameQ);
+  $('nameOk').textContent = texts.onward;
+  $('nameP').textContent = texts.nameP;
+  /* on a new device; a further kid can be cancelled instead */
+  $('haveFile').hidden = kidBefore !== null;
+  $('haveFile').textContent = texts.haveFile;
+  $('cancelKid').hidden = kidBefore === null;
+  $('cancelKid').textContent = texts.impNo;
+  $('toName').textContent = $('toAge').textContent = texts.back;
+  $('ageL').innerHTML = texts.ages
+    .map((age, i) => `<button data-a="${i}"><b>${age}</b>${texts.ageN[i]}</button>`)
+    .join('');
+  $('themeL').innerHTML = themeButtons();
+}
+
 function renderTopBar() {
   const texts = t(),
     german = save.lang === 'de',
     playing = game.view === 'play';
-  $('lang').hidden = !['menu', 'who', 'age', 'theme'].includes(game.view);
+  $('lang').hidden = !['menu', 'who', ...SETUP].includes(game.view);
   $('lang').textContent = german ? 'EN' : 'DE';
   setLabel('lang', german ? 'Switch to English' : 'Auf Deutsch umschalten');
 
@@ -92,62 +115,119 @@ function renderTopBar() {
   showIf('mute', !save.snd);
 
   setLabel('full', texts.full);
-  setLabel('home', texts.other);
+  /* inside the menu the house becomes an arrow, one step back */
+  const back = game.view === 'menu';
+  setLabel('home', back ? texts.back : texts.other);
+  showIf('house', !back);
+  showIf('arrow', back);
   setLabel('snd', texts.sound);
   $('pad').querySelector('.del')?.setAttribute('aria-label', texts.del);
 }
 
-function renderMenu() {
+/* ---------- the menu ---------- */
+
+/* It asks one thing at a time: the topic, the exercise, the level. A step with one answer is left out. */
+function menuSteps() {
+  const steps = [];
+  if (ageGroup().topics.length > 1) steps.push('topics');
+  if (exercisesOf(currentTopic()).length > 1) steps.push('exercises');
+  return [...steps, 'levels'];
+}
+
+const menuStep = () => (menuSteps().includes(game.menuStep) ? game.menuStep : menuSteps()[0]);
+const isMenuHome = () => menuStep() === menuSteps()[0];
+
+function showMenu(step = 'topics') {
+  game.menuStep = step;
+  showScreen('menu');
+}
+
+/* by: 1 is one step on, -1 one step back */
+function moveInMenu(by) {
+  const steps = menuSteps();
+  showMenu(steps[steps.indexOf(menuStep()) + by]);
+  $('panel').scrollTop = 0;
+  $('title').focus({ preventScroll: true });
+}
+
+function menuTitle() {
   const texts = t(),
     topic = currentTopic();
-  $('topics').className = 't' + ageGroup().topics.length;
-  $('topics').hidden = ageGroup().topics.length < 2;
-  $('topics').innerHTML = ageGroup()
-    .topics.map(
-      i => `<button data-t="${i}" aria-pressed="${topic === i}">${texts.topics[i]}</button>`,
-    )
-    .join('');
-  renderExercises();
-  renderLevels();
+  if (game.view !== 'menu' || isMenuHome()) return texts.title;
+  if (menuStep() === 'levels' && topic === MATH) return texts.ops[currentSumKind()];
+  if (menuStep() === 'levels' && topic === GRAMMAR) return texts.modes[save.mode][0];
+  return texts.topics[topic];
+}
 
-  $('world').hidden = game.view !== 'menu' && game.view !== 'dress';
+function renderMenu() {
+  const texts = t(),
+    step = menuStep(),
+    home = isMenuHome(),
+    grammar = currentTopic() === GRAMMAR;
+  $('topics').hidden = step !== 'topics';
+  $('ops').hidden = step !== 'exercises';
+  $('lv').hidden = step !== 'levels';
+  if (step === 'topics') renderTopics();
+  if (step === 'exercises') renderExercises();
+  if (step === 'levels') renderLevels();
+
+  /* the youngest have only levels, and they cannot read yet */
+  $('what').hidden = home && step === 'levels';
+  $('what').textContent =
+    step === 'levels' && grammar ? texts.modes[save.mode][1] : texts.menuAsk[step];
+
+  $('world').hidden = !(game.view === 'menu' && home) && game.view !== 'dress';
   showPlaceName();
   setLabel('wPrev', texts.prev);
   setLabel('wNext', texts.nxt);
 
+  $('dressB').hidden = $('twoB').hidden = $('parB').hidden = !home;
   $('dressT').textContent = texts.mine;
   $('dressB').firstChild.innerHTML = currentTheme().hero(save, -1);
   $('twoB').textContent = save.two && otherKids().length ? texts.twoWith(playerName(1)) : texts.two;
   setPressed('twoB', save.two);
-  $('sheetB').hidden = topic !== GRAMMAR;
+  $('sheetB').hidden = home || !grammar;
   $('parB').textContent = $('whoPar').textContent = texts.par;
+}
+
+/* a card shows below its name how much is solved */
+const solvedBar = exercises =>
+  `<i class="bar"><b style="width:${solvedShare(exercises) * 100}%"></b></i>`;
+
+const topicIcon = topic =>
+  ({
+    [MATH]:
+      '<svg viewBox="0 0 60 40" aria-hidden="true"><text x="30" y="32" text-anchor="middle">1+2</text></svg>',
+    [READING]: BOOK_ICON,
+    [FIRST_GAMES]: littleIcon('a', 1),
+    [PRESCHOOL]: littleIcon('b', 2),
+    [GRAMMAR]:
+      '<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M8 2H52Q58 2 58 8V24Q58 30 52 30H26L16 39V30H8Q2 30 2 24V8Q2 2 8 2Z" style="fill:var(--acc)"/><text x="30" y="23" text-anchor="middle" class="small">der</text></svg>',
+  })[topic];
+
+function renderTopics() {
+  $('topics').innerHTML = ageGroup()
+    .topics.map(
+      topic =>
+        `<button data-t="${topic}">${topicIcon(topic)}<span>${t().topics[topic]}</span>${solvedBar(exercisesOf(topic))}</button>`,
+    )
+    .join('');
 }
 
 /* the kinds of sums, or the ways to practise grammar */
 function renderExercises() {
   const texts = t(),
     grammar = currentTopic() === GRAMMAR,
-    sums = ageGroup().ops || [];
-  $('what').hidden = !grammar;
-  $('what').textContent = texts.modes[save.mode][1];
-  $('ops').hidden = !grammar && currentTopic() !== MATH;
+    exercises = exercisesOf(currentTopic());
   $('ops').className = grammar ? 'modes' : '';
-  $('ops').style.gridTemplateColumns = `repeat(${grammar ? 3 : sums.length || 1},minmax(0,1fr))`;
-  if (grammar) {
-    $('ops').innerHTML = texts.modes
-      .map(
-        ([name], i) => `<button data-o="${i}" aria-pressed="${save.mode === i}">${name}</button>`,
-      )
-      .join('');
-    return;
-  }
   /* plus, minus, times and divide have a sign; then come the mix, the missing number and the stories */
-  const signs = [...texts.op, texts.ops[4], '?', BOOK_ICON];
-  $('ops').innerHTML = sums
-    .map(
-      i =>
-        `<button data-o="${i}" aria-label="${texts.ops[i]}" aria-pressed="${currentSumKind() === i}">${signs[i]}</button>`,
-    )
+  const signs = [...texts.op, '+−', '?', BOOK_ICON];
+  $('ops').innerHTML = exercises
+    .map((exercise, i) => {
+      const number = grammar ? i : exercise,
+        [big, small] = grammar ? texts.modes[i] : [signs[number], texts.ops[number]];
+      return `<button data-o="${number}"><b>${big}</b><span>${small}</span>${solvedBar([exercise])}</button>`;
+    })
     .join('');
 }
 
@@ -193,7 +273,7 @@ const kidButton = (id, picture, name) =>
 function renderKidButtons() {
   const texts = t(),
     buttonOf = kid => kidButton(kid.id, dressedHero(saveOfKid(kid)), kidName(kid));
-  $('kidB').hidden = game.view !== 'menu' || kids.list.length < 2;
+  $('kidB').hidden = game.view !== 'menu' || !isMenuHome() || kids.list.length < 2;
   setLabel('kidB', texts.swap + ': ' + kidName());
   $('kidB').firstChild.innerHTML = dressedHero(save);
   $('kidB').lastChild.textContent = kidName();
@@ -288,7 +368,7 @@ function renderEnd() {
   $('nextL').hidden = game.level + 1 >= levelCount(game.exercise);
   setText('nextL', texts.nextL);
   setText('again', texts.again);
-  setText('other', texts.other);
+  setText('other', texts.levels);
 
   /* the prize: a tap plays as the new animal; the card stays, so the buttons below do not move */
   $('tryB').hidden = !newAnimal;
@@ -303,20 +383,26 @@ function renderEnd() {
 }
 
 /* with several kids the game opens with the question who plays; the parents' page may have switched the profile */
-const openStartScreen = () => showScreen(save.asked ? 'menu' : 'age');
+const openStartScreen = () => (save.asked ? showMenu() : openSetup());
 
 function openFirstScreen() {
   if (kids.list.length > 1) showScreen('who');
   else openStartScreen();
 }
 
-/* the age question then leads back to the parents' page */
-let addingKid = false;
+/* the kid that was chosen when a parent added another one; the steps then lead back to the parents' page */
+let kidBefore = null;
+
+function openSetup() {
+  $('newName').value = currentKid().name;
+  showScreen('name');
+  /* on a phone this would open the keyboard over the page */
+  if (matchMedia('(pointer: fine)').matches) $('newName').focus({ preventScroll: true });
+}
 
 const setAge = i => {
   save.age = i;
   save.topic = AGES[i].topics[0];
-  save.asked = true;
   save.grown = true;
   saveProfile();
 };

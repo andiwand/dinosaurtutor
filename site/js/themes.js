@@ -173,7 +173,7 @@ const themeButtons = () =>
   Object.keys(THEMES)
     .map(
       k =>
-        `<button data-th="${k}" aria-pressed="${save.theme === k}"><svg viewBox="-135 -250 260 255" aria-hidden="true">${THEMES[k].hero(save, -1)}</svg>${t().themes[k]}</button>`,
+        `<button data-th="${k}" aria-pressed="${save.asked && save.theme === k}"><svg viewBox="-135 -250 260 255" aria-hidden="true">${THEMES[k].hero(save, -1)}</svg>${t().themes[k]}</button>`,
     )
     .join('');
 

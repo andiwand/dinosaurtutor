@@ -13,15 +13,15 @@ an egg or opens a bud.
 - **Grammar** (German): the four cases, with hints, a reason after every answer and
   a cheat sheet
 
-The age of a kid, set at the first start or on the parents' page, decides which
-games appear; the next age opens once the main ones are solved. Each kid picks a
-theme, dinosaurs or unicorns, then an animal, its colour and what it wears. The
-tasks are the same in both themes; the logo in the browser tab and of a newly
-installed app follows the theme. The parents' page holds a profile per kid with
-progress and statistics, and the printable worksheets. With two or more profiles
-the game opens by asking who is playing. All of it stays in the browser's local
-storage. The parents' page can save one kid or all of them to a file and load it
-again, as a new kid, in place of one, or merged with one.
+The first start asks for the name, the age and the theme of a kid. The age
+decides which games appear; the next age opens once the main ones are solved.
+Each kid picks a theme, dinosaurs or unicorns, then an animal, its colour and
+what it wears. The tasks are the same in both themes; the logo in the browser
+tab and of a newly installed app follows the theme. The parents' page holds a
+profile per kid with progress and statistics, and the printable worksheets. With
+two or more profiles the game opens by asking who is playing. All of it stays in
+the browser's local storage. The parents' page can save one kid or all of them
+to a file and load it again, as a new kid, in place of one, or merged with one.
 
 Play it at <https://andiwand.github.io/dinosaurtutor/>. It is a PWA: add it to the
 home screen and it also works offline.
