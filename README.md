@@ -4,14 +4,18 @@
 
 A dinosaur game for children. Every solved task hatches an egg.
 
+- **First games** and **preschool** (English and German, read aloud): colours,
+  shapes, sizes, shadows, counting, patterns and a first plus
 - **Math** (English and German): plus, minus, times, divide, missing numbers and
   short word problems
 - **Reading** (German): words, syllables, sentences and short stories
 
-Each kid picks a dinosaur, its colour and a hat. The parents' page holds a profile
-per kid with progress and statistics, and the printable worksheets. With two or
-more profiles the game opens by asking who is playing. All of it stays in the
-browser's local storage.
+The age of a kid, set at the first start or on the parents' page, decides which
+games appear; the next age opens once the main ones are solved. Each kid picks a
+dinosaur, its colour and a hat. The parents' page holds a profile per kid with
+progress and statistics, and the printable worksheets. With two or more profiles
+the game opens by asking who is playing. All of it stays in the browser's local
+storage.
 
 Play it at <https://andiwand.github.io/dinosaurtutor/>. It is a PWA: add it to the
 home screen and it also works offline.
@@ -22,6 +26,7 @@ The game is plain HTML, CSS and JavaScript with no build step:
 
 - `site/index.html`: the game and all math tasks
 - `site/reading.js`: words, sentences and stories for the reading topic
+- `site/little.js`: the picture games for children who cannot read yet
 - `site/dinos.js`: the dinosaur, hat and egg drawings
 
 ```sh
