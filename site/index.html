@@ -146,7 +146,7 @@
           <div id="dinos"></div>
           <div id="cols"></div>
           <div id="hats"></div>
-          <button id="dressOk">OK</button>
+          <div id="dressFoot"><button id="dressOk">OK</button></div>
         </section>
         <section id="play" hidden>
           <div id="mathP">
@@ -166,7 +166,7 @@
               </button>
             </div>
             <div id="hint" hidden></div>
-            <div id="sum">
+            <div id="sum" tabindex="-1">
               <span id="q"></span><span id="ans" aria-live="polite"></span><span id="q2"></span
               ><button id="hintB">Hint</button>
             </div>
@@ -315,10 +315,50 @@
         </section>
         <section id="end" hidden>
           <div id="endS" role="img"></div>
-          <h2 id="endT"></h2>
+          <h2 id="endT" tabindex="-1"></h2>
           <p id="endP"></p>
-          <button id="tryB"></button><button id="nextL"></button><button id="again"></button
-          ><button id="other"></button>
+          <button id="tryB">
+            <svg viewBox="-135 -250 260 255" aria-hidden="true"></svg><span><b></b><i></i></span>
+          </button>
+          <div id="onward">
+            <button id="nextL">
+              <span></span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M5 12h14M13 5l7 7-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <button id="again">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M19 12a7 7 0 1 1-2-5M18 2v5h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                /></svg
+              ><span></span>
+            </button>
+            <button id="other">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 12 12 4l9 8M6 10v10h12V10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                /></svg
+              ><span></span>
+            </button>
+          </div>
         </section>
       </div>
     </div>

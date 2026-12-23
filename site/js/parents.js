@@ -255,15 +255,13 @@ $('kidName').oninput = () => {
 };
 
 let importedKids = null;
-const emptySave = () => ({ ...emptyProgress(), age: 3, theme: 'dino' });
-const saveById = id => (id === kids.cur ? save : loadJson(storageKey('dinoEggs', id), emptySave()));
 
 const statsById = id =>
   id === kids.cur ? stats : loadJson(storageKey('dinoEggsStats', id), emptyStats());
 
 async function saveFile(list, label) {
   const text = BACKUP.write(
-      list.map(k => ({ name: k.name, uid: k.uid, save: saveById(k.id), stats: statsById(k.id) })),
+      list.map(k => ({ name: k.name, uid: k.uid, save: saveOfKid(k), stats: statsById(k.id) })),
     ),
     name = `backup-${
       label
@@ -319,7 +317,7 @@ $('impF').onchange = async () => {
 
 /* the same kid as in the file: by its mark, else by its name; a new device holds one kid that never played, which makes room */
 const levelsDone = s => Object.keys(s.done).length;
-const neverPlayed = k => !k.name && !saveById(k.id).total;
+const neverPlayed = k => !k.name && !saveOfKid(k).total;
 
 const sameKid = k =>
   kids.list.find(l => k.uid && l.uid === k.uid) ||
@@ -369,10 +367,11 @@ onSecondTap('reset', () => {
   setPlace(0);
   setHero();
   clearStats();
-}); /* writes one kid from a file into the profile with this id */
+});
+
+/* writes one kid from a file into the profile with this id */
 function importInto(id, imported, merge) {
-  const { lang, snd, music, voice } = save,
-    profile = kids.list.find(k => k.id === id),
+  const profile = kids.list.find(k => k.id === id),
     saveKey = storageKey('dinoEggs', id),
     statsKey = storageKey('dinoEggsStats', id);
   let newSave = imported.save,
@@ -383,7 +382,7 @@ function importInto(id, imported, merge) {
   }
   if (imported.name && !(merge && profile.name)) profile.name = imported.name;
   if (imported.uid && !kids.list.some(k => k.uid === imported.uid)) profile.uid = imported.uid;
-  storeJson(saveKey, { lang, snd, music, voice, ...newSave });
+  storeJson(saveKey, { ...commonSettings(save), ...newSave });
   storeJson(statsKey, newStats);
 }
 
@@ -397,6 +396,12 @@ $('impOk').onclick = () => {
         id: +select.value.slice(1),
       }))
       .filter(choice => choice.action !== 'x');
+  const replacedWithOthers = choices.some(
+    ({ action, id }, i) =>
+      action === 'r' && choices.some((c, j) => j !== i && c.action !== 'n' && c.id === id),
+  );
+  $('impMsg').textContent = replacedWithOthers ? t().impTwice : '';
+  if (replacedWithOthers) return;
   const losesProgress = choices.some(
     ({ action, id }) => action === 'r' && !neverPlayed(kids.list.find(k => k.id === id)),
   );

@@ -34,8 +34,8 @@ for (const k of kids.list) k.uid = k.uid || newKidId();
 
 storeJson('dinoKids', kids);
 
-/* what a reset clears; language, sound and the like stay */
-/* dino, hat, dinos and hats count for both themes; paint: dinosaur -> its colour in DINO_COLOURS, mane: unicorn -> its mane */
+/* What a reset clears; language, sound and the like stay.
+   dino, hat, dinos and hats count for both themes; paint: dinosaur -> its colour in DINO_COLOURS, mane: unicorn -> its mane */
 const emptyProgress = () => ({
   hats: 0,
   hat: -1,
@@ -54,23 +54,31 @@ const emptyProgress = () => ({
 /* asked: false until somebody has told the age of a new kid; saves from before count as asked */
 const isKnown = k => !!loadJson(currentKey(k), {}).lang;
 
-let save = {
+/* one setting for all kids */
+const commonSettings = ({ lang, snd, music, voice }) => ({ lang, snd, music, voice });
+
+/* a kid that has not played yet; at: when the kid last played or chose something, for merging */
+const emptySave = () => ({
   age: 3,
-  asked: isKnown('dinoEggs'),
-  voice: true,
+  asked: false,
+  theme: 'dino',
+  topic: 0,
+  op: 0,
+  mode: 0,
+  two: false,
+  silb: true,
+  at: 0,
+  ...emptyProgress(),
+});
+
+let save = loadJson(currentKey('dinoEggs'), {
   lang: (navigator.language || '').startsWith('de') ? 'de' : 'en',
   snd: true,
   music: true,
-  op: 0,
-  topic: 0,
-  mode: 0,
-  theme: 'dino',
-  two: false,
-  silb: true,
-  ...emptyProgress(),
-};
-
-save = loadJson(currentKey('dinoEggs'), save);
+  voice: true,
+  ...emptySave(),
+  asked: isKnown('dinoEggs'),
+});
 
 /* for the parents' page. skill: '<operation>-<level>' -> [solved, solved without help]; cases: 1 to 4 -> the same for the German cases; sums: 'a|operation|b|hole' -> [solved, helped, right in a row]; days: '2026-12-24' -> solved */
 const emptyStats = () => ({
@@ -100,6 +108,7 @@ function recordAnswer(q, ok) {
   s[0]++;
   if (ok) s[1]++;
   stats.days[d] = (stats.days[d] || 0) + 1;
+  /* only sums have a list of hard ones */
   if (q.typ) {
     if (q.f) {
       const c = stats.cases[q.f];
@@ -107,7 +116,7 @@ function recordAnswer(q, ok) {
       if (ok) c[1]++;
     }
     return saveStats();
-  } /* no list of hard sums here */
+  }
   if (u) {
     u[0]++;
     if (ok) u[2]++;
@@ -123,7 +132,6 @@ function recordAnswer(q, ok) {
 
 const writeProfile = () => storeJson(currentKey('dinoEggs'), save);
 
-/* at: when the kid last played or chose something, for merging */
 const saveProfile = () => {
   save.at = Date.now();
   writeProfile();
@@ -145,7 +153,7 @@ const currentKid = () => kids.list.find(k => k.id === kids.cur);
 const kidName = (k = currentKid()) => k.name || t().kid(kids.list.indexOf(k) + 1);
 
 const saveOfKid = k =>
-  k.id === kids.cur ? save : loadJson(k.id ? 'dinoEggs-' + k.id : 'dinoEggs', emptyProgress());
+  k.id === kids.cur ? save : loadJson(storageKey('dinoEggs', k.id), emptySave());
 
 function addProfile() {
   const id = Math.max(...kids.list.map(k => k.id)) + 1;
@@ -153,25 +161,13 @@ function addProfile() {
   return id;
 }
 
-/* a new kid starts from zero; language, sound and the like are one setting for all kids */
 function useKid(id) {
-  const { lang, snd, music, voice } = save;
+  const common = commonSettings(save);
   kids.cur = id;
   storeJson('dinoKids', kids);
-  save = Object.assign(
-    loadJson(currentKey('dinoEggs'), {
-      ...save,
-      ...emptyProgress(),
-      age: 3,
-      asked: isKnown('dinoEggs'),
-      two: false,
-      op: 0,
-      topic: 0,
-      mode: 0,
-      theme: 'dino',
-    }),
-    { lang, snd, music, voice },
-  );
+  save = loadJson(currentKey('dinoEggs'), { ...emptySave(), asked: isKnown('dinoEggs') });
+  Object.assign(save, common);
+  offerGrammar();
   stats = loadJson(currentKey('dinoEggsStats'), emptyStats());
   writeProfile();
   setPlace(save.world);
@@ -202,44 +198,3 @@ const playerName = i =>
 
 const guestSave = () =>
   currentTheme().differ({ theme: save.theme, dino: 0, hat: -1, paint: { 0: 2 }, mane: {} }, save);
-
-$('impOk').onclick = () => {
-  const todo = [...$('impK').querySelectorAll('select')]
-      .map((e, i) => [importedKids[i], e.value[0], +e.value.slice(1)])
-      .filter(([, how]) => how !== 'x'),
-    b = $('impOk');
-  if (
-    todo.some(([, how, id]) => how === 'r' && !neverPlayed(kids.list.find(k => k.id === id))) &&
-    !b.classList.contains('sure')
-  ) {
-    b.classList.add('sure');
-    b.textContent = t().impSure;
-    return;
-  }
-  const { lang, snd, music, voice } = save,
-    free = u => u && !kids.list.some(k => k.uid === u);
-  for (const [k, how, to] of todo) {
-    const id = how === 'n' ? Math.max(...kids.list.map(l => l.id)) + 1 : to,
-      old = how === 'm' && loadJson(storageKey('dinoEggs', id), emptySave()),
-      had = how === 'm' && loadJson(storageKey('dinoEggsStats', id), emptyStats());
-    if (how === 'n') kids.list.push({ id, name: '', uid: newKidId() });
-    const l = kids.list.find(l => l.id === id);
-    if (k.name && (how !== 'm' || !l.name)) l.name = k.name;
-    if (free(k.uid)) l.uid = k.uid;
-    storeJson(storageKey('dinoEggs', id), {
-      lang,
-      snd,
-      music,
-      voice,
-      ...(old ? BACKUP.mergeSave(old, k.save) : k.save),
-    });
-    storeJson(
-      storageKey('dinoEggsStats', id),
-      had ? BACKUP.mergeStats(BACKUP.cleanStats(had), k.stats) : k.stats,
-    );
-  }
-  importedKids = null;
-  useKid(kids.cur);
-  $('impMsg').textContent = t().impDone(todo.length);
-  $('impB').focus();
-};

@@ -351,6 +351,10 @@ Object.assign(TEXTS.en, {
   impSkip: 'Leave out',
   impOk: 'Load',
   impNo: 'Cancel',
+  impTwice:
+    'Two kids from the file would go into the same one, and one of them would be lost. Please choose again.',
+  sound: 'Sound',
+  del: 'Delete',
   impSure: 'Tap again to replace',
   impDone: n => (n === 1 ? '1 kid loaded.' : `${n} kids loaded.`),
   impSum: (l, n) => `${l} levels, ${n} tasks solved`,
@@ -393,6 +397,10 @@ Object.assign(TEXTS.de, {
   impSkip: 'Weglassen',
   impOk: 'Laden',
   impNo: 'Abbrechen',
+  impTwice:
+    'Zwei Kinder aus der Datei würden im selben landen, und eines ginge verloren. Bitte wähle noch einmal.',
+  sound: 'Ton',
+  del: 'Löschen',
   impSure: 'Zum Ersetzen nochmal tippen',
   impDone: n => (n === 1 ? '1 Kind geladen.' : `${n} Kinder geladen.`),
   impSum: (l, n) => `${l} Levels, ${n} gelöste Aufgaben`,

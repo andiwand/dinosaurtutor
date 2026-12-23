@@ -341,11 +341,42 @@ function showSumHint(deep) {
   $('hint').hidden = false;
 }
 
+/* The way to the result in small steps, the last one without its result.
+   Tens and ones of a number are split: 47 is 40 and 7. */
+const splitTens = n => [n - (n % 10), n % 10];
+
+function plusSteps(a, b) {
+  const [tensA, onesA] = splitTens(a),
+    [tensB, onesB] = splitTens(b),
+    tens = tensA + tensB,
+    ones = onesA + onesB;
+  if (!a || !b) return [];
+  if (a < 10 && b < 10)
+    return a + b > 10 ? [`${a} + ${10 - a} = 10`, `10 + ${a + b - 10} = ?`] : [];
+  if (!ones) return [`${a / 10} + ${b / 10} = ${tens / 10}`, `${a} + ${b} = ?`];
+  const steps = [];
+  if (tensA && tensB) steps.push(`${tensA} + ${tensB} = ${tens}`);
+  if (onesA && onesB) steps.push(`${onesA} + ${onesB} = ${ones}`);
+  return steps.length ? [...steps, `${tens} + ${ones} = ?`] : [];
+}
+
+function minusSteps(a, b) {
+  const [tensA, onesA] = splitTens(a),
+    [tensB, onesB] = splitTens(b);
+  if (!b) return [];
+  if (a <= 20)
+    return a > 10 && onesA && onesA < b ? [`${a} − ${onesA} = 10`, `10 − ${b - onesA} = ?`] : [];
+  if (!onesA && !onesB) return [`${a / 10} − ${b / 10} = ${(a - b) / 10}`, `${a} − ${b} = ?`];
+  if (!onesB) return [`${tensA} − ${tensB} = ${tensA - tensB}`, `${tensA - tensB} + ${onesA} = ?`];
+  if (tensB) return [`${a} − ${tensB} = ${a - tensB}`, `${a - tensB} − ${onesB} = ?`];
+  if (!onesA)
+    return [`${a} = ${a - 10} + 10`, `10 − ${b} = ${10 - b}`, `${a - 10} + ${10 - b} = ?`];
+  if (onesA < b) return [`${a} − ${onesA} = ${tensA}`, `${tensA} − ${b - onesA} = ?`];
+  if (onesA === b) return [`${a} = ${tensA} + ${onesA}`, `${a} − ${b} = ?`];
+  return [`${onesA} − ${b} = ${onesA - b}`, `${tensA} + ${onesA - b} = ?`];
+}
+
 function plainHint(a, b, m, deep) {
-  const A = a - (a % 10),
-    u = a % 10,
-    B = b - (b % 10),
-    v = b % 10;
   let h = '';
   if (!m) {
     let x = 4,
@@ -382,24 +413,8 @@ function plainHint(a, b, m, deep) {
     }
     h = `<svg width="96" height="96" viewBox="0 0 96 96">${s}</svg>`;
   }
-  const last = (p, q, o) => `${p} ${o} ${q} = ?`;
-  const st = [];
-  if (!m) {
-    if (a < 10 && b < 10) {
-      if (a + b > 10) st.push(`${a} + ${10 - a} = 10`, last(10, a + b - 10, '+'));
-    } else {
-      if (B) st.push(`${A} + ${B} = ${A + B}`);
-      st.push(`${u} + ${v} = ${u + v}`, last(A + B, u + v, '+'));
-    }
-  } else if (a <= 20) {
-    if (a > 10 && u && u < b) st.push(`${a} − ${u} = 10`, last(10, b - u, '−'));
-  } else if (!B)
-    u < v
-      ? st.push(`${a} − ${u} = ${A}`, last(A, v - u, '−'))
-      : st.push(`${u} − ${v} = ${u - v}`, last(A, u - v, '+'));
-  else if (v) st.push(`${a} − ${B} = ${a - B}`, last(a - B, v, '−'));
-  else st.push(`${A} − ${B} = ${A - B}`, last(A - B, u, '+'));
-  if (st.length && (deep || (m && a > 20))) h += hintLine(st);
+  const steps = m ? minusSteps(a, b) : plusSteps(a, b);
+  if (steps.length && (deep || (m && a > 20))) h += hintLine(steps);
   return h;
 }
 

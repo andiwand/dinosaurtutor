@@ -103,6 +103,14 @@ const isAgeSolved = () => {
   );
 };
 
+/* Kids who had solved all sums before there was grammar move on once; grown remembers it,
+   so that an age set by a parent stays. */
+function offerGrammar() {
+  if (save.age !== ALL_SUMS || save.grown || !isAgeSolved()) return;
+  save.age++;
+  save.grown = true;
+}
+
 /* places and levels open up one by one; the parents' page can open them all */
 const PLACE_COUNT = DINO_PLACES.length; /* every theme has as many */
 const openPlaces = () => (save.open ? PLACE_COUNT : save.worlds);

@@ -70,6 +70,7 @@ function startRound(op, l) {
           : readingTasks(l)
     ).map(q => ({ ...q, k: op + '-' + l }));
   showScreen('play');
+  if (!isChoiceTask()) $('sum').focus({ preventScroll: true });
   nextTask();
   tone(440, 0, 0.1);
   tone(660, 0.1, 0.15);
@@ -101,6 +102,7 @@ function giveReward() {
   save.done[key] = Math.max(save.done[key] || 1, game.stars);
   if (!was && isAgeSolved()) {
     save.age++;
+    save.grown = true;
     game.olderNow = true;
     save.topic = ageGroup().topics[0];
   }
@@ -119,6 +121,7 @@ function finishRound() {
   saveProfile();
   say('');
   showScreen('end');
+  $('endT').focus({ preventScroll: true });
   [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.14, 0.25));
   throwConfetti(
     sceneWidth / 2,

@@ -11,7 +11,8 @@ const BACKUP = (() => {
         .map(([k, v]) => [k, f(v)]),
     );
   const LEVEL = /^(([0-6]|r|a|b)-[0-5]|c[0-5]-[0-3])$/,
-    SUM = /^\d{1,3}\|[0-3]\|\d{1,3}\|[01]?$/,
+    /* nothing is divided by 0 */
+    SUM = /^\d{1,3}\|([0-2]\|\d{1,3}|3\|[1-9]\d{0,2})\|[01]?$/,
     DAY = /^\d{4}-\d\d-\d\d$/,
     BIG = 1e6;
   /* only known fields with sane values get through: a file may be old, damaged or not ours */
@@ -25,6 +26,7 @@ const BACKUP = (() => {
       age: int(o.age, 0, 4, 3),
       theme: o.theme === 'uni' ? 'uni' : 'dino',
       asked: true,
+      grown: o.grown === true,
       dinos,
       dino: int(o.dino, 0, dinos - 1),
       hats,

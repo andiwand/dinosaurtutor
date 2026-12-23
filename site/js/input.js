@@ -22,7 +22,7 @@ $('text').onclick = event => {
 $('pad').innerHTML = ['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', 'ok']
   .map(
     k =>
-      `<button data-k="${k}" class="${k}" ${k === 'del' ? 'aria-label="Delete"' : ''}>${k === 'del' ? '⌫' : k === 'ok' ? 'OK' : k}</button>`,
+      `<button data-k="${k}" class="${k}" >${k === 'del' ? '⌫' : k === 'ok' ? 'OK' : k}</button>`,
   )
   .join('');
 
@@ -341,6 +341,7 @@ addEventListener('keydown', event => {
 
 /* ---------- start ---------- */
 
+offerGrammar();
 setPlace(save.world);
 
 if (!HERO[save.dino]) save.dino = 0;

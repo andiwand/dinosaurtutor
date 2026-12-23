@@ -1,15 +1,5 @@
 /* The four German cases: sentences, stories and the tasks made from them. The topic is German, whatever language the menus use. */
 const GRAM = (() => {
-  const N = 8,
-    rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  const mix = a => {
-    a = [...a];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = rnd(0, i);
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
   /* ---------- Inhalte ----------
    Satzteile sind mit | getrennt. Erstes Zeichen: 1 bis 4 = Fall, v = Verb (nach / die Einzahl für "Wer oder was ..."), o = anderes.
    Ein ! am Ende: hier keine Lücke machen. Ein Satzteil im 2. Fall gehört zum Satzteil davor. */
@@ -306,8 +296,8 @@ const GRAM = (() => {
         ),
         out = [];
       let bag = [];
-      for (let i = 0; i < N; i++) {
-        if (!bag.length) bag = mix(pool);
+      for (let i = 0; i < ROUND_LENGTH; i++) {
+        if (!bag.length) bag = shuffled(pool);
         const [x, w] = bag.pop(),
           k = [4, 3, 2][i % 3],
           A = ART[kind][x];
@@ -332,13 +322,13 @@ const GRAM = (() => {
           start: all[0],
           f: k,
           ans: all[k - 1],
-          opts: mix([...o].slice(0, 4)),
+          opts: shuffled([...o].slice(0, 4)),
         });
       }
       return out;
     }
-    let ks = mix(PLAN[l]),
-      bag = mix(SATZ[l].map(parse)),
+    let ks = shuffled(PLAN[l]),
+      bag = shuffled(SATZ[l].map(parse)),
       out = [];
     const ok = (p, k) => cases(p).includes(k) && (m !== 3 || !p.seg.find(s => s.k === k).nogap);
     /* seltene Fälle zuerst verteilen, dann mischen */
@@ -347,12 +337,12 @@ const GRAM = (() => {
       const i = bag.findIndex(p => ok(p, k));
       out.push({ p: bag.splice(i, 1)[0], f: k });
     }
-    out = mix(out);
+    out = shuffled(out);
     if (m === 3)
       for (const q of out) {
         const w = q.p.seg.find(s => s.k === q.f).x.split(' ')[0];
         q.ans = w;
-        q.opts = mix([w, ...mix(forms(w).filter(x => x !== w)).slice(0, 3)]);
+        q.opts = shuffled([w, ...shuffled(forms(w).filter(x => x !== w)).slice(0, 3)]);
       }
     return out;
   }
@@ -461,7 +451,6 @@ const GRAM = (() => {
   ];
   const levels = (m, lang) => MODES[m].lv || (lang === 'de' ? L.map((x, i) => [x, L2[i]]) : EN);
   return {
-    FALL,
     MODES,
     levels,
     tasks: (m, l) => tasks(m, l).map(q => ({ ...q, m, typ: 'fall' })),
@@ -472,6 +461,5 @@ const GRAM = (() => {
     why,
     hint,
     loud,
-    mix,
   };
 })();

@@ -104,7 +104,7 @@ const QUESTIONS = {
 };
 const drawing = (s, v = '-50 -50 100 100', c = '') =>
   `<svg viewBox="${v}" class="${c}" aria-hidden="true">${s}</svg>`;
-/* things to match with a colour, in the order of SOLID */
+/* things to match with a colour, in the order of SIX_COLOURS */
 const COLOURED_THINGS = [
   THINGS[0][2],
   THINGS[4][2],
@@ -159,7 +159,10 @@ const arrange = (n, s, w, at = countable) => {
     })
     .join('');
 };
-const heap = (n, s) => drawing(arrange(n, s, n === 4 ? 2 : 3, shifted), '-76 -76 152 152');
+const heap = (n, s) =>
+  n > 4
+    ? drawing(arrange(n, s, 3, shifted), '-76 -76 152 152')
+    : drawing(arrange(n, s, 2, shifted), '-52 -52 104 104');
 const inRows = (n, s, w = 5) => {
   const c = Math.min(n, w),
     h = Math.ceil(n / w);
@@ -250,29 +253,20 @@ const THEME_ART = {
 function littleTasks(op, l, lang, N, theme = 'dino') {
   const art = THEME_ART[theme] || THEME_ART.dino,
     x = { ...QUESTIONS[lang], ...art.ask[lang] },
-    w = lang === 'de' ? 1 : 0,
-    R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  const mix = a => {
-    a = [...a];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = R(0, i);
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
+    w = lang === 'de' ? 1 : 0;
   const span = (a, b) => [...Array(b - a + 1).keys()].map(i => i + a);
   /* N entries of the list, all used before one returns and never twice in a row */
   const deal = a => {
     const o = [];
     while (o.length < N) {
-      const m = mix(a);
+      const m = shuffled(a);
       if (a.length > 1 && m[0] === o.at(-1)) m.reverse();
       o.push(...m);
     }
     return o.slice(0, N);
   };
   const task = (frage, pic, right, wrong, draw, tell, lab) => {
-    const o = mix([right, ...wrong]);
+    const o = shuffled([right, ...wrong]);
     return {
       typ: 'bild',
       frage,
@@ -283,9 +277,10 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
       tell,
     };
   };
-  const others = (a, r, n = 2) => mix(a.filter(v => v !== r)).slice(0, n);
+  const others = (a, r, n = 2) => shuffled(a.filter(v => v !== r)).slice(0, n);
   /* wrong numbers close to the right one */
-  const near = (r, a, b) => mix(span(a, b).filter(v => v !== r && Math.abs(v - r) < 4)).slice(0, 2);
+  const near = (r, a, b) =>
+    shuffled(span(a, b).filter(v => v !== r && Math.abs(v - r) < 4)).slice(0, 2);
   const col = s => BABY_COLOURS[s[0]],
     num = (f, pic, r, a, b, tell) =>
       task(f, pic, r, near(r, a, b), digit, tell || String(r), String);
@@ -295,7 +290,7 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
       () =>
         deal(SIX_COLOURS).map((s, i) => {
           const c = s[1 + w],
-            k = R(0, 5),
+            k = randomInt(0, 5),
             [ask, pic, draw] = [
               [x.color, () => art.pet(k, col(s)), o => art.egg(col(o)[0])],
               [
@@ -310,7 +305,7 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
         }),
       () =>
         deal(SHAPES).map((f, i) => {
-          const c = mix(SIX_COLOURS).map(s => col(s)[0]);
+          const c = shuffled(SIX_COLOURS).map(s => col(s)[0]);
           return task(
             [x.form, x.where(f[w]), x.hole][i % 3],
             drawing(f[2](i % 3 === 2 ? HOLE_LINE : c[3])),
@@ -323,9 +318,9 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
         }),
       () =>
         deal([0, 1, 2, 3, 4, 5]).map((k, i) => {
-          const c = col(SIX_COLOURS[R(0, 5)]),
-            big = i % 2 === 0;
-          o = (i >> 1) % 3;
+          const c = col(SIX_COLOURS[randomInt(0, 5)]),
+            big = i % 2 === 0,
+            o = (i >> 1) % 3;
           return task(
             (big ? x.big : x.small)(o),
             whichOfThree(big ? 2 : 0),
@@ -344,7 +339,7 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
         }),
       () =>
         deal([0, 1, 2, 3, 4, 5]).map((k, i) => {
-          const c = col(SIX_COLOURS[R(0, 5)]),
+          const c = col(SIX_COLOURS[randomInt(0, 5)]),
             dino = o => art.shape(o, c),
             dark = o => art.shape(o, c, 1, 'shade');
           return task(
@@ -380,7 +375,7 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
         ),
       () =>
         things.map((t, i) => {
-          const o = mix(span(2, 9))
+          const o = shuffled(span(2, 9))
               .slice(0, 3)
               .sort((a, b) => a - b),
             most = i % 2 === 0,
@@ -396,10 +391,10 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
         }),
       () =>
         deal(['ab', 'aab', 'abb', 'abc']).map((p, i) => {
-          const f = mix(SHAPES),
-            c = mix(SIX_COLOURS),
+          const f = shuffled(SHAPES),
+            c = shuffled(SIX_COLOURS),
             d = 'abc'.split('').map((_, j) => f[j][2](col(c[j])[0])),
-            n = p.length === 2 ? R(4, 5) : R(5, 6),
+            n = p.length === 2 ? randomInt(4, 5) : randomInt(5, 6),
             q = j => 'abc'.indexOf(p[j % p.length]);
           return task(
             x.next,
@@ -411,7 +406,7 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
         }),
       () =>
         deal(span(1, 7)).map((a, i) => {
-          const g = i < 4 ? 3 : R(0, 3);
+          const g = i < 4 ? 3 : randomInt(0, 3);
           return num(
             g === 3 ? x.after : x.num,
             inLine(
@@ -425,14 +420,14 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
         }),
       () =>
         deal([0, 1, 2, 3, 4, 5]).map((k, i) => {
-          const c = mix(SIX_COLOURS).map(col),
+          const c = shuffled(SIX_COLOURS).map(col),
             o = others([0, 1, 2, 3, 4, 5], k, 1)[0];
           return task(x.odd, '', 0, [1, 2, 3], j => art.shape(j ? k : o, c[i < 4 ? 0 : j]));
         }),
       () =>
         deal(span(0, 7)).map((_, i) => {
-          const s = i < 4 ? R(2, 5) : R(5, 8),
-            a = R(Math.max(1, s - 5), Math.min(5, s - 1)),
+          const s = i < 4 ? randomInt(2, 5) : randomInt(5, 8),
+            a = randomInt(Math.max(1, s - 5), Math.min(5, s - 1)),
             b = s - a,
             t = things[i][2],
             W = (s + 1) * 48;

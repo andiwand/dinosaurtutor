@@ -1,4 +1,4 @@
-/* Drawings shared by both topics: hats, dinosaurs, eggs. */
+/* The drawings of the dinosaur theme: hats, dinosaurs, eggs. The picture games use some of them in both themes. */
 const HATS = [
   '<path d="M-19 0 0-46 19 0Z" fill="#3f7fe0"/><path d="M-12-16 8-27 13-14-16-6Z" fill="#ffd04a"/><circle cy="-47" r="7" fill="#fff"/>',
   '<path d="M-22-2C-20-34 4-48 30-24 18-28 20-14 22-2Z" fill="#d92c2c"/><circle cx="32" cy="-21" r="8" fill="#fff"/><rect x="-27" y="-8" width="54" height="13" rx="6.5" fill="#fff"/>',

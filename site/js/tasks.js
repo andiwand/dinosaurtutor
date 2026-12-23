@@ -224,6 +224,13 @@ function showCaseHint(deep) {
   $('tipp').hidden = false;
 }
 
+/* a wrong answer cannot be picked again; with the keyboard the next one gets the focus */
+function ruleOut(button) {
+  const byKey = button.matches(':focus-visible');
+  button.disabled = true;
+  if (byKey) button.parentNode.querySelector('button:enabled:not(#earB)')?.focus();
+}
+
 function pickCaseAnswer(b) {
   const task = game.task;
   if (GRAM.right(task, b.dataset)) {
@@ -250,7 +257,7 @@ function pickCaseAnswer(b) {
   b.classList.remove('no');
   void b.offsetWidth;
   b.classList.add('no');
-  b.disabled = true;
+  ruleOut(b);
   showCaseHint(game.misses > 1);
   if (game.twoPlayers) {
     game.turn = 1 - game.turn;
@@ -271,12 +278,15 @@ function countThing(c) {
   return n;
 }
 
+let countTimers = [];
+
 function countAllThings() {
+  countTimers.forEach(clearTimeout);
   const task = game.task;
   $('text')
     .querySelectorAll('.nr')
     .forEach(e => e.remove());
-  [...$('text').querySelectorAll('.ct')].forEach((c, i) =>
+  countTimers = [...$('text').querySelectorAll('.ct')].map((c, i) =>
     setTimeout(
       () => {
         if (game.task === task && game.view === 'play' && c.isConnected) countThing(c);
@@ -301,9 +311,7 @@ function pickAnswer(b) {
     void b.offsetWidth;
     b.classList.add('no');
     if (!parts) {
-      const key = b.matches(':focus-visible');
-      b.disabled = true;
-      if (key) $('opts').querySelector('button:enabled')?.focus();
+      ruleOut(b);
     }
     if (isPictureGame()) countAllThings();
     if (game.twoPlayers) {

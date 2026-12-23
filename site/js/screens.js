@@ -92,6 +92,9 @@ function renderTopBar() {
   showIf('mute', !save.snd);
 
   setLabel('full', texts.full);
+  setLabel('home', texts.other);
+  setLabel('snd', texts.sound);
+  $('pad').querySelector('.del')?.setAttribute('aria-label', texts.del);
 }
 
 function renderMenu() {
@@ -200,12 +203,15 @@ function renderKidButtons() {
       otherKids().map(buttonOf).join('') + kidButton(GUEST, dressedHero(guestSave()), texts.guest);
 }
 
+/* a unicorn needs room for its horn */
+const heroBox = () => (save.theme === 'uni' ? '-135 -250 260 255' : '-135 -210 260 215');
+
 function renderDress() {
   const texts = t(),
     theme = currentTheme();
   $('themeD').innerHTML = themeButtons();
 
-  const viewBox = save.theme === 'uni' ? '-135 -250 260 255' : '-135 -210 260 215';
+  const viewBox = heroBox();
   $('dinos').innerHTML = HERO.map((_, i) => {
     const open = i < save.dinos;
     return `<button data-d="${i}" aria-label="${open ? theme.name(i) : '?'}" aria-pressed="${save.dino === i}" ${open ? '' : 'disabled'}><svg viewBox="${viewBox}">${theme.hero(save, -1, i)}</svg></button>`;
@@ -271,19 +277,29 @@ function renderEnd() {
 
   const news = [];
   if (twoPlayers) news.push(texts.score(playerName(0), solvedBy(0), playerName(1), solvedBy(1)));
-  if (newAnimal) news.push(texts.newDino(currentTheme().name(newAnimal)));
-  else if (!twoPlayers && !foundPlace) news.push(texts.noHat(save.total));
+  if (!twoPlayers && !newAnimal && !foundPlace) news.push(texts.noHat(save.total));
   if (foundPlace) news.push(texts.worldNew(texts.worlds[game.nextPlace]));
   if (game.olderNow) news.push(texts.up(texts.ageN[save.age]));
   $('endT').textContent = texts.endT;
   $('endP').textContent = news.join(' ');
+  $('endP').hidden = !news.length;
 
-  $('tryB').hidden = !newAnimal || save.dino === newAnimal;
-  $('tryB').textContent = newAnimal ? texts.tryD(currentTheme().name(newAnimal)) : '';
+  const setText = (id, text) => ($(id).querySelector('span').textContent = text);
   $('nextL').hidden = game.level + 1 >= levelCount(game.exercise);
-  $('nextL').textContent = texts.nextL;
-  $('again').textContent = texts.again;
-  $('other').textContent = texts.other;
+  setText('nextL', texts.nextL);
+  setText('again', texts.again);
+  setText('other', texts.other);
+
+  /* the prize: a tap plays as the new animal; the card stays, so the buttons below do not move */
+  $('tryB').hidden = !newAnimal;
+  if (!newAnimal) return;
+  const name = currentTheme().name(newAnimal),
+    [picture, label] = $('tryB').children;
+  picture.setAttribute('viewBox', heroBox());
+  picture.innerHTML = currentTheme().hero(save, -1, newAnimal);
+  label.firstChild.textContent = texts.newDino(name);
+  label.lastChild.textContent = texts.tryD(name);
+  label.lastChild.hidden = $('tryB').disabled = save.dino === newAnimal;
 }
 
 /* with several kids the game opens with the question who plays; the parents' page may have switched the profile */
@@ -301,5 +317,6 @@ const setAge = i => {
   save.age = i;
   save.topic = AGES[i].topics[0];
   save.asked = true;
+  save.grown = true;
   saveProfile();
 };

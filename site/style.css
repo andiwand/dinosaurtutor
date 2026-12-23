@@ -4,6 +4,7 @@
   --key: #fff6dc;
   --ink: #173b34;
   --hot: #f2603c;
+  --hotFill: #c93f1e; /* dark enough for white text */
   --sun: #ffd04a;
   --s0: #1a56c4;
   --s1: #c62d14;
@@ -27,6 +28,7 @@
   --key: #fff5ec;
   --ink: #43122f;
   --hot: #d9305c;
+  --hotFill: #d9305c;
   --mid: #8a2f6c;
   --low: #3d0d2f;
   --shut: #702556;
@@ -520,7 +522,7 @@ svg.shade * {
   height: 26px;
 }
 #ops button[aria-pressed='true'] {
-  background: var(--hot);
+  background: var(--hotFill);
   color: #fff;
   box-shadow: 0 4px 0 var(--hotE);
 }
@@ -665,15 +667,30 @@ svg.shade * {
   fill: var(--deep);
   stroke: none;
 }
+/* stays in reach while the rest scrolls; reaches over the padding of the panel */
+#dressFoot {
+  position: sticky;
+  bottom: -18px;
+  margin-bottom: -18px;
+  padding: 8px 0 18px;
+  background: var(--deep);
+}
 #dressOk {
   display: block;
   margin: auto;
   min-width: 130px;
   font-weight: 800;
   font-size: 20px;
-  background: #2e9e4f;
+  background: #24833f;
   color: #fff;
-  box-shadow: 0 4px 0 #17602d;
+  box-shadow: 0 4px 0 #125024;
+}
+#cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 44px);
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 @media (max-width: 620px) {
   #dinos {
@@ -681,6 +698,13 @@ svg.shade * {
   }
   #hats {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  /* two even rows: nine colours for dinosaurs, eight for unicorns */
+  #cols {
+    grid-template-columns: repeat(5, 44px);
+  }
+  .uni #cols {
+    grid-template-columns: repeat(4, 44px);
   }
 }
 #sum {
@@ -798,7 +822,7 @@ svg.shade * {
   box-shadow: 0 4px 0 var(--low);
 }
 #parents .sure {
-  background: var(--hot);
+  background: var(--hotFill);
   color: #fff;
   box-shadow: 0 4px 0 var(--hotE);
 }
@@ -979,13 +1003,6 @@ svg.shade * {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#cols {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
 #cols button {
   width: 44px;
   height: 44px;
@@ -1004,9 +1021,9 @@ svg.shade * {
 }
 #parents #parOk {
   margin-top: 14px;
-  background: #2e9e4f;
+  background: #24833f;
   color: #fff;
-  box-shadow: 0 4px 0 #17602d;
+  box-shadow: 0 4px 0 #125024;
 }
 #hintB {
   font-size: 16px;
@@ -1028,9 +1045,9 @@ svg.shade * {
 }
 #pad .ok {
   font-size: clamp(20px, 6vw, 29px);
-  background: #2e9e4f;
+  background: #24833f;
   color: #fff;
-  box-shadow: 0 4px 0 #17602d;
+  box-shadow: 0 4px 0 #125024;
 }
 #hint {
   background: var(--key);
@@ -1058,26 +1075,73 @@ svg.shade * {
 }
 #end h2 {
   font:
-    400 34px/1.1 'Lilita One',
+    400 clamp(26px, 7.4vw, 34px) / 1.1 'Lilita One',
     'Baloo 2',
     sans-serif;
   margin: 0 0 6px;
   color: var(--sun);
 }
+#endP {
+  margin: 0;
+}
 #end button {
-  padding: 8px 22px;
-  font-size: 20px;
-  margin: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 12px;
+  font-size: 19px;
   font-weight: 800;
 }
-#tryB {
+#end button svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+/* one way on across the full width, the two others side by side below */
+#onward {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 420px;
+  margin: 14px auto 0;
+}
+#end #nextL {
+  grid-column: 1 / -1;
+  min-height: 60px;
+  font-size: 23px;
+  background: var(--hotFill);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--hotE);
+}
+#end #tryB {
+  width: 100%;
+  max-width: 420px;
+  margin: 12px auto 0;
+  text-align: left;
+  line-height: 1.2;
   background: var(--sun);
   box-shadow: 0 4px 0 #c08d15;
 }
-#nextL {
-  background: var(--hot);
-  color: #fff;
-  box-shadow: 0 4px 0 var(--hotE);
+#end #tryB:disabled {
+  color: var(--ink);
+  background: var(--key);
+  box-shadow: none;
+  opacity: 1;
+}
+#end #tryB svg {
+  width: 72px;
+  height: 64px;
+}
+#tryB b,
+#tryB i {
+  display: block;
+  font-style: normal;
+}
+#tryB b {
+  font-size: 15px;
+  font-weight: 600;
 }
 #topics.t3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1304,9 +1368,9 @@ svg.shade * {
 }
 #weiter,
 #sheetOk {
-  background: #2e9e4f;
+  background: #24833f;
   color: #fff;
-  box-shadow: 0 4px 0 #17602d;
+  box-shadow: 0 4px 0 #125024;
 }
 #sheetOk {
   display: block;
@@ -1528,8 +1592,11 @@ svg.shade * {
   #sum {
     font-size: 34px;
   }
-  #dressB {
-    margin-top: 10px;
+  #cols {
+    grid-template-columns: repeat(5, 44px);
+  }
+  .uni #cols {
+    grid-template-columns: repeat(4, 44px);
   }
   #dinos {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1551,4 +1618,9 @@ svg.shade * {
   h1 {
     font-size: 30px;
   }
+}
+
+#endT:focus,
+#sum:focus {
+  outline: none;
 }
