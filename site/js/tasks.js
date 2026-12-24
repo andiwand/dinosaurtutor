@@ -57,24 +57,34 @@ function sceneSentence(i) {
   };
 }
 
+/* another sentence than the last ones */
+function freshScene(i) {
+  let s;
+  do s = sceneSentence(i);
+  while (howRecent('scenes', s.text, 8));
+  remember('scenes', [s.text], 8);
+  return s;
+}
+
 function readingTasks(l) {
   const W = Object.keys(WORT);
   if (l === 0)
-    return shuffled(W)
-      .slice(0, ROUND_LENGTH)
-      .map(w => {
-        const r = shuffled(W.filter(x => x !== w)),
-          near = r.filter(x => x[0] === w[0]);
-        return {
-          typ: 'bild',
-          frage: 'Welches Bild passt zum Wort?',
-          text: WORT[w][0] + ' ' + WORT[w][1],
-          ...withOptions(icon(w), [...near, ...r.filter(x => x[0] !== w[0])].slice(0, 2).map(icon)),
-        };
-      });
+    return dealFresh('words', W, ROUND_LENGTH).map(w => {
+      const r = shuffled(W.filter(x => x !== w)),
+        near = r.filter(x => x[0] === w[0]);
+      return {
+        typ: 'bild',
+        frage: 'Welches Bild passt zum Wort?',
+        text: WORT[w][0] + ' ' + WORT[w][1],
+        ...withOptions(icon(w), [...near, ...r.filter(x => x[0] !== w[0])].slice(0, 2).map(icon)),
+      };
+    });
   if (l === 1)
-    return shuffled(W.filter(w => WORT[w][1].includes('|')))
-      .slice(0, ROUND_LENGTH)
+    return dealFresh(
+      'syllables',
+      W.filter(w => WORT[w][1].includes('|')),
+      ROUND_LENGTH,
+    )
       .sort((a, b) => WORT[a][1].split('|').length - WORT[b][1].split('|').length)
       .map(w => {
         const p = WORT[w][1].split('|'),
@@ -95,21 +105,18 @@ function readingTasks(l) {
     return [...Array(ROUND_LENGTH).keys()].map(i => ({
       typ: 'bild',
       frage: 'Welches Bild passt zum Satz?',
-      ...sceneSentence(i),
+      ...freshScene(i),
     }));
   if (l === 3)
-    return shuffled(STIMMT)
-      .slice(0, ROUND_LENGTH)
-      .map(s => ({
-        typ: 'jn',
-        frage: 'Stimmt das?',
-        text: s[0],
-        opts: ['Ja', 'Nein'],
-        right: s[1] ? 0 : 1,
-      }));
+    return dealFresh('facts', STIMMT, ROUND_LENGTH, s => s[0]).map(s => ({
+      typ: 'jn',
+      frage: 'Stimmt das?',
+      text: s[0],
+      opts: ['Ja', 'Nein'],
+      right: s[1] ? 0 : 1,
+    }));
   if (l === 4)
-    return shuffled(SATZ)
-      .slice(0, ROUND_LENGTH)
+    return dealFresh('sentences', SATZ, ROUND_LENGTH)
       .sort((a, b) => a.split(' ').length - b.split(' ').length)
       .map(s => {
         const p = s.split(' ');
@@ -245,12 +252,19 @@ function pickCaseAnswer(b) {
     !task.again &&
     game.solved + 2 < ROUND_LENGTH &&
     task.m !== 5
-  )
-    game.tasks[game.solved + 2] = {
-      ...task,
-      again: true,
-      opts: task.opts && shuffled(task.opts),
-    }; /* a missed one comes back once, two later */
+  ) {
+    /* a missed one comes back once, two later; the one that goes has the same case,
+       or else a case that comes up twice, so no case gets lost */
+    const back = game.solved + 2,
+      later = [...game.tasks.keys()].slice(back).filter(i => !game.tasks[i].again),
+      count = f => game.tasks.filter(q => q.f === f).length,
+      goes =
+        later.find(i => game.tasks[i].f === task.f) ??
+        later.find(i => count(game.tasks[i].f) > 1) ??
+        back;
+    game.tasks[goes] = game.tasks[back];
+    game.tasks[back] = { ...task, again: true, opts: task.opts && shuffled(task.opts) };
+  }
   game.misses++;
   wobble = 1;
   playWrong();

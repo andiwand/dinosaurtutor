@@ -354,7 +354,8 @@ $('impNo').onclick = () => {
 };
 
 function removeCurrentKid(next) {
-  for (const key of ['dinoEggs', 'dinoEggsStats']) localStorage.removeItem(currentKey(key));
+  for (const key of ['dinoEggs', 'dinoEggsStats', 'dinoEggsRecent'])
+    localStorage.removeItem(currentKey(key));
   kids.list = kids.list.filter(k => k.id !== kids.cur);
   useKid(next);
 }

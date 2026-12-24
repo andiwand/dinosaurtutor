@@ -184,8 +184,8 @@ const GRAM = (() => {
     { q: 'Wem?', n: 'Wemfall', l: 'Dativ', z: 'dem Zwerg' },
     { q: 'Wen oder was?', n: 'Wenfall', l: 'Akkusativ', z: 'den Zwerg' },
   ];
-  const L = ['1. + 4. Fall', 'Neu: 3. Fall', 'Neu: 2. Fall', 'Knifflig'],
-    L2 = ['Wer? Wen?', 'Mit „Wem?“', 'Mit „Wessen?“', 'Alles gemischt'];
+  const L = ['Alle 4 Fälle', 'Mehr 3. Fall', 'Mehr 2. Fall', 'Knifflig'],
+    L2 = ['Einfache Sätze', 'Oft „Wem?“', 'Oft „Wessen?“', 'Schwere Sätze'];
   const MODES = [
     { n: 'Fragen', w: 'Welche Frage passt zum Satzteil?' },
     { n: 'Fälle', w: 'In welchem Fall steht der Satzteil?' },
@@ -265,13 +265,16 @@ const GRAM = (() => {
   const cases = p => p.seg.filter(s => typeof s.k === 'number').map(s => s.k);
 
   /* ---------- tasks: f is the case asked for, m the kind of task ---------- */
-  /* je Level: welche Fälle vorkommen; der neue Fall kommt am öftesten */
+  /* je Level: welche Fälle vorkommen; immer alle vier, in der Mitte einer öfter */
   const PLAN = [
-    [1, 4, 1, 4, 1, 4, 1, 4],
-    [3, 1, 3, 4, 3, 1, 3, 4],
+    [1, 2, 3, 4, 1, 2, 3, 4],
+    [3, 1, 3, 4, 3, 2, 3, 4],
     [2, 1, 2, 4, 2, 3, 2, 1],
     [1, 2, 3, 4, 1, 2, 3, 4],
   ];
+  /* die einfachen Sätze gelten für die ersten drei Level, die schweren für das letzte */
+  const EASY = SATZ.slice(0, 3).flat(),
+    HARD = SATZ[3];
   const FORMS = [
     ['der', 'die', 'das', 'den', 'dem', 'des'],
     ['ein', 'eine', 'einen', 'einem', 'einer', 'eines'],
@@ -294,12 +297,12 @@ const GRAM = (() => {
         pool = [['m'], ['n', 'f'], ['m', 'n', 'f'], ['p']][l].flatMap(x =>
           WORT[x].map(w => [x, w]),
         ),
+        words = dealFresh('words' + l, pool, ROUND_LENGTH, ([, w]) => w[0]),
+        ks = shuffled([2, 3, 4, 2, 3, 4, ...shuffled([2, 3, 4]).slice(1)]),
         out = [];
-      let bag = [];
       for (let i = 0; i < ROUND_LENGTH; i++) {
-        if (!bag.length) bag = shuffled(pool);
-        const [x, w] = bag.pop(),
-          k = [4, 3, 2][i % 3],
+        const [x, w] = words[i],
+          k = ks[i],
           A = ART[kind][x];
         const nf = j =>
             x === 'p'
@@ -327,8 +330,10 @@ const GRAM = (() => {
       }
       return out;
     }
+    const pool = l < 3 ? EASY : HARD,
+      list = l < 3 ? 'easyCases' : 'hardCases';
     let ks = shuffled(PLAN[l]),
-      bag = shuffled(SATZ[l].map(parse)),
+      bag = shuffledByAge(list, pool).map(s => ({ ...parse(s), s })),
       out = [];
     const ok = (p, k) => cases(p).includes(k) && (m !== 3 || !p.seg.find(s => s.k === k).nogap);
     /* seltene Fälle zuerst verteilen, dann mischen */
@@ -337,6 +342,11 @@ const GRAM = (() => {
       const i = bag.findIndex(p => ok(p, k));
       out.push({ p: bag.splice(i, 1)[0], f: k });
     }
+    remember(
+      list,
+      out.map(q => q.p.s),
+      pool.length / 2,
+    );
     out = shuffled(out);
     if (m === 3)
       for (const q of out) {
@@ -444,10 +454,10 @@ const GRAM = (() => {
       : zwerg('Zwergen-Trick:');
   }
   const EN = [
-    ['1st + 4th case', L2[0]],
-    ['New: 3rd case', 'With „Wem?“'],
-    ['New: 2nd case', 'With „Wessen?“'],
-    ['Tricky', 'All mixed'],
+    ['All 4 cases', 'Easy sentences'],
+    ['More 3rd case', 'Often „Wem?“'],
+    ['More 2nd case', 'Often „Wessen?“'],
+    ['Tricky', 'Hard sentences'],
   ];
   const levels = (m, lang) => MODES[m].lv || (lang === 'de' ? L.map((x, i) => [x, L2[i]]) : EN);
   return {

@@ -203,31 +203,44 @@ const SUM_MAKERS = [
   }),
 ];
 
+/* 3 + 5 and 5 + 3 count as the same sum */
+const sumKey = (a, m, b) => (m % 2 ? [a, b] : [a, b].sort((x, y) => x - y)).join('+-x:'[m]);
+
+/* Draws many sums and takes the one that is least like the last ones: no sum twice in a
+   round, no answer of the last sums, and rather a sum that has not come up for long. */
 function makeSum(op, l) {
-  for (let i = 0; i < 500; i++) {
-    const [m, k] = op > 3 ? randomItem([MIXED_SUMS, GAP_SUMS, STORY_SUMS][op - 4][l]) : [op, l],
-      [a, b] = SUM_MAKERS[m][k](),
+  const draw = () => (op > 3 ? randomItem([MIXED_SUMS, GAP_SUMS, STORY_SUMS][op - 4][l]) : [op, l]),
+    kind = draw();
+  let best,
+    least = Infinity;
+  for (let i = 0; i < 40 || !best; i++) {
+    /* in ? · 2 = 14 and 7 · ? = 14 the gap makes the answer, so every draw has its own;
+       elsewhere the kind is fixed first, or plus and times with their many answers would win */
+    const [m, k] = op === 5 ? draw() : kind,
       h = op === 5 ? (l < 3 ? 1 : l === 3 ? 0 : randomInt(0, 1)) : undefined,
-      key = a + 'x' + m + 'x' + b + 'x' + h;
-    if (game.usedSums.includes(key) || (op === 6 && (a < 2 || b < 2))) continue;
-    game.usedSums.push(key);
+      [a, b] = SUM_MAKERS[m][k]();
+    if (op === 6 && (a < 2 || b < 2)) continue;
     const c = [a + b, a - b, a * b, a / b][m],
-      q = {
-        a,
-        b,
-        m,
-        c,
-        r: h === undefined ? c : h ? b : a,
-        h,
-        k: op === 4 ? m + '-' + k : op + '-' + l,
-      };
-    if (op === 6)
-      do q.s = randomInt(0, TEXTS.en.tale[m].length - 1);
-      while (game.task && game.task.m === m && game.task.s === q.s);
-    return q;
+      r = h === undefined ? c : h ? b : a,
+      key = sumKey(a, m, b),
+      score =
+        (game.usedSums.includes(key) ? 5 : 0) +
+        3 * howRecent('answers', r, 5) +
+        howRecent('sums', key, 60) +
+        Math.random() / 2;
+    if (score >= least) continue;
+    least = score;
+    best = { a, b, m, c, r, h, k: op === 4 ? m + '-' + k : op + '-' + l };
   }
-  game.usedSums = [];
-  return makeSum(op, l);
+  const { m } = best,
+    key = sumKey(best.a, m, best.b);
+  game.usedSums.push(key);
+  remember('sums', [key], 60);
+  remember('answers', [best.r], 5);
+  if (op === 6)
+    do best.s = randomInt(0, TEXTS.en.tale[m].length - 1);
+    while (game.task && game.task.m === m && game.task.s === best.s);
+  return best;
 }
 
 function levelExample(i, op = currentSumKind()) {

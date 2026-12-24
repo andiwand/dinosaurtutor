@@ -149,6 +149,35 @@ const shuffled = a => {
   return a;
 };
 
+/* Chance with a memory, like the shuffle of a music player: what came up lately waits.
+   list name -> keys of what came up, the latest last; not part of a backup */
+let recent = loadJson(currentKey('dinoEggsRecent'), {});
+
+function remember(list, keys, keep) {
+  const old = (recent[list] || []).filter(k => !keys.includes(k));
+  recent[list] = [...old, ...keys].slice(-keep);
+  storeJson(currentKey('dinoEggsRecent'), recent);
+}
+
+/* 0 for what is not among the last n, up to 1 for the latest */
+const howRecent = (list, key, n) => {
+  const l = (recent[list] || []).slice(-n);
+  return (l.lastIndexOf(key) + 1 + (l.includes(key) ? n - l.length : 0)) / n;
+};
+
+/* in random order, but what came up lately goes last */
+const shuffledByAge = (list, a, keyOf = String) => {
+  const old = recent[list] || [];
+  return shuffled(a).sort((x, y) => old.indexOf(keyOf(x)) - old.indexOf(keyOf(y)));
+};
+
+/* n things of a, none of them from the rounds just before if there are enough */
+function dealFresh(list, a, n, keyOf = String) {
+  const dealt = shuffledByAge(list, a, keyOf).slice(0, n);
+  remember(list, dealt.map(keyOf), Math.max(1, a.length - n));
+  return shuffled(dealt);
+}
+
 const currentKid = () => kids.list.find(k => k.id === kids.cur);
 const kidName = (k = currentKid()) => k.name || t().kid(kids.list.indexOf(k) + 1);
 
@@ -169,6 +198,7 @@ function useKid(id) {
   Object.assign(save, common);
   offerGrammar();
   stats = loadJson(currentKey('dinoEggsStats'), emptyStats());
+  recent = loadJson(currentKey('dinoEggsRecent'), {});
   writeProfile();
   setPlace(save.world);
   setHero();

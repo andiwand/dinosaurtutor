@@ -60,6 +60,7 @@ const QUESTIONS = {
     hole: 'Which shape fits the outline?',
     where: f => `Where is the ${f}?`,
     big: o => `Which ${['dino', 'egg', 'apple'][o]} is the biggest?`,
+    middle: o => `Which ${['dino', 'egg', 'apple'][o]} is middle-sized?`,
     small: o => `Which ${['dino', 'egg', 'apple'][o]} is the smallest?`,
     shade: 'Which shadow belongs to the dino?',
     whose: 'Whose shadow is this?',
@@ -85,6 +86,7 @@ const QUESTIONS = {
     hole: 'Welche Form passt in den Umriss?',
     where: f => `Wo ist ${/^(Quadrat|Dreieck|Herz)$/.test(f) ? 'das' : 'der'} ${f}?`,
     big: o => `${['Welcher Dino', 'Welches Ei', 'Welcher Apfel'][o]} ist am größten?`,
+    middle: o => `${['Welcher Dino', 'Welches Ei', 'Welcher Apfel'][o]} ist mittelgroß?`,
     small: o => `${['Welcher Dino', 'Welches Ei', 'Welcher Apfel'][o]} ist am kleinsten?`,
     shade: 'Welcher Schatten gehört zum Dino?',
     whose: 'Wem gehört dieser Schatten?',
@@ -234,6 +236,7 @@ const THEME_ART = {
         color: 'Which bud has the same colour?',
         hatch: 'Which unicorn comes from this bud?',
         big: o => `Which ${['unicorn', 'bud', 'apple'][o]} is the biggest?`,
+        middle: o => `Which ${['unicorn', 'bud', 'apple'][o]} is middle-sized?`,
         small: o => `Which ${['unicorn', 'bud', 'apple'][o]} is the smallest?`,
         shade: 'Which shadow belongs to the picture?',
         whose: 'Which picture makes this shadow?',
@@ -242,6 +245,7 @@ const THEME_ART = {
         color: 'Welche Knospe hat dieselbe Farbe?',
         hatch: 'Welches Einhorn kommt aus dieser Knospe?',
         big: o => `${['Welches Einhorn', 'Welche Knospe', 'Welcher Apfel'][o]} ist am größten?`,
+        middle: o => `${['Welches Einhorn', 'Welche Knospe', 'Welcher Apfel'][o]} ist mittelgroß?`,
         small: o => `${['Welches Einhorn', 'Welche Knospe', 'Welcher Apfel'][o]} ist am kleinsten?`,
         shade: 'Welcher Schatten gehört zum Bild?',
         whose: 'Welches Bild passt zu diesem Schatten?',
@@ -284,7 +288,8 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
   const col = s => BABY_COLOURS[s[0]],
     num = (f, pic, r, a, b, tell) =>
       task(f, pic, r, near(r, a, b), digit, tell || String(r), String);
-  const things = deal(THINGS);
+  const things = deal(THINGS),
+    sizes = deal([0, 1, 2]);
   const make = {
     a: [
       () =>
@@ -319,13 +324,14 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
       () =>
         deal([0, 1, 2, 3, 4, 5]).map((k, i) => {
           const c = col(SIX_COLOURS[randomInt(0, 5)]),
-            big = i % 2 === 0,
-            o = (i >> 1) % 3;
+            size = sizes[i],
+            scales = [0.4, 0.68, 1],
+            o = (i + Math.floor(i / 3)) % 3;
           return task(
-            (big ? x.big : x.small)(o),
-            whichOfThree(big ? 2 : 0),
-            big ? 1 : 0.4,
-            big ? [0.4, 0.68] : [0.68, 1],
+            [x.small, x.middle, x.big][size](o),
+            whichOfThree(size),
+            scales[size],
+            others(scales, scales[size]),
             z =>
               o === 0
                 ? art.pet(k, c, z)
@@ -404,9 +410,13 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
             j => drawing(d[j]),
           );
         }),
-      () =>
-        deal(span(1, 7)).map((a, i) => {
-          const g = i < 4 ? 3 : randomInt(0, 3);
+      () => {
+        const used = [];
+        return deal(span(1, 7)).map((a, i) => {
+          /* the gap goes where the answer is a new one, if there is such a place */
+          const free = [0, 1, 2, 3].filter(j => !used.includes(a + j)),
+            g = i < 4 ? 3 : randomItem(free.length ? free : [0, 1, 2, 3]);
+          used.push(a + g);
           return num(
             g === 3 ? x.after : x.num,
             inLine(
@@ -417,7 +427,8 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
             1,
             10,
           );
-        }),
+        });
+      },
       () =>
         deal([0, 1, 2, 3, 4, 5]).map((k, i) => {
           const c = shuffled(SIX_COLOURS).map(col),
@@ -425,9 +436,9 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
           return task(x.odd, '', 0, [1, 2, 3], j => art.shape(j ? k : o, c[i < 4 ? 0 : j]));
         }),
       () =>
-        deal(span(0, 7)).map((_, i) => {
-          const s = i < 4 ? randomInt(2, 5) : randomInt(5, 8),
-            a = randomInt(Math.max(1, s - 5), Math.min(5, s - 1)),
+        /* every result from 2 to 8 once, the small ones first; one comes a second time */
+        [...shuffled(span(2, 5)), ...shuffled([randomInt(2, 4), 6, 7, 8])].map((s, i) => {
+          const a = randomInt(Math.max(1, s - 5), Math.min(5, s - 1)),
             b = s - a,
             t = things[i][2],
             W = (s + 1) * 48;

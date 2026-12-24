@@ -1223,6 +1223,10 @@ svg.shade * {
 #lv.four {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+#lv.words b,
+#lv.four b {
+  white-space: normal;
+}
 #lv.four b {
   font-size: clamp(17px, 4.8vw, 22px);
 }
@@ -1603,6 +1607,17 @@ svg.shade * {
   #app.lesen #panel {
     width: 58%;
   }
+  /* little room beside the panel: the syllable button and the progress matter more */
+  #app.lesen #full,
+  #app.lesen #mus {
+    display: none;
+  }
+  #silb {
+    flex: none;
+  }
+  #topics button {
+    font-size: 15px;
+  }
   #text {
     font-size: 24px;
   }
@@ -1627,6 +1642,9 @@ svg.shade * {
   #ops {
     gap: 8px;
   }
+  #ops button {
+    font-size: 12px;
+  }
   #ops.modes button {
     min-height: 70px;
     padding-block: 4px 16px;
@@ -1641,8 +1659,15 @@ svg.shade * {
   #lv b {
     font-size: 18px;
   }
+  #lv.words b {
+    font-size: 14px;
+  }
   #lv button {
     font-size: 13px;
+  }
+  #opts.frag button {
+    padding-inline: 4px;
+    font-size: 15px;
   }
   #sum {
     font-size: 34px;

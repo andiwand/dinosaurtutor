@@ -112,7 +112,7 @@ Object.assign(TEXTS.en, {
   pgo: 'Tap the right picture to hatch the egg!',
   pno: ['Almost! Try another one.', 'Look closely. You can do it!'],
   plv: {
-    a: ['Colours', 'Shapes', 'Big and small', 'Shadows', 'Just as many', 'Count to 5'],
+    a: ['Colours', 'Shapes', 'Big, middle, small', 'Shadows', 'Just as many', 'Count to 5'],
     b: [
       'Count to 10',
       'Most and fewest',
@@ -238,7 +238,7 @@ Object.assign(TEXTS.de, {
   pgo: 'Tippe das richtige Bild an, dann schlüpft das Ei!',
   pno: ['Fast! Probier ein anderes.', 'Schau genau. Du schaffst das!'],
   plv: {
-    a: ['Farben', 'Formen', 'Groß und klein', 'Schatten', 'Gleich viele', 'Zählen bis 5'],
+    a: ['Farben', 'Formen', 'Groß, mittel, klein', 'Schatten', 'Gleich viele', 'Zählen bis 5'],
     b: ['Zählen bis 10', 'Am meisten', 'Muster', 'Zahl gesucht', 'Was passt nicht?', 'Erstes Plus'],
   },
   who: 'Wer spielt?',
