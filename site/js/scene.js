@@ -162,7 +162,8 @@ const game = {
   tapped: 0,
 };
 
-const isChoiceTask = () => typeof game.exercise === 'string';
+const isComparing = () => game.exercise === COMPARE;
+const isChoiceTask = () => typeof game.exercise === 'string' || isComparing();
 const isGrammar = () => game.exercise[0] === 'c';
 const isPictureGame = () => game.exercise === 'a' || game.exercise === 'b';
 let walked = 0;
@@ -266,7 +267,7 @@ function frame(now) {
   if (game.mode === 'hatch') {
     waitLeft -= delta;
     /* let the answer be said to its end, but not for ever */
-    const talking = game.task.tell && speech?.speaking && waitLeft >= -3;
+    const talking = game.task.tell && isTalking() && waitLeft >= -3;
     if (waitLeft <= 0 && !talking) nextTask();
   }
   if (sayTime > 0) {
@@ -301,6 +302,7 @@ function walkOn(delta) {
 function firstWords() {
   if (isGrammar()) return t().cgo;
   if (isPictureGame()) return t().pgo;
+  if (isComparing()) return t().go;
   return isChoiceTask() ? t().rgo : t().go;
 }
 

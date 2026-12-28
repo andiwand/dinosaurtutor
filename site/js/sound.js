@@ -108,7 +108,7 @@ function playMusic() {
   const on = isMusicOn();
   /* softer during a task, almost silent while a story is read aloud */
   musicVolume.gain.setTargetAtTime(
-    !on ? 0 : speech?.speaking ? 0.08 : game.view === 'play' ? 0.45 : 0.8,
+    !on ? 0 : isTalking() ? 0.08 : game.view === 'play' ? 0.45 : 0.8,
     audioContext.currentTime,
     on ? 0.3 : 0.05,
   );
@@ -187,7 +187,38 @@ const roar = () => currentTheme().call();
 
 /* reading aloud: prefer a voice that is on the device, so it works offline */
 const speech = window.speechSynthesis;
-const stopSpeech = () => speech?.cancel();
+
+/* Browsers drop speech silently: when it starts right after a cancel, when a voice from the net
+   does not answer, or when the engine is stuck. So a text waits a moment after a cancel, and one
+   that does not start is tried again with another voice. */
+const SPEECH_PAUSE = 150,
+  SPEECH_PATIENCE = 2500,
+  SPEECH_TRIES = 3;
+
+let utterance = null; /* also keeps it from being cleaned up while it is read */
+let speechStarted = false;
+let speechRun = 0;
+let speechTimer;
+let quietUntil = 0;
+let toldNoVoice = false;
+const brokenVoices = new Set();
+
+const isTalking = () => !!utterance && (!speechStarted || speech.speaking);
+
+function setUtterance(u) {
+  utterance = u;
+  speechStarted = false;
+  document.documentElement.classList.toggle('talking', !!u);
+}
+
+function stopSpeech() {
+  speechRun++;
+  clearTimeout(speechTimer);
+  setUtterance(null);
+  if (!speech || !(speech.speaking || speech.pending)) return;
+  speech.cancel();
+  quietUntil = performance.now() + SPEECH_PAUSE;
+}
 
 /* devices bring several voices of very different quality: take the natural ones first, never the joke voices of Apple;
    a voice from the net only while online */
@@ -210,23 +241,72 @@ const rateVoice = (v, to) => {
 const bestVoice = (lang, to) =>
   speech
     .getVoices()
-    .filter(v => v.lang.slice(0, 2) === lang && (v.localService || navigator.onLine))
+    .filter(
+      v =>
+        v.lang.slice(0, 2) === lang &&
+        (v.localService || navigator.onLine) &&
+        !brokenVoices.has(v.voiceURI),
+    )
     .sort((a, b) => rateVoice(b, to) - rateVoice(a, to))[0] || null;
 
 /* browsers load the list late; asking early has it ready for the first task */
 speech?.getVoices();
 
-function readAloud(s, lang = save.lang) {
+/* asked: by a tap on a speaker button, not by the game itself */
+function readAloud(text, lang = save.lang, asked = true) {
+  if (!speech) return;
   stopSpeech();
-  const u = new SpeechSynthesisUtterance(s),
-    to = lang === 'de' ? 'de-DE' : 'en-GB';
-  u.voice = bestVoice(lang, to);
-  u.lang = u.voice ? u.voice.lang : to;
+  tryToRead({ text, lang, asked, run: speechRun }, 1);
+}
+
+function tryToRead(job, attempt) {
+  if (job.run !== speechRun) return;
+  const wait = quietUntil - performance.now();
+  if (wait > 0) {
+    speechTimer = setTimeout(() => tryToRead(job, attempt), wait);
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(job.text),
+    to = job.lang === 'de' ? 'de-DE' : 'en-GB';
+  /* the last try leaves the choice of the voice to the browser */
+  u.voice = attempt < SPEECH_TRIES ? bestVoice(job.lang, to) : null;
+  const lang = (u.voice?.lang || to).replace('_', '-');
+  u.lang = /^[a-z]{2}(-|$)/i.test(lang) ? lang : to;
   u.rate = 0.9;
+
+  const fail = () => {
+    if (utterance !== u) return;
+    clearTimeout(speechTimer);
+    if (u.voice) brokenVoices.add(u.voice.voiceURI);
+    setUtterance(null);
+    speech.cancel();
+    quietUntil = performance.now() + SPEECH_PAUSE;
+    if (attempt < SPEECH_TRIES) return tryToRead(job, attempt + 1);
+    if (job.asked || !toldNoVoice) say(t().noVoice, 4);
+    toldNoVoice = true;
+  };
+  u.onstart = () => {
+    if (utterance !== u) return;
+    clearTimeout(speechTimer);
+    speechStarted = true;
+  };
+  u.onend = () => {
+    if (utterance !== u) return;
+    clearTimeout(speechTimer);
+    setUtterance(null);
+  };
+  u.onerror = event => {
+    /* before the first touch no page may speak; that is not the fault of the voice */
+    if (event.error !== 'not-allowed') fail();
+    else u.onend();
+  };
+  setUtterance(u);
+  if (speech.paused) speech.resume();
   speech.speak(u);
+  speechTimer = setTimeout(fail, SPEECH_PATIENCE);
 }
 
 /* what the game says by itself; the speaker buttons always read */
 const speakIfOn = s => {
-  if (speech && save.snd && save.voice) readAloud(s);
+  if (save.snd && save.voice) readAloud(s, save.lang, false);
 };

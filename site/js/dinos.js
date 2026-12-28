@@ -165,6 +165,26 @@ const DINO_BABIES = [1, 3, 2, 0, 4, 5, 2, 1].map((k, i) => ({ k, c: BABY_COLOURS
 const GOLDEN_EGG = `<g transform="scale(1.22)"><path d="${'M-30-30C-30-56-14-78 0-78S30-56 30-30C30-10 18 0 0 0S-30-10-30-30Z'}" fill="#ffcb32"/><path d="M6-77C24-60 28-18 4 0 20 0 30-12 30-30 30-54 18-76 6-77Z" fill="#e09a12"/><path d="M-16-58Q-22-46-22-34" stroke="#fff6d0" stroke-width="5" fill="none" stroke-linecap="round"/><path transform="translate(0 -34) scale(1.5)" d="M0-11 3.500-4 11-3 5.500 2.500 7 10 0 6.500-7 10-5.500 2.500-11-3-3.500-4Z" fill="#fff"/></g>`;
 const STAR_ICON =
   '<svg viewBox="-14 -14 28 28" role="img" aria-label="★"><path d="M0-11 3.500-4 11-3 5.500 2.500 7 10 0 6.500-7 10-5.500 2.500-11-3-3.500-4Z" fill="#ffd04a" stroke="#b8330f" stroke-width="2.500" stroke-linejoin="round"/></svg>';
+/* Medals show how often a level was played to the end: from this many times on, with more
+   points each, so they differ without colours too */
+const MEDALS = [
+  { from: 1, points: 0, fill: '#dc9560', edge: '#8a4a1c' },
+  { from: 3, points: 8, fill: '#dfe5ea', edge: '#66747f' },
+  { from: 5, points: 12, fill: '#ffd04a', edge: '#a8700a' },
+  { from: 10, points: 16, fill: '#8fe3ff', edge: '#1c6fa8' },
+];
+const medalOf = times => MEDALS.filter(m => times >= m.from).length - 1;
+const medalPic = (times, label) => {
+  const { points, fill, edge } = MEDALS[medalOf(times)],
+    corners = [...Array(points * 2).keys()].map(i => {
+      const a = (i * Math.PI) / points,
+        r = i % 2 ? 11 : 14;
+      return `${(r * Math.sin(a)).toFixed(1)} ${(-r * Math.cos(a)).toFixed(1)}`;
+    }),
+    look = `fill="${fill}" stroke="${edge}" stroke-width="2" stroke-linejoin="round"`,
+    shape = points ? `<path d="M${corners.join('L')}Z" ${look}/>` : `<circle r="12" ${look}/>`;
+  return `<svg viewBox="-16 -16 32 39" role="img" aria-label="${label}"><path d="M-9 6-11 21-5 17-1 21V8ZM9 6 11 21 5 17 1 21V8Z" fill="#d9305c"/>${shape}<text y="5" text-anchor="middle" font-size="${times > 9 ? 12 : 15}" font-weight="800" fill="#173b34">${Math.min(times, 99)}</text></svg>`;
+};
 const EGG_SHAPE = 'M-30-30C-30-56-14-78 0-78S30-56 30-30C30-10 18 0 0 0S-30-10-30-30Z';
 const eggPic = c =>
   `<path d="${EGG_SHAPE}" fill="#fff6dc"/><path d="M6-77C24-60 28-18 4 0 20 0 30-12 30-30 30-54 18-76 6-77Z" fill="#ead9ac"/><circle cx="-12" cy="-46" r="8" fill="${c}"/><circle cx="11" cy="-28" r="9" fill="${c}"/><circle cx="8" cy="-58" r="5" fill="${c}"/><circle cx="-14" cy="-18" r="5" fill="${c}"/>`;

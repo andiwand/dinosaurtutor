@@ -3,7 +3,9 @@
 sceneObserver.observe($('stage'));
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && audioContext && save.snd) startAudio();
+  /* a voice that is cut off by a switch of apps can stay stuck */
+  if (document.hidden) stopSpeech();
+  else if (audioContext && save.snd) startAudio();
   playMusic();
 });
 
@@ -357,6 +359,8 @@ addEventListener('keydown', event => {
     return;
   }
   if (isChoiceTask()) {
+    const sign = isComparing() ? COMPARE_SIGNS.indexOf(event.key) : -1;
+    if (sign >= 0) return pickAnswer($('opts').children[sign]);
     const i =
         game.task.lab && /^\d/.test(game.task.lab[0])
           ? game.task.lab.indexOf(event.key)

@@ -1,6 +1,6 @@
 /* Reading, grammar and picture games: showing a task and checking the answer. */
 
-/* typ: bild (text, 3 pictures), jn (yes/no), teile (tap in order), frag (story) */
+/* typ: bild (text, 3 pictures), jn (yes/no), teile (tap in order), frag (story), wahl (3 words), zeichen (< = >) */
 const withOptions = (right, wrong) => {
   const o = shuffled([[right, 1], ...wrong.map(w => [w, 0])]);
   return { opts: o.map(x => x[0]), right: o.findIndex(x => x[1]) };
@@ -131,6 +131,37 @@ function readingTasks(l) {
           sep: ' ',
         };
       });
+  if (l === 6 || l === 7) {
+    const pairs = l === 6 ? REIM : GEGENTEIL;
+    return dealFresh(l === 6 ? 'rhymes' : 'opposites', pairs, ROUND_LENGTH, p => p[0]).map(p => {
+      const [asked, right] = shuffled(p),
+        wrong = shuffled(pairs.filter(q => q !== p)).slice(0, 2);
+      return {
+        typ: 'wahl',
+        frage: l === 6 ? 'Welches Wort reimt sich?' : 'Was ist das Gegenteil?',
+        text: asked,
+        ...withOptions(right, wrong.map(randomItem)),
+      };
+    });
+  }
+  if (l === 8) {
+    const articles = ['der', 'die', 'das'];
+    return shuffled(
+      articles.flatMap((art, i) =>
+        dealFresh(
+          'articles-' + art,
+          W.filter(w => WORT[w][0] === art),
+          [3, 3, 2][i],
+        ),
+      ),
+    ).map(w => ({
+      typ: 'wahl',
+      frage: 'der, die oder das?',
+      pic: icon(w) + silben(WORT[w][1]),
+      opts: articles,
+      right: articles.indexOf(WORT[w][0]),
+    }));
+  }
   const a = [save.story % STORY.length, (save.story + 1) % STORY.length];
   save.story = (save.story + 2) % STORY.length;
   saveProfile();
@@ -166,13 +197,13 @@ function drawTask() {
   game.tapped = 0;
   $('tipp').hidden = $('foot').hidden = true;
   if (task.typ === 'fall') return drawCase();
-  $('readP').lang = isPictureGame() ? save.lang : 'de-AT';
+  const german = game.exercise === 'r';
+  $('readP').lang = german ? 'de-AT' : save.lang;
   $('frageL').className = isPictureGame() ? 'klein' : '';
   $('sayB').hidden = !isPictureGame() || !speech;
   $('opts').hidden = false;
   $('text').hidden = task.pic === '';
-  if (isPictureGame() && task.frage !== game.lastQuestion) speakIfOn(task.frage);
-  game.lastQuestion = task.frage; /* the same question is read only once */
+  if (isPictureGame()) speakIfOn(task.frage);
   $('frage').textContent = task.frage || '';
   $('frage').hidden = tale;
   $('text').className = tale ? 'lang' : '';
@@ -324,8 +355,10 @@ function pickAnswer(b) {
     b.classList.remove('no');
     void b.offsetWidth;
     b.classList.add('no');
-    if (!parts) {
-      ruleOut(b);
+    if (!parts) ruleOut(b);
+    if (task.tipp) {
+      $('tipp').innerHTML = task.tipp;
+      $('tipp').hidden = false;
     }
     if (isPictureGame()) countAllThings();
     if (game.twoPlayers) {
@@ -335,7 +368,7 @@ function pickAnswer(b) {
     say(
       game.twoPlayers
         ? t().steal(playerName(game.turn))
-        : t()[isPictureGame() ? 'pno' : 'rno'][game.misses > 1 ? 1 : 0],
+        : t()[game.exercise === 'r' ? 'rno' : 'pno'][game.misses > 1 ? 1 : 0],
       3,
     );
     return;
@@ -348,6 +381,7 @@ function pickAnswer(b) {
     if (game.tapped === task.teile.length) hatchEgg(2.4);
   } else {
     b.classList.add('ok');
+    if (task.solution) $('text').innerHTML = task.solution;
     hatchEgg();
     if (task.tell) speakIfOn(task.tell);
   }

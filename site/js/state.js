@@ -35,6 +35,7 @@ for (const k of kids.list) k.uid = k.uid || newKidId();
 storeJson('dinoKids', kids);
 
 /* What a reset clears; language, sound and the like stay.
+   done: level -> its best stars, times: level -> how often it was played to the end;
    dino, hat, dinos and hats count for both themes; paint: dinosaur -> its colour in DINO_COLOURS, mane: unicorn -> its mane */
 const emptyProgress = () => ({
   hats: 0,
@@ -46,6 +47,7 @@ const emptyProgress = () => ({
   worlds: 1,
   open: false,
   done: {},
+  times: {},
   story: 0,
   paint: {},
   mane: {},
@@ -136,6 +138,9 @@ const saveProfile = () => {
   save.at = Date.now();
   writeProfile();
 };
+
+/* saves from before the counting know only that a level was solved */
+const timesDone = key => save.times[key] || (save.done[key] ? 1 : 0);
 
 const randomInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const randomItem = a => a[randomInt(0, a.length - 1)];

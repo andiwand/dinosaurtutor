@@ -9,7 +9,7 @@ const MATH = 0,
 
 /*
  * The topics of every age group, the newest first, and the kinds of sums: 0 plus, 1 minus,
- * 2 times, 3 divide, 4 mix, 5 missing number, 6 stories.
+ * 2 times, 3 divide, 4 mix, 5 missing number, 6 stories, 7 compare.
  * goals: [exercise, levels] that have to be solved before the next age opens.
  */
 const AGES = [
@@ -17,7 +17,7 @@ const AGES = [
   { topics: [PRESCHOOL, FIRST_GAMES], goals: [['b', 6]] },
   {
     topics: [MATH, READING],
-    ops: [0, 1, 5, 6],
+    ops: [0, 1, 5, 6, 7],
     goals: [
       [0, 5],
       [1, 5],
@@ -25,14 +25,15 @@ const AGES = [
   },
   {
     topics: [MATH, READING],
-    ops: [0, 1, 2, 3, 4, 5, 6],
+    ops: [0, 1, 2, 3, 4, 5, 6, 7],
     goals: [
       [2, 6],
       [3, 6],
     ],
   },
-  { topics: [GRAMMAR, MATH, READING], ops: [0, 1, 2, 3, 4, 5, 6], goals: [] },
+  { topics: [GRAMMAR, MATH, READING], ops: [0, 1, 2, 3, 4, 5, 6, 7], goals: [] },
 ];
+const COMPARE = 7;
 const FIRST_SUMS = 2,
   ALL_SUMS = 3;
 
@@ -80,9 +81,9 @@ function currentExercise() {
 function levelCount(exercise) {
   if (exercise[0] === 'c') return 4;
   /* sums for age 6 and 7 stop before times */
-  if (save.age === FIRST_SUMS && exercise === 5) return 5;
+  if (save.age === FIRST_SUMS && (exercise === 5 || exercise === COMPARE)) return 5;
   if (save.age === FIRST_SUMS && exercise === 6) return 4;
-  return 6;
+  return typeof exercise === 'string' ? 9 : 6;
 }
 
 function levelName(exercise, level) {

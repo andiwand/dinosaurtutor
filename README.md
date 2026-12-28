@@ -6,12 +6,16 @@ A learning game for children with dinosaurs or unicorns. Every solved task hatch
 an egg or opens a bud.
 
 - **First games** and **preschool** (English and German, read aloud): colours,
-  shapes, sizes, shadows, counting, patterns and a first plus
-- **Math** (English and German): plus, minus, times, divide, missing numbers and
-  short word problems
-- **Reading** (German): words, syllables, sentences and short stories
+  shapes, sizes, shadows, places, counting, patterns and a first plus and minus
+- **Math** (English and German): plus, minus, times, divide, missing numbers,
+  comparing and short word problems
+- **Reading** (German): words, syllables, sentences, short stories, rhymes, opposites
+  and articles
 - **Grammar** (German): the four cases, with hints, a reason after every answer and
   a cheat sheet
+
+Stars on a level show how well it went, a medal with a number how often it was
+played to the end: bronze, silver from 3 times, gold from 5 and diamond from 10.
 
 The first start asks for the name, the age and the theme of a kid. The age
 decides which games appear; the next age opens once the main ones are solved.

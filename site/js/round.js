@@ -54,7 +54,6 @@ function startRound(op, l) {
     olderNow: false,
     withoutHelp: 0,
     stars: 0,
-    lastQuestion: '',
     hatEgg: randomInt(2, 5),
     task: null,
     twoPlayers: save.two,
@@ -67,7 +66,9 @@ function startRound(op, l) {
         ? GRAM.tasks(+op[1], l)
         : isPictureGame()
           ? littleTasks(op, l, save.lang, ROUND_LENGTH, save.theme)
-          : readingTasks(l)
+          : isComparing()
+            ? compareTasks(l)
+            : readingTasks(l)
     ).map(q => ({ ...q, k: op + '-' + l }));
   showScreen('play');
   if (!isChoiceTask()) $('sum').focus({ preventScroll: true });
@@ -99,6 +100,7 @@ function giveReward() {
       : game.withoutHelp >= ROUND_LENGTH - 3
         ? 2
         : 1;
+  save.times[key] = timesDone(key) + 1;
   save.done[key] = Math.max(save.done[key] || 1, game.stars);
   if (!was && isAgeSolved()) {
     save.age++;

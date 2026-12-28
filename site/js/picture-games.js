@@ -50,8 +50,32 @@ const THINGS = [
     '<path d="M-8 0-22-12V12Z" fill="#275fb8"/><ellipse cx="4" rx="17" ry="12" fill="#4b8df0"/><circle cx="12" cy="-3" r="2.500" fill="#173b34"/>',
   ],
 ];
+/* one of the THINGS, on, under or next to a table */
+const THING_NAMES = [
+  ['apple', 'der Apfel'],
+  ['egg', 'das Ei'],
+  ['star', 'der Stern'],
+  ['flower', 'die Blume'],
+  ['fish', 'der Fisch'],
+];
+const SPOTS = [
+  ['on', 'auf', 0, -22],
+  ['under', 'unter', 0, 21],
+  ['next to', 'neben', 60, 21],
+];
 const QUESTIONS = {
   en: {
+    spot: (o, p) => `Where is the ${o} ${p} the table?`,
+    sameSpot: 'Where is it in the same place?',
+    long: 'Which worm is the longest?',
+    short: 'Which worm is the shortest?',
+    twin: 'Find exactly the same picture.',
+    less: (a, b, w) =>
+      `There are ${a} ${w}. ${b === 1 ? 'One is' : b + ' are'} taken away. How many are left?`,
+    lessIs: (a, b) => `${a} minus ${b} is ${a - b}`,
+    both: (c, f) => `Find the ${c} ${f}.`,
+    high: 'Which number is the biggest?',
+    low: 'Which number is the smallest?',
     color: 'Which egg has the same colour?',
     hatch: 'Which dino hatches from this egg?',
     what: c => `What is ${c}?`,
@@ -78,6 +102,20 @@ const QUESTIONS = {
     sumIs: (a, b) => `${a} plus ${b} is ${a + b}`,
   },
   de: {
+    spot: (o, p) => `Wo ist ${o} ${p} dem Tisch?`,
+    sameSpot: 'Wo ist es am gleichen Platz?',
+    long: 'Welcher Wurm ist am längsten?',
+    short: 'Welcher Wurm ist am kürzesten?',
+    twin: 'Finde genau das gleiche Bild.',
+    less: (a, b, w) =>
+      `Da sind ${a} ${w}. ${b === 1 ? ({ Eier: 'Eins', Blumen: 'Eine' }[w] || 'Einer') + ' kommt' : b + ' kommen'} weg. Wie viele bleiben übrig?`,
+    lessIs: (a, b) => `${a} minus ${b} ist ${a - b}`,
+    both: (c, f) => {
+      const das = /^(Quadrat|Dreieck|Herz)$/.test(f);
+      return `Finde ${das ? 'das' : 'den'} ${/a$/.test(c) ? c : c + (das ? 'e' : 'en')} ${f}.`;
+    },
+    high: 'Welche Zahl ist am größten?',
+    low: 'Welche Zahl ist am kleinsten?',
     color: 'Welches Ei hat dieselbe Farbe?',
     hatch: 'Welcher Dino schlüpft aus diesem Ei?',
     what: c => `Was ist ${c}?`,
@@ -130,10 +168,9 @@ const balloon = c =>
   drawing(
     `<path d="M0 22Q-8 34 2 46" stroke="#8a7a55" stroke-width="3" fill="none"/><path d="M0 20-6 27H6Z" fill="${c}"/><ellipse cy="-13" rx="27" ry="33" fill="${c}"/><path d="M-14-26Q-17-18-16-10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`,
   );
-const splash = c =>
-  drawing(
-    `<path d="M-8-36C8-46 14-28 26-28 44-28 34-10 40 2 46 18 28 18 20 28 10 42-4 30-16 32-34 36-32 18-40 8-48-6-30-12-28-22-24-34-18-30-8-36Z" fill="${c}"/><circle cx="38" cy="-36" r="6" fill="${c}"/><circle cx="-40" cy="34" r="5" fill="${c}"/>`,
-  );
+const splashShape = c =>
+  `<path d="M-8-36C8-46 14-28 26-28 44-28 34-10 40 2 46 18 28 18 20 28 10 42-4 30-16 32-34 36-32 18-40 8-48-6-30-12-28-22-24-34-18-30-8-36Z" fill="${c}"/><circle cx="38" cy="-36" r="6" fill="${c}"/><circle cx="-40" cy="34" r="5" fill="${c}"/>`;
+const splash = c => drawing(splashShape(c));
 const HOLE_LINE =
   'none" stroke="#8a7a55" stroke-width="4" stroke-dasharray="9 7" vector-effect="non-scaling-stroke';
 const shifted = (x, y, s) => `<g transform="translate(${x} ${y})">${s}</g>`;
@@ -187,6 +224,29 @@ const whichOfThree = (i, bars) =>
       })
       .join(''),
     '0 -2 134 54',
+  );
+
+const atTable = (thing, spot) =>
+  drawing(
+    `<path d="M-30 4V38M30 4V38" stroke="#8a5524" stroke-width="7" stroke-linecap="round"/><rect x="-40" y="-4" width="80" height="9" rx="4" fill="#b9793a"/><g transform="translate(${SPOTS[spot][2]} ${SPOTS[spot][3]}) scale(.72)">${thing}</g>`,
+    '-46 -46 130 92',
+  );
+const WORM_LENGTHS = [16, 44, 74];
+const worm = (length, c) =>
+  drawing(
+    `<path d="M${-length / 2} 6h${length}" stroke="${c[1]}" stroke-width="22" stroke-linecap="round"/><path d="M${-length / 2} 5h${length}" stroke="${c[0]}" stroke-width="17" stroke-linecap="round"/><circle cx="${length / 2 + 2}" cy="2" r="3" fill="#173b34"/>`,
+    '-52 -26 104 60',
+  );
+/* like whichOfThree, but lying */
+const whichLength = i =>
+  drawing(
+    [0, 1, 2]
+      .map(
+        k =>
+          `<rect x="4" y="${k * 18}" width="${[34, 66, 104][k]}" height="13" rx="6" fill="${k === i ? '#f2603c' : '#c9bfa3'}"/>`,
+      )
+      .join(''),
+    '0 -2 112 54',
   );
 
 /* what the picture games show in each theme: pet for colours and sizes, shape for shadows and the odd one out (six kinds k that differ in outline), egg for what a pet comes from */
@@ -373,6 +433,43 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
         deal([1, 2, 3, 4, 5]).map((n, i) =>
           num(x.count(things[i][w]), inRows(n, things[i][2]), n, 1, 5),
         ),
+      () =>
+        deal([0, 1, 2]).map((spot, i) => {
+          const j = THINGS.indexOf(things[i]),
+            other = others(THINGS, things[i], 1)[0],
+            named = i % 2 === 0;
+          return task(
+            named ? x.spot(THING_NAMES[j][w], SPOTS[spot][w]) : x.sameSpot,
+            named ? drawing(things[i][2], '-28 -28 56 56') : atTable(things[i][2], spot),
+            spot,
+            others([0, 1, 2], spot),
+            o => atTable(named ? things[i][2] : other[2], o),
+          );
+        }),
+      () => {
+        const asked = shuffled(upTo(N).map(i => (i % 2) * 2));
+        return deal(SIX_COLOURS).map((s, i) => {
+          const r = asked[i];
+          return task(r ? x.long : x.short, whichLength(r), r, others([0, 1, 2], r), o =>
+            worm(WORM_LENGTHS[o], col(s)),
+          );
+        });
+      },
+      () =>
+        deal([0, 1, 2, 3, 4, 5]).map(k => {
+          const [c, d] = shuffled(SIX_COLOURS).map(col),
+            draw = ([kind, colour]) => art.shape(kind, colour);
+          return task(
+            x.twin,
+            draw([k, c]),
+            [k, c],
+            [
+              [k, d],
+              [others([0, 1, 2, 3, 4, 5], k, 1)[0], c],
+            ],
+            draw,
+          );
+        }),
     ],
     b: [
       () =>
@@ -464,6 +561,70 @@ function littleTasks(op, l, lang, N, theme = 'dino') {
             x.sumIs(a, b),
           );
         }),
+      () =>
+        /* small ones first */
+        [...shuffled(span(2, 5)), ...shuffled([5, 6, 7, 8])].map((a, i) => {
+          const b = randomInt(1, Math.min(4, a - 1)),
+            thing = things[i][2];
+          return num(
+            x.less(a, b, things[i][w]),
+            drawing(
+              span(0, a - 1)
+                .map(j =>
+                  j < a - b
+                    ? countable(j * 48 + 24, 0, thing)
+                    : shifted(
+                        j * 48 + 24,
+                        0,
+                        `<g opacity=".3">${thing}</g><path d="M-17-17 17 17M17-17-17 17" stroke="#c62d14" stroke-width="5" stroke-linecap="round"/>`,
+                      ),
+                )
+                .join(''),
+              `0 -26 ${a * 48} 52`,
+            ),
+            a - b,
+            1,
+            9,
+            x.lessIs(a, b),
+          );
+        }),
+      () => {
+        const colours = deal(SIX_COLOURS);
+        return deal(SHAPES).map((f, i) => {
+          const s = colours[i],
+            name = ([c, g]) => c[1 + w] + ' ' + g[w];
+          return task(
+            x.both(s[1 + w], f[w]),
+            inLine([splashShape(col(s)[0]), f[2](HOLE_LINE)]),
+            [s, f],
+            [
+              [s, others(SHAPES, f, 1)[0]],
+              [others(SIX_COLOURS, s, 1)[0], f],
+            ],
+            ([c, g]) => drawing(g[2](col(c)[0])),
+            name([s, f]),
+            name,
+          );
+        });
+      },
+      () =>
+        upTo(N).map(i => {
+          /* first up to 10, then up to 20 */
+          const o = shuffled(i < 4 ? span(1, 10) : span(5, 20))
+              .slice(0, 3)
+              .sort((a, b) => a - b),
+            high = i % 2 === 0,
+            r = o[high ? 2 : 0];
+          return task(
+            high ? x.high : x.low,
+            whichOfThree(high ? 2 : 0, true),
+            r,
+            o.filter(v => v !== r),
+            digit,
+            String(r),
+            String,
+          );
+        }),
     ],
   };
   return make[op][l]();
@@ -487,6 +648,14 @@ const LITTLE_ICON = {
     drawing(
       `<g transform="scale(.52)">${shifted(-62, 0, figure(1))}${figure(2)}${shifted(62, 0, figure(3))}</g>`,
       '-54 -24 108 48',
+    ),
+    atTable(THINGS[0][2], 0),
+    whichLength(2),
+    drawing(
+      [-26, 26]
+        .map(x => shifted(x, 0, `<g transform="scale(.5)">${SHAPES[4][2]('#e9559b')}</g>`))
+        .join(''),
+      '-50 -24 100 48',
     ),
   ],
   b: [
@@ -524,6 +693,21 @@ const LITTLE_ICON = {
         '<path d="M-9 0H9M0-9V9" stroke="#173b34" stroke-width="6" stroke-linecap="round"/>' +
         shifted(34, 0, THINGS[0][2]),
       '-60 -26 120 52',
+    ),
+    drawing(
+      shifted(-34, 0, THINGS[0][2]) +
+        '<path d="M-9 0H9" stroke="#173b34" stroke-width="6" stroke-linecap="round"/>' +
+        shifted(34, 0, THINGS[0][2]),
+      '-60 -26 120 52',
+    ),
+    drawing(
+      shifted(-26, 0, `<g transform="scale(.5)">${SHAPES[3][2]('#e8483f')}</g>`) +
+        shifted(26, 0, `<g transform="scale(.5)">${SHAPES[3][2]('#3f7fe0')}</g>`),
+      '-50 -24 100 48',
+    ),
+    drawing(
+      `<g transform="scale(.3)">${shifted(-90, 14, figure(2))}</g><g transform="scale(.56)">${shifted(24, 0, figure(9))}</g>`,
+      '-54 -24 108 48',
     ),
   ],
 };

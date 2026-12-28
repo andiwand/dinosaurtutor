@@ -10,7 +10,7 @@ const BACKUP = (() => {
         .filter(([k]) => re.test(k))
         .map(([k, v]) => [k, f(v)]),
     );
-  const LEVEL = /^(([0-6]|r|a|b)-[0-5]|c[0-5]-[0-3])$/,
+  const LEVEL = /^(([0-7]|r|a|b)-[0-8]|c[0-5]-[0-3])$/,
     /* nothing is divided by 0 */
     SUM = /^\d{1,3}\|([0-2]\|\d{1,3}|3\|[1-9]\d{0,2})\|[01]?$/,
     DAY = /^\d{4}-\d\d-\d\d$/,
@@ -38,6 +38,7 @@ const BACKUP = (() => {
       story: int(o.story, 0, 1e3),
       at: int(o.at, 0, Date.now()),
       done: only(o.done, LEVEL, v => int(v, 1, 3)),
+      times: only(o.times, LEVEL, v => int(v, 1, BIG)),
       paint: only(o.paint, /^[0-7]$/, v => int(v, 0, 9)),
       mane: only(o.mane, /^[0-7]$/, v => int(v, 0, 7)),
     };
@@ -76,6 +77,7 @@ const BACKUP = (() => {
       story: top('story'),
       at: Math.max(a.at || 0, b.at),
       done: join(a.done, b.done, Math.max),
+      times: join(a.times, b.times, Math.max),
       paint: { ...old.paint, ...now.paint },
       mane: { ...old.mane, ...now.mane },
     };

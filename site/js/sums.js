@@ -248,11 +248,83 @@ function levelExample(i, op = currentSumKind()) {
     signs = l => [...new Set(l.map(p => texts.op[p[0]]))].join(' ');
   if (op === 4) return signs(MIXED_SUMS[i]);
   if (op === 6) return signs(STORY_SUMS[i]);
+  if (op === COMPARE) return COMPARE_EXAMPLES[i].replace('×', texts.op[2]);
   if (op === 5) {
     const [a, m, b] = GAP_EXAMPLES[i];
     return `${a || '?'} ${texts.op[m]} ${b || '?'}`;
   }
   return SUM_EXAMPLES[op][i].join(` ${texts.op[op]} `);
+}
+
+/* ---------- comparing: which sign goes between the two sides? ---------- */
+
+const COMPARE_SIGNS = ['<', '=', '>'];
+const COMPARE_EXAMPLES = [
+  '3 &lt; 5',
+  '18 &gt; 12',
+  '47 &lt; 74',
+  '3+4 &lt; 8',
+  '2+3 = 4+1',
+  '3×4 &gt; 9',
+];
+/* per level: the smallest and the largest number, and how far the two sides are apart at most */
+const COMPARE_RANGE = [
+  [1, 10, 5],
+  [5, 20, 5],
+  [12, 98, 20],
+  [3, 12, 2],
+  [4, 18, 2],
+  [4, 50, 5],
+];
+
+/* two sides [text, value]; way: -1 the left one is smaller, 0 equal, 1 larger */
+function comparePair(l, way) {
+  const [low, high, apart] = COMPARE_RANGE[l],
+    asSum = v => {
+      const a = randomInt(1, v - 1);
+      return [`${a} + ${v - a}`, v];
+    };
+  for (;;) {
+    const a = randomInt(2, 10),
+      b = randomInt(2, 5),
+      x = l === 5 ? a * b : randomInt(low, high),
+      y = x - way * randomInt(1, apart);
+    if (y < low || y > high) continue;
+    const left = l === 5 ? [`${a} ${t().op[2]} ${b}`, x] : l > 2 ? asSum(x) : [String(x), x],
+      right = l === 4 ? asSum(y) : [String(y), y];
+    if (l > 2 && left[0] === right[0]) continue;
+    return [left, right];
+  }
+}
+
+function compareTasks(l) {
+  const texts = t(),
+    used = [];
+  return shuffled([-1, -1, -1, 0, 0, 1, 1, 1]).map(way => {
+    let sides, key;
+    /* the number stands on the left now and then */
+    do {
+      const swap = (l === 3 || l === 5) && randomInt(0, 1);
+      sides = comparePair(l, swap ? -way : way);
+      if (swap) sides.reverse();
+      key = sides.map(s => s[0]).join();
+    } while (used.includes(key));
+    used.push(key);
+    const [[left, x], [right, y]] = sides,
+      row = middle => `${left} <span class="slot">${middle}</span> ${right}`,
+      results = sides
+        .filter(([text, v]) => text !== String(v))
+        .map(([text, v]) => `${text} = ${v}`);
+    return {
+      typ: 'zeichen',
+      frage: texts.compareQ,
+      pic: row('?'),
+      solution: row(esc(COMPARE_SIGNS[way + 1])),
+      opts: COMPARE_SIGNS,
+      right: way + 1,
+      tipp: `<p>${[...results, x === y ? texts.compareSame : texts.compareTip].join(' · ')}</p>`,
+    };
+  });
 }
 
 /* the sum with its gap: what stands before and after the answer box */
@@ -270,6 +342,8 @@ function drawSum() {
     on = game.mode === 'ask';
   if (isChoiceTask()) {
     $('opts').style.opacity = game.mode === 'walk' ? 0.45 : 1;
+    /* the answers hop once when it is time to pick one */
+    $('opts').classList.toggle('ready', game.mode !== 'walk');
     return;
   }
   const tale = task.s !== undefined,

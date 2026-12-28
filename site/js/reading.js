@@ -308,6 +308,45 @@ const SATZ = [
   'Im Fluss schwimmt ein gro|ßer Fisch.',
 ];
 
+/* was sich reimt; kein Wort reimt sich auf eines aus einem anderen Paar */
+const REIM = [
+  ['Haus', 'Maus'],
+  ['Ho|se', 'Do|se'],
+  ['Hand', 'Sand'],
+  ['Tisch', 'Fisch'],
+  ['Ha|se', 'Na|se'],
+  ['Kopf', 'Topf'],
+  ['Hund', 'Mund'],
+  ['Baum', 'Traum'],
+  ['Kat|ze', 'Tat|ze'],
+  ['Bein', 'Stein'],
+  ['Wol|le', 'Rol|le'],
+  ['Buch', 'Tuch'],
+  ['Ton|ne', 'Son|ne'],
+  ['Fla|sche', 'Ta|sche'],
+  ['Schlan|ge', 'Zan|ge'],
+  ['Wut', 'Hut'],
+];
+
+const GEGENTEIL = [
+  ['groß', 'klein'],
+  ['heiß', 'kalt'],
+  ['hell', 'dun|kel'],
+  ['laut', 'lei|se'],
+  ['schnell', 'lang|sam'],
+  ['alt', 'jung'],
+  ['lang', 'kurz'],
+  ['schwer', 'leicht'],
+  ['nass', 'tro|cken'],
+  ['voll', 'leer'],
+  ['dick', 'dünn'],
+  ['o|ben', 'un|ten'],
+  ['auf', 'zu'],
+  ['fröh|lich', 'trau|rig'],
+  ['Tag', 'Nacht'],
+  ['sau|ber', 'schmut|zig'],
+];
+
 const STORY = [
   {
     t: 'Das Ei im Sand',

@@ -220,8 +220,8 @@ function renderExercises() {
     grammar = currentTopic() === GRAMMAR,
     exercises = exercisesOf(currentTopic());
   $('ops').className = grammar ? 'modes' : '';
-  /* plus, minus, times and divide have a sign; then come the mix, the missing number and the stories */
-  const signs = [...texts.op, '+−', '?', BOOK_ICON];
+  /* plus, minus, times and divide have a sign; then come the mix, the missing number, the stories and comparing */
+  const signs = [...texts.op, '+−', '?', BOOK_ICON, '&lt;&gt;'];
   $('ops').innerHTML = exercises
     .map((exercise, i) => {
       const number = grammar ? i : exercise,
@@ -261,7 +261,9 @@ function renderLevels() {
       if (!isLevelOpen(exercise, i))
         return `<button data-l="${i}" aria-disabled="true" aria-description="${texts.locked}"><b>${big}</b>${name}${LOCK_ICON}</button>`;
       const won = stars(i) ? `<span class="st">${STAR_ICON.repeat(stars(i))}</span>` : '';
-      return `<button data-l="${i}" class="${i === nextUp ? 'next' : ''}"><b>${big}</b>${name}${won}</button>`;
+      const times = timesDone(exercise + '-' + i),
+        medal = times ? `<span class="md">${medalPic(times, texts.timesDone(times))}</span>` : '';
+      return `<button data-l="${i}" class="${i === nextUp ? 'next' : ''}"><b>${big}</b>${name}${medal}${won}</button>`;
     })
     .join('');
 }
@@ -343,6 +345,16 @@ function renderRound() {
     .join('');
 }
 
+/* how often this level is done, and how far it is to the next medal */
+function renderMedal() {
+  const texts = t(),
+    times = timesDone(game.exercise + '-' + game.level),
+    next = medalOf(times) + 1,
+    toGo = MEDALS[next] && texts.toMedal(MEDALS[next].from - times, texts.medals[next]);
+  $('endM').innerHTML =
+    medalPic(times, '') + `<span>${texts.timesDone(times)}${toGo ? `<br />${toGo}` : ''}</span>`;
+}
+
 function renderEnd() {
   const texts = t(),
     { newAnimal, foundPlace, twoPlayers } = game;
@@ -354,6 +366,8 @@ function renderEnd() {
     $('endS').innerHTML = [0, 1, 2]
       .map(i => STAR_ICON.replace('<svg', `<svg class="${i < game.stars ? '' : 'dim'}"`))
       .join('');
+
+  if (game.view === 'end') renderMedal();
 
   const news = [];
   if (twoPlayers) news.push(texts.score(playerName(0), solvedBy(0), playerName(1), solvedBy(1)));
