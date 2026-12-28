@@ -793,13 +793,80 @@ svg.shade * {
   width: 50px;
   height: 42px;
 }
+/* the tabs and OK stay in reach if the rest scrolls; reaches over the padding of the panel */
+#dressBar {
+  position: sticky;
+  top: -14px;
+  z-index: 1;
+  display: flex;
+  gap: 16px;
+  margin-top: -14px;
+  padding: 14px 0 12px;
+  background: var(--deep);
+}
+#dressTabs {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+#dressTabs button {
+  height: 52px;
+  padding: 4px;
+  background: var(--soft);
+  box-shadow: none;
+}
+#dressTabs button[aria-pressed='true'] {
+  background: var(--key);
+  box-shadow: 0 4px 0 var(--sun);
+}
+#dressTabs svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#dressTabs .wheel {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: auto;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: conic-gradient(
+    #f2603c,
+    #f2b51d,
+    #5aa83a,
+    #1fa79b,
+    #4b8df0,
+    #8d5fe0,
+    #e9559b,
+    #f2603c
+  );
+}
+/* all groups lie in the same place, so the panel keeps its height when the tab changes */
+#dressParts {
+  display: grid;
+  padding-top: 4px;
+}
+#dressParts > div {
+  grid-area: 1 / 1;
+  align-self: center;
+  visibility: hidden;
+}
+#dressParts > .on {
+  visibility: visible;
+}
 #dinos,
 #hats,
 #extras {
   display: grid;
   gap: 8px;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin-bottom: 12px;
+}
+#extras {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 460px;
+  margin: auto;
 }
 #hats {
   grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -811,10 +878,8 @@ svg.shade * {
   padding: 3px;
   background: var(--tile);
 }
-#hats button,
 #extras button {
-  height: 48px;
-  border-radius: 12px;
+  height: 72px;
 }
 #dinos button[aria-pressed='true'],
 #hats button[aria-pressed='true'],
@@ -841,18 +906,9 @@ svg.shade * {
   fill: var(--deep);
   stroke: none;
 }
-/* stays in reach while the rest scrolls; reaches over the padding of the panel */
-#dressFoot {
-  position: sticky;
-  bottom: -18px;
-  margin-bottom: -18px;
-  padding: 8px 0 18px;
-  background: var(--deep);
-}
 #dressOk {
-  display: block;
-  margin: auto;
-  min-width: 130px;
+  flex: none;
+  width: clamp(70px, 20%, 130px);
   font-weight: 800;
   font-size: 20px;
   background: #24833f;
@@ -870,11 +926,12 @@ svg.shade * {
   animation: flow 5s linear infinite;
 }
 #cols {
-  display: grid;
-  grid-template-columns: repeat(7, 44px);
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 12px;
+  max-width: 308px; /* five in a row */
+  margin: auto;
 }
 @media (max-width: 620px) {
   #dinos {
@@ -882,9 +939,6 @@ svg.shade * {
   }
   #hats {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  #cols {
-    grid-template-columns: repeat(5, 44px);
   }
 }
 #sum {
@@ -1184,8 +1238,8 @@ svg.shade * {
   white-space: nowrap;
 }
 #cols button {
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   padding: 0;
   border: 4px solid var(--key);
@@ -1773,8 +1827,19 @@ svg.shade * {
   #sum {
     font-size: 34px;
   }
+  #dressBar {
+    gap: 8px;
+  }
+  #dressTabs {
+    gap: 5px;
+  }
   #cols {
-    grid-template-columns: repeat(5, 44px);
+    gap: 8px;
+    max-width: 252px;
+  }
+  #cols button {
+    width: 44px;
+    height: 44px;
   }
   #dinos {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1782,17 +1847,13 @@ svg.shade * {
   #hats {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  #dinos button {
+  #dinos button,
+  #hats button {
     height: 54px;
-  }
-  #hats button,
-  #extras button {
-    height: 44px;
   }
   #dinos,
   #hats,
   #extras {
-    margin-bottom: 9px;
     gap: 6px;
   }
   h1 {

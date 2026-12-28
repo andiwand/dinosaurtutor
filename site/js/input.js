@@ -140,7 +140,20 @@ $('tryB').onclick = () => {
   roar();
 };
 
-$('dressB').onclick = () => showScreen('dress');
+$('dressB').onclick = () => {
+  game.dressPart = 0;
+  showScreen('dress');
+};
+
+$('dressTabs').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  game.dressPart = +button.dataset.p;
+  renderDress();
+  $('panel').scrollTop = 0;
+  $('dressTabs').children[game.dressPart].focus({ preventScroll: true });
+  tone(500 + game.dressPart * 60, 0, 0.1);
+};
 
 $('dressOk').onclick = () => {
   say('');

@@ -288,9 +288,35 @@ function renderKidButtons() {
 /* a unicorn needs room for its horn */
 const heroBox = () => (save.theme === 'uni' ? '-135 -250 260 255' : '-135 -210 260 215');
 
+const extraBox = ({ eye }) => (eye ? '-48 -30 96 60' : '-46 -28 92 88');
+
+/* One group at a time, so the animal on stage stays in sight. The tabs show what is worn now. */
+function renderDressTabs() {
+  const theme = currentTheme(),
+    extra = EXTRAS[Math.max(0, save.extra)],
+    [hatBox, hat] = theme.hat(Math.max(0, save.hat) % theme.hats),
+    svg = (box, picture) => `<svg viewBox="${box}" aria-hidden="true">${picture}</svg>`,
+    icons = [
+      svg(heroBox(), theme.hero(save, -1)),
+      '<i class="wheel"></i>',
+      svg(hatBox, hat),
+      svg(extraBox(extra), extra.pic),
+    ];
+  $('dressTabs').innerHTML = icons
+    .map(
+      (icon, i) =>
+        `<button data-p="${i}" aria-label="${t().dressParts[i]}" aria-pressed="${i === game.dressPart}">${icon}</button>`,
+    )
+    .join('');
+  [...$('dressParts').children].forEach((part, i) =>
+    part.classList.toggle('on', i === game.dressPart),
+  );
+}
+
 function renderDress() {
   const texts = t(),
     theme = currentTheme();
+  renderDressTabs();
   $('themeD').innerHTML = themeButtons();
 
   const viewBox = heroBox();
@@ -321,10 +347,10 @@ function renderDress() {
     })
     .join('');
 
-  $('extras').innerHTML = EXTRAS.map(({ pic, eye }, i) => {
+  $('extras').innerHTML = EXTRAS.map((extra, i) => {
     const open = i < save.extras,
-      box = open ? (eye ? '-48 -30 96 60' : '-46 -28 92 88') : secret[0];
-    return `<button data-e="${i}" aria-label="${open ? texts.extras[i] : '?'}" aria-pressed="${save.extra === i}" ${open ? '' : 'disabled'}><svg viewBox="${box}">${open ? pic : secret[1]}</svg></button>`;
+      box = open ? extraBox(extra) : secret[0];
+    return `<button data-e="${i}" aria-label="${open ? texts.extras[i] : '?'}" aria-pressed="${save.extra === i}" ${open ? '' : 'disabled'}><svg viewBox="${box}">${open ? extra.pic : secret[1]}</svg></button>`;
   }).join('');
 }
 

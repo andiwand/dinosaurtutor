@@ -135,6 +135,7 @@ const game = {
   stars: 0,
   view: 'menu',
   menuStep: 'topics',
+  dressPart: 0,
   mode: 'idle',
   exercise: 0,
   level: 0,
