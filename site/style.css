@@ -222,6 +222,11 @@ h1 {
   max-width: calc(100% - 24px);
   pointer-events: none;
 }
+/* below the animal, which is what the kid looks at here */
+#app.dressing #say {
+  top: auto;
+  bottom: 12px;
+}
 
 #silb[aria-pressed='false'] {
   opacity: 0.65;
@@ -249,7 +254,8 @@ h1 {
   box-shadow: none;
   cursor: default;
 }
-#lv button.no {
+#lv button.no,
+#dressParts button.no {
   animation: no 0.4s;
 }
 #lv button[aria-disabled='true'] b {
@@ -888,9 +894,9 @@ svg.shade * {
   outline: 4px solid var(--hot);
   outline-offset: -1px;
 }
-#dinos button:disabled,
-#hats button:disabled,
-#extras button:disabled {
+#dinos button[aria-disabled='true'],
+#hats button[aria-disabled='true'],
+#extras button[aria-disabled='true'] {
   background: var(--shut);
   box-shadow: none;
   cursor: default;
@@ -902,7 +908,7 @@ svg.shade * {
   height: 100%;
   display: block;
 }
-#dinos :disabled svg * {
+#dinos [aria-disabled='true'] svg * {
   fill: var(--deep);
   stroke: none;
 }
@@ -1244,6 +1250,16 @@ svg.shade * {
   padding: 0;
   border: 4px solid var(--key);
   box-shadow: none;
+}
+#cols button[aria-disabled='true'] {
+  background: var(--shut);
+  border-color: var(--shut);
+  cursor: default;
+}
+#cols svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 #cols button[aria-pressed='true'] {
   outline: 4px solid var(--hot);

@@ -48,6 +48,19 @@ const moveLegs = (l, ph, on, k) => {
   for (const g of l) moveTo(g.e, g.x, 0, `rotate(${(r * g.s).toFixed(1)} 0 -${g.p})`);
 };
 
+/* who has wings flies; data-p is the shoulder, data-r how far the wing swings */
+const findWings = e => [...e.querySelectorAll('.wing')];
+const flap = (wings, clock) => {
+  const up = reducedMotion ? 0 : 0.5 + 0.5 * Math.sin(clock * 7);
+  for (const wing of wings)
+    wing.setAttribute('transform', `rotate(${(wing.dataset.r * up).toFixed(1)} ${wing.dataset.p})`);
+};
+const hover = clock => 1 + (reducedMotion ? 0 : Math.sin(clock * 2.4) * 0.25);
+const trailLegs = (legs, clock) => {
+  const swing = reducedMotion ? 0 : Math.sin(clock * 3) * 5;
+  for (const g of legs) moveTo(g.e, g.x, 0, `rotate(${(22 + swing * g.s).toFixed(1)} 0 -${g.p})`);
+};
+
 let place = DINO_PLACES[0];
 let weather = [];
 
@@ -173,6 +186,9 @@ let babies = [];
 let confetti = [];
 let sayTime = 0;
 let heroLegs = [];
+let heroWings = [];
+let heroHeight = 0; /* above the ground */
+let heroReach = { back: 130, front: 120 };
 let flyingHat = null;
 const heroX = () => Math.min(sceneWidth - 250, Math.max(sceneWidth * 0.5, 440));
 const eggX = () => heroX() + 187;
@@ -184,6 +200,9 @@ function setHero(s = save, hat = s.hat) {
   heroOwner = s;
   $('dino').innerHTML = themeOf(s).hero(s, hat, s.dino, s.extra);
   heroLegs = findLegs($('dino'));
+  heroWings = findWings($('dino'));
+  const box = $('dino').getBBox();
+  if (box.width) heroReach = { back: -box.x + 10, front: box.x + box.width + 10 };
 }
 
 /* a found hat sails from the baby to the player's animal */
@@ -218,7 +237,7 @@ function addNest(i) {
 /* h: the number of a new animal for the kid, if one hatches */
 function addBaby(i, x, h, hat = -1) {
   const e = addToScene('row' + (i % 2), '<g>' + currentTheme().baby(i, h, hat) + '</g>');
-  babies.push({ e, l: findLegs(e), x, i });
+  babies.push({ e, l: findLegs(e), wings: findWings(e), x, i });
 }
 
 const clearScene = () => {
@@ -320,21 +339,31 @@ const heroPlace = () => (isParty() ? sceneWidth * 0.5 : heroX());
 function moveHero(delta, clock, walking) {
   const x = heroPlace();
   jump = Math.max(0, jump - delta * 1.9);
-  let height = 0;
+  const flying = heroWings.length > 0;
+  let height = flying ? 36 * hover(clock) : 0;
   if (!reducedMotion) {
-    height = Math.sin(jump * Math.PI) * 62;
+    height += Math.sin(jump * Math.PI) * (flying ? 45 : 62);
     if (isParty()) height += Math.abs(Math.sin(beatAt(clock) * 0.6)) * 18;
   }
-  const bob = walking ? Math.abs(Math.sin(stride)) * 4 : 0,
+  heroHeight = height;
+  const bob = walking && !flying ? Math.abs(Math.sin(stride)) * 4 : 0,
     sway = walking ? Math.sin(stride) * 1.5 : 0;
-  moveTo($('dinoS'), x - 10, GROUND_Y + 3 + groundOffset(x), `scale(${1 - height / 140} 1)`);
+  moveTo(
+    $('dinoS'),
+    x - 10,
+    GROUND_Y + 3 + groundOffset(x),
+    `scale(${Math.max(0.25, 1 - height / 140)} 1)`,
+  );
   moveTo(
     $('dino'),
     x,
     GROUND_Y + groundOffset(x) - height - bob,
     `rotate(${(groundTilt(x) + sway).toFixed(2)})`,
   );
-  moveLegs(heroLegs, stride, walking, 24);
+  if (flying) {
+    trailLegs(heroLegs, clock);
+    flap(heroWings, clock);
+  } else moveLegs(heroLegs, stride, walking, 24);
   const tail = $('dino').querySelector('.tail');
   if (tail && !reducedMotion)
     tail.setAttribute('transform', `rotate(${(Math.sin(clock * 2.2) * 5).toFixed(1)} -72 -96)`);
@@ -354,22 +383,35 @@ function moveNests(delta, now) {
   currentNest.egg.setAttribute('transform', `rotate(${turn.toFixed(2)})`);
 }
 
-/* where a baby belongs: in a row behind the hero, at the party on both sides */
+/* how far a baby reaches to the left and to the right */
+const BABY_REACH = { back: 74, front: 62 };
+const BABY_WIDTH = BABY_REACH.back + BABY_REACH.front;
+
+/* Where a baby belongs and its size: in a row behind the hero, at the party on both sides.
+   They keep clear of the hero, and are smaller where there is little room. */
 function babyPlace(i) {
-  if (isParty()) {
-    const middle = sceneWidth * 0.5,
-      gap = Math.min(130, sceneWidth * 0.24),
-      side = i < 4 ? -1 : 1;
-    return middle + side * (gap + ((i % 4) * (middle - gap - 34)) / 3.4);
-  }
-  const last = babies.length - 1;
-  return heroX() - 150 - (last - i) * Math.min(58, (heroX() - 205) / Math.max(1, last));
+  const party = isParty(),
+    left = !party || i < 4,
+    room = party
+      ? sceneWidth * 0.5 - (left ? heroReach.back : heroReach.front)
+      : heroX() - heroReach.back,
+    most = party ? 3 : ROUND_LENGTH - 1,
+    size = Math.min(1, Math.max(0.65, room / (BABY_WIDTH + most * 45))),
+    nth = party ? i % 4 : babies.length - 1 - i,
+    gaps = party ? 3 : Math.max(1, babies.length - 1),
+    gap = Math.min(party ? 130 : 58, (room - BABY_WIDTH * size) / gaps),
+    x = left
+      ? room - BABY_REACH.front * size - nth * gap
+      : sceneWidth - room + BABY_REACH.back * size + nth * gap;
+  return { x, size };
 }
 
 function moveBaby(baby, i, delta, clock, walking) {
   const beat = beatAt(clock),
     justHatched = game.mode === 'hatch' && i === babies.length - 1;
-  if (!justHatched) baby.x += (babyPlace(i) - baby.x) * Math.min(1, delta * 3.2);
+  const { x, size } = babyPlace(i),
+    flying = baby.wings.length > 0;
+  if (!justHatched) baby.x += (x - baby.x) * Math.min(1, delta * 3.2);
   let height = 0;
   if (reducedMotion) height = 0;
   else if (justHatched) {
@@ -377,15 +419,19 @@ function moveBaby(baby, i, delta, clock, walking) {
     baby.joy = Math.max(0.12, (baby.joy ?? 1.6) - delta * 0.25);
     height = Math.abs(Math.sin(beat * 0.8)) * 34 * Math.min(1, baby.joy);
   } else if (isParty()) height = Math.abs(Math.sin(beat * 0.8 + i)) * 26;
-  else if (walking) height = Math.abs(Math.sin(stride + i)) * 6;
+  else if (walking && !flying) height = Math.abs(Math.sin(stride + i)) * 6;
+  if (flying) height += 20 * hover(clock + i);
   const row = GROUND_Y + (isParty() ? 14 : -4) + (i % 2) * 24;
   moveTo(
     baby.e,
     baby.x,
     row + groundOffset(baby.x) - height,
-    `rotate(${groundTilt(baby.x).toFixed(1)})`,
+    `rotate(${groundTilt(baby.x).toFixed(1)}) scale(${size.toFixed(2)})`,
   );
-  moveLegs(baby.l, stride + i, walking, 20);
+  if (flying) {
+    trailLegs(baby.l, clock + i);
+    flap(baby.wings, clock + i);
+  } else moveLegs(baby.l, stride + i, walking, 20);
 }
 
 /* a new hat waits a moment above the baby, then sails over to the hero */
@@ -396,7 +442,7 @@ function moveFlyingHat(delta) {
   const x = heroPlace(),
     [hatX, hatY] = themeOf(heroOwner).spot(heroOwner, flyingHat.i),
     from = { x: eggX() + 20, y: GROUND_Y - 100 + groundOffset(eggX()) },
-    to = { x: x + hatX, y: GROUND_Y + groundOffset(x) + hatY };
+    to = { x: x + hatX, y: GROUND_Y + groundOffset(x) + hatY - heroHeight };
   let size = 0.4 + 0.6 * way;
   if (!way) size = save.theme === 'uni' ? Math.min(1, flyingHat.t * 2.5) : 0;
   moveTo(

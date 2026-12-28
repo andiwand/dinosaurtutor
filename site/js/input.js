@@ -33,16 +33,21 @@ $('pad').onclick = event => {
   if (button) pressKey(button.dataset.k);
 };
 
+/* a locked button shakes and tells how to open it */
+function isLocked(button, hint, seconds) {
+  if (!button.getAttribute('aria-disabled')) return false;
+  button.classList.remove('no');
+  void button.offsetWidth;
+  button.classList.add('no');
+  say(hint, seconds);
+  playWrong();
+  return true;
+}
+
 $('lv').onclick = event => {
   const button = event.target.closest('button');
   if (!button) return;
-  if (button.getAttribute('aria-disabled')) {
-    button.classList.remove('no');
-    void button.offsetWidth;
-    button.classList.add('no');
-    say(t().first, 2);
-    playWrong();
-  } else startRound(currentExercise(), +button.dataset.l);
+  if (!isLocked(button, t().first, 2)) startRound(currentExercise(), +button.dataset.l);
 };
 
 $('topics').onclick = event => {
@@ -79,8 +84,9 @@ $('panel').addEventListener('click', event => {
 
 $('hats').onclick = event => {
   const button = event.target.closest('button');
-  if (!button || button.disabled) return;
+  if (!button) return;
   const i = +button.dataset.h;
+  if (isLocked(button, t().hatHow, 5)) return;
   save.hat = save.hat >= 0 && save.hat % currentTheme().hats === i ? -1 : i;
   saveProfile();
   setHero();
@@ -92,8 +98,9 @@ $('hats').onclick = event => {
 
 $('extras').onclick = event => {
   const button = event.target.closest('button');
-  if (!button || button.disabled) return;
+  if (!button) return;
   const i = +button.dataset.e;
+  if (isLocked(button, t().extraHow, 5)) return;
   save.extra = save.extra === i ? -1 : i;
   saveProfile();
   setHero();
@@ -105,8 +112,9 @@ $('extras').onclick = event => {
 
 $('dinos').onclick = event => {
   const button = event.target.closest('button');
-  if (!button || button.disabled) return;
+  if (!button) return;
   const i = +button.dataset.d;
+  if (isLocked(button, t().animalHow, 5)) return;
   save.dino = i;
   saveProfile();
   setHero();
@@ -121,6 +129,7 @@ $('cols').onclick = event => {
   const button = event.target.closest('button');
   if (!button) return;
   const i = +button.dataset.c;
+  if (isLocked(button, t().colourHow(FLOWS_FROM + i - currentTheme().still), 5)) return;
   currentTheme().dye(save, i);
   saveProfile();
   setHero();
@@ -149,6 +158,7 @@ $('dressTabs').onclick = event => {
   const button = event.target.closest('button');
   if (!button) return;
   game.dressPart = +button.dataset.p;
+  say('');
   renderDress();
   $('panel').scrollTop = 0;
   $('dressTabs').children[game.dressPart].focus({ preventScroll: true });

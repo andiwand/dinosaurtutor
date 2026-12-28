@@ -458,6 +458,10 @@ Object.assign(TEXTS.en, {
   mane: i => `Mane ${i}`,
   dressParts: ['Animal', 'Colour', 'To wear', 'One more thing to wear'],
   hatN: i => `Hat ${i}`,
+  animalHow: 'Finish a round and a new dino comes to you!',
+  hatHow: 'Every round, one egg hides a new hat!',
+  colourHow: n => `This colour comes when you have ${n} dinos!`,
+  extraHow: 'Win a silver, gold or diamond medal! For silver, play one level 3 times.',
   bakT: 'Backup',
   bakP: 'Saves progress, names and numbers to a file, for a new device or just to be safe. The file stays with you.',
   expOne: n => `Save ${n}`,
@@ -505,6 +509,11 @@ Object.assign(TEXTS.de, {
   mane: i => `Mähne ${i}`,
   dressParts: ['Tier', 'Farbe', 'Zum Anziehen', 'Noch etwas zum Anziehen'],
   hatN: i => `Hut ${i}`,
+  animalHow: 'Spiele eine Runde fertig, dann kommt ein neuer Dino!',
+  hatHow: 'In jeder Runde steckt in einem Ei ein neuer Hut!',
+  colourHow: n => `Diese Farbe kommt, wenn du ${n} Dinos hast!`,
+  extraHow:
+    'Hol dir eine Medaille in Silber, Gold oder Diamant! Für Silber spielst du ein Level 3-mal.',
   bakT: 'Sicherung',
   bakP: 'Speichert Fortschritt, Namen und Zahlen in eine Datei, für ein neues Gerät oder einfach zur Sicherheit. Die Datei bleibt bei dir.',
   expOne: n => `${n} sichern`,
@@ -562,6 +571,9 @@ const UNICORN_TEXTS = {
     dressAll: 'Unlock all unicorns and presents',
     prog: ['Levels', 'Unicorns', 'Presents', 'Places', 'Buds opened'],
     hatN: i => `Present ${i}`,
+    animalHow: 'Finish a round and a new unicorn comes to you!',
+    hatHow: 'Every round, one bud hides a new present!',
+    colourHow: n => `These colours come when you have ${n} unicorns!`,
     tale: [
       [
         (a, b) =>
@@ -617,6 +629,9 @@ const UNICORN_TEXTS = {
     dressAll: 'Alle Einhörner und Geschenke freischalten',
     prog: ['Levels', 'Einhörner', 'Geschenke', 'Orte', 'Knospen geöffnet'],
     hatN: i => UNI.ACC[i - 1].n,
+    animalHow: 'Spiele eine Runde fertig, dann kommt ein neues Einhorn!',
+    hatHow: 'In jeder Runde steckt in einer Knospe ein neues Geschenk!',
+    colourHow: n => `Diese Farben kommen, wenn du ${n} Einhörner hast!`,
     tale: [
       [
         (a, b) =>

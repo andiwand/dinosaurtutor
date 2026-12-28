@@ -33,6 +33,7 @@ const accessoryPic = a => (a.body || '') + (a.head || '');
  *   bit                    one piece of confetti
  *   dyes, dye              the colours to choose from as [name, chosen, background, moving], null for a
  *                          locked one; choosing one
+ *   still                  how many colours do not move; these are never locked
  *   differ                 changes s if it looks the same as o, for two players
  */
 const THEMES = {
@@ -46,6 +47,7 @@ const THEMES = {
     worlds: DINO_PLACES,
     tunes: DINO_TUNES,
     hats: HATS.length,
+    still: RAINBOW,
     call: growl,
     rim: w => DINO_PLACES[w].sky[w === 4 ? 0 : 1],
     sky: '<path class="wg" d="M-4-4C6-40 40-56 74-52 50-40 34-20 16 0Z"/><path d="M-34-6 8-10C22-14 30-8 44 6 26 4 18 8 4 8L-30 4-62-2-36-2Z"/>',
@@ -60,7 +62,7 @@ const THEMES = {
     hero: (s, hat, i = s.dino, extra = -1) => {
       const h = paintedDino(s, i);
       return (
-        heroPic(h) +
+        (HATS[hat] ? underHat(heroPic(h)) : heroPic(h)) +
         heroExtra(h, extra) +
         (HATS[hat] ? `<g transform="${heroHat(h)}">${HATS[hat]}</g>` : '')
       );
@@ -79,7 +81,7 @@ const THEMES = {
       const b = h === undefined ? DINO_BABIES[i] : HERO[h],
         [x, y, z, r] = HAT_SPOTS[b.k];
       return (
-        babyPic(b) +
+        (hat < 0 ? babyPic(b) : underHat(babyPic(b))) +
         (hat < 0
           ? ''
           : `<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})">${HATS[hat]}</g>`)
@@ -125,6 +127,7 @@ const THEMES = {
       mel: u.m,
     })),
     hats: UNI.ACC.length,
+    still: UNI.STILL_MANES,
     call: neigh,
     rim: w => (w > 2 ? '#3d0d2f' : '#fff'),
     sky: UNI.FLY,

@@ -22,6 +22,7 @@ function showScreen(view) {
   const layout = $('app').classList;
   layout.toggle('play', view === 'play');
   layout.toggle('lesen', choiceTask);
+  layout.toggle('dressing', view === 'dress');
   layout.toggle('par', view === 'parents' || view === 'sheet');
   layout.toggle('tall', view === 'menu' || view === 'dress');
 
@@ -290,6 +291,9 @@ const heroBox = () => (save.theme === 'uni' ? '-135 -250 260 255' : '-135 -210 2
 
 const extraBox = ({ eye }) => (eye ? '-48 -30 96 60' : '-46 -28 92 88');
 
+/* a tap on it tells how to get it */
+const LOCKED = 'aria-disabled="true"';
+
 /* One group at a time, so the animal on stage stays in sight. The tabs show what is worn now. */
 function renderDressTabs() {
   const theme = currentTheme(),
@@ -322,35 +326,36 @@ function renderDress() {
   const viewBox = heroBox();
   $('dinos').innerHTML = HERO.map((_, i) => {
     const open = i < save.dinos;
-    return `<button data-d="${i}" aria-label="${open ? theme.name(i) : '?'}" aria-pressed="${save.dino === i}" ${open ? '' : 'disabled'}><svg viewBox="${viewBox}">${theme.hero(save, -1, i)}</svg></button>`;
+    return `<button data-d="${i}" aria-label="${open ? theme.name(i) : '?'}" aria-pressed="${save.dino === i}" ${open ? '' : LOCKED}><svg viewBox="${viewBox}">${theme.hero(save, -1, i)}</svg></button>`;
   }).join('');
-
-  $('cols').innerHTML = theme
-    .dyes(save)
-    .map((dye, i) => {
-      if (!dye) return '';
-      const [name, chosen, background, moving] = dye;
-      return `<button class="${moving ? 'moving' : ''}" data-c="${i}" aria-label="${name}" aria-pressed="${chosen}" style="background-image:${background.startsWith('#') ? 'none' : background};background-color:${background.startsWith('#') ? background : 'transparent'}"></button>`;
-    })
-    .join('');
 
   const secret = [
     '-46 -62 92 74',
     '<text y="0" text-anchor="middle" font-size="46" font-weight="800" style="fill:var(--faint)">?</text>',
   ];
+  $('cols').innerHTML = theme
+    .dyes(save)
+    .map((dye, i) => {
+      if (!dye)
+        return `<button data-c="${i}" aria-label="?" aria-disabled="true"><svg viewBox="${secret[0]}">${secret[1]}</svg></button>`;
+      const [name, chosen, background, moving] = dye;
+      return `<button class="${moving ? 'moving' : ''}" data-c="${i}" aria-label="${name}" aria-pressed="${chosen}" style="background-image:${background.startsWith('#') ? 'none' : background};background-color:${background.startsWith('#') ? background : 'transparent'}"></button>`;
+    })
+    .join('');
+
   $('hats').innerHTML = [...Array(theme.hats).keys()]
     .map(i => {
       const open = i < save.hats,
         worn = save.hat >= 0 && save.hat % theme.hats === i,
         [box, picture] = open ? theme.hat(i) : secret;
-      return `<button data-h="${i}" aria-label="${open ? texts.hatN(i + 1) : '?'}" aria-pressed="${worn}" ${open ? '' : 'disabled'}><svg viewBox="${box}">${picture}</svg></button>`;
+      return `<button data-h="${i}" aria-label="${open ? texts.hatN(i + 1) : '?'}" aria-pressed="${worn}" ${open ? '' : LOCKED}><svg viewBox="${box}">${picture}</svg></button>`;
     })
     .join('');
 
   $('extras').innerHTML = EXTRAS.map((extra, i) => {
     const open = i < save.extras,
       box = open ? extraBox(extra) : secret[0];
-    return `<button data-e="${i}" aria-label="${open ? texts.extras[i] : '?'}" aria-pressed="${save.extra === i}" ${open ? '' : 'disabled'}><svg viewBox="${box}">${open ? extra.pic : secret[1]}</svg></button>`;
+    return `<button data-e="${i}" aria-label="${open ? texts.extras[i] : '?'}" aria-pressed="${save.extra === i}" ${open ? '' : LOCKED}><svg viewBox="${box}">${open ? extra.pic : secret[1]}</svg></button>`;
   }).join('');
 }
 

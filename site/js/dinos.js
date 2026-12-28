@@ -172,14 +172,14 @@ const LITTLE_DINOS = [
   /* Velociraptor, with feathers */
   (c, d, b) =>
     littleLeg(d, b, 6, 1) +
-    `<path d="M-50-40-70-54-63-43-74-42-62-36-68-27-48-33Z" fill="${d}"/><path d="M22-72 10-84 25-81 22-94 38-79Z" fill="${d}"/><path d="M-62-42C-46-34-36-42-20-46-6-50 8-48 14-58 17-72 28-81 42-77 56-74 62-66 58-61 53-57 44-58 38-55 30-50 30-34 18-25 6-17-16-19-26-27-38-33-50-34-62-42Z" fill="${c}"/><path d="M-12-21C4-28 20-32 28-46 30-34 24-27 18-24 8-18-4-19-12-21Z" fill="${b}"/><circle cx="-24" cy="-37" r="3" fill="${d}"/><circle cx="-12" cy="-41" r="3.500" fill="${d}"/><circle cx="0" cy="-42" r="3" fill="${d}"/><path d="M6-40C12-34 22-32 32-35L25-25 20-28 15-19 11-26 3-21 4-32Z" fill="${d}"/>${littleEye(38, -68)}<path d="M57-62Q48-60 41-63" stroke="#2a1512" stroke-width="2" fill="none"/>` +
+    `<path d="M-50-40-70-54-63-43-74-42-62-36-68-27-48-33Z" fill="${d}"/><path class="crest" d="M22-72 10-84 25-81 22-94 38-79Z" fill="${d}"/><path d="M-62-42C-46-34-36-42-20-46-6-50 8-48 14-58 17-72 28-81 42-77 56-74 62-66 58-61 53-57 44-58 38-55 30-50 30-34 18-25 6-17-16-19-26-27-38-33-50-34-62-42Z" fill="${c}"/><path d="M-12-21C4-28 20-32 28-46 30-34 24-27 18-24 8-18-4-19-12-21Z" fill="${b}"/><circle cx="-24" cy="-37" r="3" fill="${d}"/><circle cx="-12" cy="-41" r="3.500" fill="${d}"/><circle cx="0" cy="-42" r="3" fill="${d}"/><path d="M6-40C12-34 22-32 32-35L25-25 20-28 15-19 11-26 3-21 4-32Z" fill="${d}"/>${littleEye(38, -68)}<path d="M57-62Q48-60 41-63" stroke="#2a1512" stroke-width="2" fill="none"/>` +
     littleLeg(c, b, -8, -1),
   /* Pteranodon */
   (c, d, b) =>
     littleLeg(d, b, 8, 1) +
-    `<path d="M12-54C32-54 44-40 50-14 40-24 32-22 24-12Z" fill="${d}"/><path d="M22-82C6-90-10-96-28-92-12-84 2-76 14-68Z" fill="${b}"/><path d="M-14-20C-20-44-4-56 6-62 6-78 14-88 28-86 38-84 44-78 62-69 48-66 38-65 31-62 28-54 30-36 20-20 10-10-6-10-14-20Z" fill="${c}"/><path d="M4-14C8-28 18-36 25-46 26-36 25-28 20-20 16-14 10-12 4-14Z" fill="${b}"/>${littleEye(27, -75)}<path d="M59-69Q46-70 38-69" stroke="#2a1512" stroke-width="2" fill="none"/>` +
+    `<g class="wing" data-p="12 -54" data-r="-50"><path d="M12-54C32-54 44-40 50-14 40-24 32-22 24-12Z" fill="${d}"/></g><path d="M22-82C6-90-10-96-28-92-12-84 2-76 14-68Z" fill="${b}"/><path d="M-14-20C-20-44-4-56 6-62 6-78 14-88 28-86 38-84 44-78 62-69 48-66 38-65 31-62 28-54 30-36 20-20 10-10-6-10-14-20Z" fill="${c}"/><path d="M4-14C8-28 18-36 25-46 26-36 25-28 20-20 16-14 10-12 4-14Z" fill="${b}"/>${littleEye(27, -75)}<path d="M59-69Q46-70 38-69" stroke="#2a1512" stroke-width="2" fill="none"/>` +
     littleLeg(c, b, -4, -1) +
-    `<path d="M4-54C-24-64-50-48-62-12-50-20-42-16-37-7-28-17-18-16-10-8-2-22 10-38 4-54Z" fill="${d}"/><path d="M4-54C-24-64-50-48-62-12" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-10-50C-24-40-32-26-37-9M0-48C-6-34-8-22-10-11" stroke="${c}" stroke-width="2.500" fill="none"/>`,
+    `<g class="wing" data-p="4 -54" data-r="60"><path d="M4-54C-24-64-50-48-62-12-50-20-42-16-37-7-28-17-18-16-10-8-2-22 10-38 4-54Z" fill="${d}"/><path d="M4-54C-24-64-50-48-62-12" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-10-50C-24-40-32-26-37-9M0-48C-6-34-8-22-10-11" stroke="${c}" stroke-width="2.500" fill="none"/></g>`,
   /* Pachycephalosaurus */
   (c, d, b) =>
     littleLeg(d, b, 8, 1) +
@@ -204,7 +204,7 @@ const LITTLE_DINOS = [
       d,
       b,
       [-26, -11, 4, 17],
-      `<path d="M-50-10-68-16-62-25-67-36-48-22Z" fill="${d}"/><path d="M19-74 12-92 29-79ZM30-78 31-94 39-76Z" fill="${b}"/><path d="M11-62 0-68 12-72ZM9-49-2-53 9-59ZM0-39-10-46 5-47Z" fill="${d}"/><path d="M-58-16C-42-16-36-42-10-42 4-42 8-50 10-62 12-78 26-84 38-78 52-76 59-67 55-60 49-54 37-55 31-52 28-40 36-11 8-11H-20C-36-11-46-12-58-16Z" fill="${c}"/><path d="M-12-11C-4-22 16-24 25-42 28-24 24-11 8-11Z" fill="${b}"/>${littleEye(35, -68)}<circle cx="53" cy="-66" r="1.400" fill="#2a1512"/><path d="M55-60Q46-57 39-61" stroke="#2a1512" stroke-width="2" fill="none"/><path d="M-6-34C-14-64-34-82-58-86-50-76-52-66-50-57-42-60-35-55-33-46-25-50-14-46-6-34Z" fill="${d}"/><path d="M-8-36C-18-58-34-74-54-82M-12-42C-20-48-34-54-48-57" stroke="${b}" stroke-width="2.500" fill="none" stroke-linecap="round"/>`,
+      `<path d="M-50-10-68-16-62-25-67-36-48-22Z" fill="${d}"/><path class="crest" d="M19-74 12-92 29-79ZM30-78 31-94 39-76Z" fill="${b}"/><path d="M11-62 0-68 12-72ZM9-49-2-53 9-59ZM0-39-10-46 5-47Z" fill="${d}"/><path d="M-58-16C-42-16-36-42-10-42 4-42 8-50 10-62 12-78 26-84 38-78 52-76 59-67 55-60 49-54 37-55 31-52 28-40 36-11 8-11H-20C-36-11-46-12-58-16Z" fill="${c}"/><path d="M-12-11C-4-22 16-24 25-42 28-24 24-11 8-11Z" fill="${b}"/>${littleEye(35, -68)}<circle cx="53" cy="-66" r="1.400" fill="#2a1512"/><path d="M55-60Q46-57 39-61" stroke="#2a1512" stroke-width="2" fill="none"/><g class="wing" data-p="-6 -34" data-r="-60"><path d="M-6-34C-14-64-34-82-58-86-50-76-52-66-50-57-42-60-35-55-33-46-25-50-14-46-6-34Z" fill="${d}"/><path d="M-8-36C-18-58-34-74-54-82M-12-42C-20-48-34-54-48-57" stroke="${b}" stroke-width="2.500" fill="none" stroke-linecap="round"/></g>`,
     ),
 ];
 /* where a hat sits on each kind: x, y, size, turn */
@@ -216,11 +216,11 @@ const HAT_SPOTS = [
   [37, -46.5, 0.38, 5],
   [31, -84, 0.4, -3],
   [31, -64, 0.38, 3],
-  [32, -77, 0.36, 3],
-  [23, -84, 0.36, -4],
-  [28, -89, 0.42, 0],
-  [36, -85, 0.38, 3],
-  [27, -87, 0.4, 3],
+  [35, -75, 0.42, -3],
+  [25, -83, 0.44, 0],
+  [28, -80, 0.58, 0],
+  [34, -84, 0.42, -3],
+  [28, -87, 0.44, 0],
 ];
 /* where the eye is, for glasses, and the neck: x, y, size, turn */
 const EYE_SPOTS = [
@@ -325,6 +325,8 @@ const painted = (h, p) => ({ ...h, c: DINO_COLOURS[p] || h.c });
 /* how much larger the animal of a kid is than the small drawing */
 const HERO_SIZE = [1 / 0.36, 2.1, 2.1, 1.95, 2.1, 1.95, 1.95, 1.95, 1.95, 2, 1.95, 1.95];
 const babyPic = h => LITTLE_DINOS[h.k](h.k ? smallFlow(h.c[0]) : h.c[0], h.c[1], h.c[2]);
+/* feathers and horns on top of the head make room for a hat */
+const underHat = picture => picture.replace(/<path class="crest"[^>]*>/, '');
 const heroPic = h => `<g transform="scale(${HERO_SIZE[h.k]})">${babyPic(h)}</g>`;
 const heroExtra = (h, extra) => extraAt(extra, EYE_SPOTS[h.k], NECK_SPOTS[h.k], HERO_SIZE[h.k]);
 const heroHat = h => {
