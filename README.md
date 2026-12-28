@@ -20,7 +20,8 @@ played to the end: bronze, silver from 3 times, gold from 5 and diamond from 10.
 The first start asks for the name, the age and the theme of a kid. The age
 decides which games appear; the next age opens once the main ones are solved.
 Each kid picks a theme, dinosaurs or unicorns, then an animal, its colour and
-what it wears. The tasks are the same in both themes; the logo in the browser
+what it wears. Finished rounds bring new animals, hats and colours that move; silver,
+gold and diamond medals bring a second thing to wear. The tasks are the same in both themes; the logo in the browser
 tab and of a newly installed app follows the theme. The parents' page holds a
 profile per kid with progress and statistics, and the printable worksheets. With
 two or more profiles the game opens by asking who is playing. All of it stays in

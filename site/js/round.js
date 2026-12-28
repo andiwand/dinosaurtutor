@@ -51,6 +51,7 @@ function startRound(op, l) {
     usedSums: [],
     missedSums: [],
     newAnimal: 0,
+    newExtra: -1,
     olderNow: false,
     withoutHelp: 0,
     stars: 0,
@@ -101,6 +102,10 @@ function giveReward() {
         ? 2
         : 1;
   save.times[key] = timesDone(key) + 1;
+  /* every medal after the first brings something new to wear */
+  const medal = medalOf(save.times[key]);
+  if (medal > 0 && medal > medalOf(save.times[key] - 1) && save.extras < EXTRAS.length)
+    game.newExtra = save.extras++;
   save.done[key] = Math.max(save.done[key] || 1, game.stars);
   if (!was && isAgeSolved()) {
     save.age++;
@@ -120,6 +125,10 @@ function finishRound() {
   game.mode = 'party';
   if (game.nextPlace !== save.world) showNextPlace(game.nextPlace);
   wearHat();
+  if (game.newExtra >= 0 && !game.twoPlayers) {
+    save.extra = game.newExtra;
+    setHero();
+  }
   saveProfile();
   say('');
   showScreen('end');

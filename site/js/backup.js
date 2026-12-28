@@ -17,9 +17,10 @@ const BACKUP = (() => {
     BIG = 1e6;
   /* only known fields with sane values get through: a file may be old, damaged or not ours */
   function cleanSave(o) {
-    o = obj(o);
-    const dinos = int(o.dinos, 1, 8),
-      hats = int(o.hats, 0, 12),
+    o = upgradeSave({ ...obj(o), paint: { ...obj(obj(o).paint) } });
+    const dinos = int(o.dinos, 1, 12),
+      hats = int(o.hats, 0, 18),
+      extras = int(o.extras, 1, 6),
       worlds = int(o.worlds, 1, 5),
       open = o.open === true;
     return {
@@ -31,6 +32,9 @@ const BACKUP = (() => {
       dino: int(o.dino, 0, dinos - 1),
       hats,
       hat: int(o.hat, -1, hats - 1),
+      extras,
+      extra: int(o.extra, -1, extras - 1),
+      look: 2,
       worlds,
       world: int(o.world, 0, open ? 4 : worlds - 1),
       open,
@@ -39,8 +43,8 @@ const BACKUP = (() => {
       at: int(o.at, 0, Date.now()),
       done: only(o.done, LEVEL, v => int(v, 1, 3)),
       times: only(o.times, LEVEL, v => int(v, 1, BIG)),
-      paint: only(o.paint, /^[0-7]$/, v => int(v, 0, 9)),
-      mane: only(o.mane, /^[0-7]$/, v => int(v, 0, 7)),
+      paint: only(o.paint, /^(\d|1[01])$/, v => int(v, 0, 13)),
+      mane: only(o.mane, /^(\d|1[01])$/, v => int(v, 0, 12)),
     };
   }
   const pair = v => {
@@ -72,6 +76,7 @@ const BACKUP = (() => {
       ...now,
       dinos: top('dinos'),
       hats: top('hats'),
+      extras: top('extras'),
       worlds: top('worlds'),
       total: top('total'),
       story: top('story'),

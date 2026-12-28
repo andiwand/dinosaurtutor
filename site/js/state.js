@@ -36,10 +36,12 @@ storeJson('dinoKids', kids);
 
 /* What a reset clears; language, sound and the like stay.
    done: level -> its best stars, times: level -> how often it was played to the end;
-   dino, hat, dinos and hats count for both themes; paint: dinosaur -> its colour in DINO_COLOURS, mane: unicorn -> its mane */
+   dino, hat, extra (a second thing to wear), dinos, hats and extras count for both themes; paint: dinosaur -> its colour in DINO_COLOURS, mane: unicorn -> its mane */
 const emptyProgress = () => ({
   hats: 0,
   hat: -1,
+  extras: 1,
+  extra: -1,
   dinos: 1,
   dino: 0,
   total: 0,
@@ -73,7 +75,21 @@ const emptySave = () => ({
   ...emptyProgress(),
 });
 
-let save = loadJson(currentKey('dinoEggs'), {
+/* The eighth dinosaur used to be a T. rex in rainbow colours. Who plays as it keeps it, as a painted T. rex. */
+function upgradeSave(s) {
+  if (s.look === 2) return s;
+  if (s.dino === 7 && s.theme !== 'uni') {
+    s.dino = 0;
+    s.paint = { ...s.paint, 0: s.paint?.[7] ?? 9 };
+  }
+  if (s.paint) delete s.paint[7];
+  s.look = 2;
+  return s;
+}
+
+const loadSave = (key, defaults) => upgradeSave(loadJson(key, defaults));
+
+let save = loadSave(currentKey('dinoEggs'), {
   lang: (navigator.language || '').startsWith('de') ? 'de' : 'en',
   snd: true,
   music: true,
@@ -187,7 +203,7 @@ const currentKid = () => kids.list.find(k => k.id === kids.cur);
 const kidName = (k = currentKid()) => k.name || t().kid(kids.list.indexOf(k) + 1);
 
 const saveOfKid = k =>
-  k.id === kids.cur ? save : loadJson(storageKey('dinoEggs', k.id), emptySave());
+  k.id === kids.cur ? save : loadSave(storageKey('dinoEggs', k.id), emptySave());
 
 function addProfile() {
   const id = Math.max(...kids.list.map(k => k.id)) + 1;
@@ -199,7 +215,7 @@ function useKid(id) {
   const common = commonSettings(save);
   kids.cur = id;
   storeJson('dinoKids', kids);
-  save = loadJson(currentKey('dinoEggs'), { ...emptySave(), asked: isKnown('dinoEggs') });
+  save = loadSave(currentKey('dinoEggs'), { ...emptySave(), asked: isKnown('dinoEggs') });
   Object.assign(save, common);
   offerGrammar();
   stats = loadJson(currentKey('dinoEggsStats'), emptyStats());

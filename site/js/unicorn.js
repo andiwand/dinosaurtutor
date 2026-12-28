@@ -10,6 +10,20 @@ const UNI = (() => {
     ['#6b3a22', '#96592f', '#c98a4b'],
     ['#e8443c', '#ffc22e', '#3aa0e8'],
   ];
+  /* the ones that move; the two strands differ in size, so they flow apart */
+  const STILL_MANES = MANE.length;
+  for (const [id, light] of [
+    ['rb', '#fff3b0'],
+    ['lava', '#ffe08a'],
+    ['ocean', '#d5fbf4'],
+    ['galaxy', '#ffd9f4'],
+    ['chameleon', '#fff6dc'],
+  ])
+    MANE.push([
+      flowColour(id),
+      id === 'chameleon' ? '#ffffff88' : smallFlow(flowColour(id)),
+      light,
+    ]);
   const HERO = [
     ['Schneeweiß', '#ffffff', '#e2d8ea', 0],
     ['Rosenblatt', '#ffc9d8', '#f09db6', 1],
@@ -19,15 +33,19 @@ const UNI = (() => {
     ['Flieder', '#dccbf8', '#b59be2', 5],
     ['Mitternacht', '#3a3a78', '#26265a', 2],
     ['Goldstern', '#ffd966', '#e0a92c', 7],
+    ['Pfirsich', '#ffd0b0', '#f0a47c', 0],
+    ['Kakao', '#8a5a44', '#66402f', 4],
+    ['Seerose', '#9fe3e6', '#62bcc6', 1],
+    ['Galaxie', flowColour('galaxy'), '#1b1149', 2],
   ];
   /* data-p: the leg turns around the middle of its round top, so the thigh stays inside the body */
   const leg = (x, s, c, h) =>
     `<g class="lg" data-x="${x}" data-s="${s}" data-p="74" transform="translate(${x} 0)"><path d="M-17-72C-18-96 18-96 17-72 17-46 8-36 8.500-10H-8.500C-9-36-17-46-17-72Z" fill="${c}"/><path d="M-10-13H10L13-2Q13 0 11 0H-11Q-13 0-13-2Z" fill="${h}"/></g>`;
   /* h and m: numbers in HERO and MANE, or colours of their own; baby: bigger head, shorter legs */
-  function uni(h, m, acc, baby) {
+  function uni(h, m, acc, baby, extra) {
     const [, c, d] = HERO[h] || h,
       [a, b, e] = MANE[m] || m,
-      night = h === 6,
+      night = h === 6 || h === 11,
       line = night ? '#15153a' : '#43122f',
       hoof = night ? '#ffd04a' : '#c98aa6',
       A = ACC[acc] || {};
@@ -48,7 +66,7 @@ ${leg(-60, -1, c, hoof)}${leg(37, 1, c, hoof)}
 <ellipse cx="74" cy="-159" rx="9.500" ry="11.500" fill="${night ? '#fff' : line}"/><ellipse cx="75" cy="-158" rx="7.500" ry="9.500" fill="#2a1026"/><circle cx="78" cy="-163" r="3.600" fill="#fff"/><circle cx="72.500" cy="-153" r="1.900" fill="#fff"/><path d="M67-168 60-173M65-162 57-164" stroke="${night ? '#fff' : line}" stroke-width="2.800" stroke-linecap="round"/>
 <path d="M62-190 88-244 80-184Q70-182 62-190Z" fill="#ffd04a"/><path d="M81-230 86-227M75-217 84-212M69-204 82-197" stroke="#d08d12" stroke-width="3.500" stroke-linecap="round"/>
 <path d="M40-188C54-202 72-194 74-184 66-186 60-180 58-168 54-178 46-182 40-178Z" fill="${a}"/><path d="M42-184C54-194 66-190 70-186 60-184 56-178 54-172 52-180 48-182 42-180Z" fill="${b}"/>
-${A.head || ''}</g></g>`;
+${extraAt(extra, [75, -159, 1.02, 0], [36, -118, 0.95, -8])}${A.head || ''}</g></g>`;
   }
   const flo = (x, y, s, c) =>
     `<g transform="translate(${x} ${y}) scale(${s})">${[0, 72, 144, 216, 288].map(a => `<circle transform="rotate(${a})" cy="-7" r="6" fill="${c}"/>`).join('')}<circle r="4.500" fill="#ffd04a"/></g>`;
@@ -121,6 +139,16 @@ ${A.head || ''}</g></g>`;
       n: 'Regenbogenschal',
       v: '-6 -140 74 88',
       head: '<path d="M10-136C28-120 48-118 65-126L63-119C46-111 24-113 8-127Z" fill="#e8443c"/><path d="M8-128C24-114 46-112 63-120L62-112C44-104 22-106 5-119Z" fill="#ffc22e"/><path d="M5-120C22-106 44-104 62-113L60-104C42-97 20-99 2-111Z" fill="#3aa0e8"/><path d="M8-116 17-112 10-62-2-65Z" fill="#e8443c"/><path d="M15-113 23-109 18-60 8-62Z" fill="#ffc22e"/><path d="M22-110 30-107 28-60 17-60Z" fill="#3aa0e8"/>',
+    },
+    {
+      n: 'Hasenohren',
+      v: '4 -258 66 78',
+      head: '<g transform="translate(38 -186) rotate(-14)">' + HATS[15] + '</g>',
+    },
+    {
+      n: 'Schmetterlingsflügel',
+      v: '-108 -196 112 128',
+      body: '<path d="M-4-98C-30-150-66-194-94-184-114-170-92-128-60-114-88-112-98-92-82-78-58-68-24-80-4-98Z" fill="url(#rbq)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="-78" cy="-160" r="9" fill="#fff" opacity=".8"/><circle cx="-56" cy="-136" r="6" fill="#fff" opacity=".8"/><circle cx="-70" cy="-92" r="7" fill="#fff" opacity=".8"/>',
     },
   ];
   const BAB = [
@@ -459,6 +487,7 @@ ${A.head || ''}</g></g>`;
   ];
   return {
     MANE,
+    STILL_MANES,
     HERO,
     ACC,
     BAB,

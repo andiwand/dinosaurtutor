@@ -90,6 +90,19 @@ $('hats').onclick = event => {
   tone(600, 0, 0.12);
 };
 
+$('extras').onclick = event => {
+  const button = event.target.closest('button');
+  if (!button || button.disabled) return;
+  const i = +button.dataset.e;
+  save.extra = save.extra === i ? -1 : i;
+  saveProfile();
+  setHero();
+  renderScreen();
+  $('extras').children[i].focus({ preventScroll: true });
+  jump = 1;
+  tone(700, 0, 0.12);
+};
+
 $('dinos').onclick = event => {
   const button = event.target.closest('button');
   if (!button || button.disabled) return;

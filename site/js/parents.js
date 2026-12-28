@@ -180,7 +180,8 @@ function renderSettings(solvedAny) {
   $('setT').textContent = texts.settings(name);
   $('openB').textContent = save.open ? texts.closeB : texts.openB;
   $('dressAll').textContent = texts.dressAll;
-  $('dressAll').hidden = save.dinos === HERO.length && save.hats >= currentTheme().hats;
+  $('dressAll').hidden =
+    save.dinos === HERO.length && save.hats >= currentTheme().hats && save.extras === EXTRAS.length;
   for (const id of ['wipe', 'reset', 'dropKid']) {
     $(id).textContent = texts[id];
     $(id).classList.remove('sure');
@@ -207,6 +208,7 @@ $('openB').onclick = () => {
 $('dressAll').onclick = () => {
   save.dinos = HERO.length;
   save.hats = HATS.length;
+  save.extras = EXTRAS.length;
   saveProfile();
   renderParents();
 };
@@ -380,7 +382,7 @@ function importInto(id, imported, merge) {
   let newSave = imported.save,
     newStats = imported.stats;
   if (merge) {
-    newSave = BACKUP.mergeSave(loadJson(saveKey, emptySave()), newSave);
+    newSave = BACKUP.mergeSave(loadSave(saveKey, emptySave()), newSave);
     newStats = BACKUP.mergeStats(BACKUP.cleanStats(loadJson(statsKey, emptyStats())), newStats);
   }
   if (imported.name && !(merge && profile.name)) profile.name = imported.name;

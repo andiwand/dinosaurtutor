@@ -4,7 +4,7 @@
 const paintedDino = (s = save, i = s.dino) => painted(HERO[i] || HERO[0], s.paint[i]);
 const themeOf = s => THEMES[s.theme] || THEMES.dino;
 const currentTheme = () => themeOf(save);
-const dressedHero = s => themeOf(s).hero(s, s.hat);
+const dressedHero = s => themeOf(s).hero(s, s.hat, s.dino, s.extra);
 
 const accessory = i => UNI.ACC[i < 0 ? -1 : i % UNI.ACC.length];
 const maneOf = (s, i = s.dino) => s.mane?.[i] ?? UNI.HERO[i][3];
@@ -25,13 +25,14 @@ const accessoryPic = a => (a.body || '') + (a.head || '');
  *   worlds, tunes          five places with a tune each
  *   sky, fly               what crosses the sky, and how it moves
  *   call                   the sound of the animal
- *   name, hero             the animal of a kid, wearing a hat
+ *   name, hero             the animal of a kid, wearing a hat and one of the EXTRAS
  *   hats, hat              how many there are; one as [viewBox, picture]
  *   loose, spot            a hat by itself, centred; where it ends up on the animal
  *   egg, open, mark        an egg, what is left of it, its mark in the progress bar
  *   baby, babyName, color  who hatches from it
  *   bit                    one piece of confetti
- *   dyes, dye              the colours to choose from as [name, chosen, background]; choosing one
+ *   dyes, dye              the colours to choose from as [name, chosen, background, moving], null for a
+ *                          locked one; choosing one
  *   differ                 changes s if it looks the same as o, for two players
  */
 const THEMES = {
@@ -56,9 +57,13 @@ const THEMES = {
       );
     },
     name: h => t().name[HERO[h].name],
-    hero: (s, hat, i = s.dino) => {
+    hero: (s, hat, i = s.dino, extra = -1) => {
       const h = paintedDino(s, i);
-      return heroPic(h) + (HATS[hat] ? `<g transform="${heroHat(h)}">${HATS[hat]}</g>` : '');
+      return (
+        heroPic(h) +
+        heroExtra(h, extra) +
+        (HATS[hat] ? `<g transform="${heroHat(h)}">${HATS[hat]}</g>` : '')
+      );
     },
     hat: i => ['-46 -62 92 74', HATS[i]],
     loose: i => HATS[i],
@@ -89,15 +94,9 @@ const THEMES = {
     dyes(s) {
       const now = DINO_COLOURS.findIndex(c => c[0] === paintedDino(s).c[0]);
       return DINO_COLOURS.map((c, i) =>
-        i === DINO_COLOURS.length - 1 && s.dinos < HERO.length
-          ? null
-          : [
-              t().cols[i],
-              now === i,
-              c[0][0] === '#'
-                ? c[0]
-                : 'linear-gradient(90deg,#8d5fe0,#3f8df0,#35b56a,#ffc929,#f2603c)',
-            ],
+        isColourOpen(s, c[0], i - RAINBOW)
+          ? [t().cols[i], now === i, isFlow(c[0]) ? flowSwatch(c[0]) : c[0], isFlow(c[0])]
+          : null,
       );
     },
     dye: (s, i) => (s.paint[s.dino] = i),
@@ -135,7 +134,8 @@ const THEMES = {
       for (const g of e.querySelectorAll('.wg')) g.setAttribute('transform', `scale(${w} 1)`);
     },
     name: h => t().name[h],
-    hero: (s, hat, i = s.dino) => UNI.uni(i, maneOf(s, i), hat < 0 ? -1 : hat % UNI.ACC.length),
+    hero: (s, hat, i = s.dino, extra = -1) =>
+      UNI.uni(i, maneOf(s, i), hat < 0 ? -1 : hat % UNI.ACC.length, false, extra),
     hat: i => [accessory(i).v, accessoryPic(accessory(i))],
     loose: i => {
       const [x, y] = centerOf(accessory(i));
@@ -159,11 +159,18 @@ const THEMES = {
     mark: (on, c) =>
       `<svg viewBox="-20 -20 40 40"><g opacity="${on ? 1 : 0.75}">${on ? [0, 72, 144, 216, 288].map(a => `<circle transform="rotate(${a})" cy="-10" r="8.500" fill="${c}" stroke="#fff" stroke-width="2"/>`).join('') + '<circle r="6.500" fill="#fff3b0"/>' : '<circle r="10" fill="#fff"/>'}</g></svg>`,
     dyes: s =>
-      UNI.MANE.map((c, i) => [
-        t().mane(i + 1),
-        maneOf(s) === i,
-        `linear-gradient(135deg,${c[0]} 36%,${c[1]} 36% 66%,${c[2]} 66%)`,
-      ]),
+      UNI.MANE.map((c, i) => {
+        const moving = isFlow(c[0]);
+        if (!isColourOpen(s, c[0], i - UNI.STILL_MANES)) return null;
+        return [
+          t().mane(i + 1),
+          maneOf(s) === i,
+          moving
+            ? flowSwatch(c[0])
+            : `linear-gradient(135deg,${c[0]} 36%,${c[1]} 36% 66%,${c[2]} 66%)`,
+          moving,
+        ];
+      }),
     dye: (s, i) => (s.mane[s.dino] = i),
     differ: (s, o) => (s.dino === o.dino ? { ...s, dino: (s.dino + 3) % HERO.length } : s),
   },

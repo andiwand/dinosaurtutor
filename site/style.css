@@ -794,39 +794,45 @@ svg.shade * {
   height: 42px;
 }
 #dinos,
-#hats {
+#hats,
+#extras {
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   margin-bottom: 12px;
 }
 #hats {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
 }
 #dinos button,
-#hats button {
+#hats button,
+#extras button {
   height: 62px;
   padding: 3px;
   background: var(--tile);
 }
-#hats button {
+#hats button,
+#extras button {
   height: 48px;
   border-radius: 12px;
 }
 #dinos button[aria-pressed='true'],
-#hats button[aria-pressed='true'] {
+#hats button[aria-pressed='true'],
+#extras button[aria-pressed='true'] {
   background: var(--sun);
   outline: 4px solid var(--hot);
   outline-offset: -1px;
 }
 #dinos button:disabled,
-#hats button:disabled {
+#hats button:disabled,
+#extras button:disabled {
   background: var(--shut);
   box-shadow: none;
   cursor: default;
 }
 #dinos svg,
-#hats svg {
+#hats svg,
+#extras svg {
   width: 100%;
   height: 100%;
   display: block;
@@ -853,9 +859,19 @@ svg.shade * {
   color: #fff;
   box-shadow: 0 4px 0 #125024;
 }
+@keyframes flow {
+  to {
+    background-position: 200% 0;
+  }
+}
+#cols .moving {
+  background-size: 200% 100%;
+  background-origin: border-box;
+  animation: flow 5s linear infinite;
+}
 #cols {
   display: grid;
-  grid-template-columns: repeat(auto-fit, 44px);
+  grid-template-columns: repeat(7, 44px);
   justify-content: center;
   gap: 8px;
   margin-bottom: 12px;
@@ -867,12 +883,8 @@ svg.shade * {
   #hats {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  /* two even rows: nine colours for dinosaurs, eight for unicorns */
   #cols {
     grid-template-columns: repeat(5, 44px);
-  }
-  .uni #cols {
-    grid-template-columns: repeat(4, 44px);
   }
 }
 #sum {
@@ -1764,9 +1776,6 @@ svg.shade * {
   #cols {
     grid-template-columns: repeat(5, 44px);
   }
-  .uni #cols {
-    grid-template-columns: repeat(4, 44px);
-  }
   #dinos {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1776,11 +1785,13 @@ svg.shade * {
   #dinos button {
     height: 54px;
   }
-  #hats button {
+  #hats button,
+  #extras button {
     height: 44px;
   }
   #dinos,
-  #hats {
+  #hats,
+  #extras {
     margin-bottom: 9px;
     gap: 6px;
   }

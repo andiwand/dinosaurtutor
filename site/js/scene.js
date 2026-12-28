@@ -2,15 +2,7 @@
 
 const scene = $('scene');
 
-scene.innerHTML = `<defs><linearGradient id="sky" x2="0" y2="1"><stop id="sk0" offset=".64"/><stop id="sk1" offset=".93"/></linearGradient>${[
-  ['rb', -128, 108],
-  ['rbq', -60, 56],
-]
-  .map(
-    ([i, a, b]) =>
-      `<linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="${a}" x2="${b}" y2="0"><stop stop-color="#8d5fe0"/><stop offset=".25" stop-color="#3f8df0"/><stop offset=".45" stop-color="#35b56a"/><stop offset=".65" stop-color="#ffc929"/><stop offset=".85" stop-color="#f2603c"/></linearGradient>`,
-  )
-  .join('')}</defs>
+scene.innerHTML = `<defs><linearGradient id="sky" x2="0" y2="1"><stop id="sk0" offset=".64"/><stop id="sk1" offset=".93"/></linearGradient>${flowGradients()}</defs>
 <rect y="-900" width="4000" height="${SCENE_HEIGHT + 900}" fill="url(#sky)"/><circle id="sunC" cy="120" r="46"/><g id="far"></g><g id="ptero"></g><g id="mid"></g><g id="gnd"></g><g id="peek"></g>
 <g id="nests"></g><g id="dinoS"></g><g id="row0"></g><g id="row1"></g><g id="dino"></g><g id="bits"></g><g id="wx"></g><g id="front"></g>`;
 
@@ -153,6 +145,7 @@ const game = {
   usedSums: [],
   missedSums: [],
   newAnimal: 0,
+  newExtra: -1,
   hatEgg: 3,
   helped: false,
   twoPlayers: false,
@@ -188,7 +181,7 @@ let heroOwner = save;
 
 function setHero(s = save, hat = s.hat) {
   heroOwner = s;
-  $('dino').innerHTML = themeOf(s).hero(s, hat);
+  $('dino').innerHTML = themeOf(s).hero(s, hat, s.dino, s.extra);
   heroLegs = findLegs($('dino'));
 }
 

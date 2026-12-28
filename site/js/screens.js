@@ -303,8 +303,8 @@ function renderDress() {
     .dyes(save)
     .map((dye, i) => {
       if (!dye) return '';
-      const [name, chosen, background] = dye;
-      return `<button data-c="${i}" aria-label="${name}" aria-pressed="${chosen}" style="background:${background}"></button>`;
+      const [name, chosen, background, moving] = dye;
+      return `<button class="${moving ? 'moving' : ''}" data-c="${i}" aria-label="${name}" aria-pressed="${chosen}" style="background-image:${background.startsWith('#') ? 'none' : background};background-color:${background.startsWith('#') ? background : 'transparent'}"></button>`;
     })
     .join('');
 
@@ -320,6 +320,12 @@ function renderDress() {
       return `<button data-h="${i}" aria-label="${open ? texts.hatN(i + 1) : '?'}" aria-pressed="${worn}" ${open ? '' : 'disabled'}><svg viewBox="${box}">${picture}</svg></button>`;
     })
     .join('');
+
+  $('extras').innerHTML = EXTRAS.map(({ pic, eye }, i) => {
+    const open = i < save.extras,
+      box = open ? (eye ? '-48 -30 96 60' : '-46 -28 92 88') : secret[0];
+    return `<button data-e="${i}" aria-label="${open ? texts.extras[i] : '?'}" aria-pressed="${save.extra === i}" ${open ? '' : 'disabled'}><svg viewBox="${box}">${open ? pic : secret[1]}</svg></button>`;
+  }).join('');
 }
 
 const PLAYER_COLOURS = ['#b8330f', '#1f5fc0'];
@@ -370,8 +376,10 @@ function renderEnd() {
   if (game.view === 'end') renderMedal();
 
   const news = [];
+  if (game.newExtra >= 0) news.push(texts.extraNew(texts.extras[game.newExtra]));
   if (twoPlayers) news.push(texts.score(playerName(0), solvedBy(0), playerName(1), solvedBy(1)));
-  if (!twoPlayers && !newAnimal && !foundPlace) news.push(texts.noHat(save.total));
+  if (!twoPlayers && !newAnimal && !foundPlace && game.newExtra < 0)
+    news.push(texts.noHat(save.total));
   if (foundPlace) news.push(texts.worldNew(texts.worlds[game.nextPlace]));
   if (game.olderNow) news.push(texts.up(texts.ageN[save.age]));
   $('endT').textContent = texts.endT;
