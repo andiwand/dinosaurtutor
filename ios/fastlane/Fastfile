@@ -1,0 +1,157 @@
+# The lanes of the iOS app. CI runs them in ios-release.yml, with ASC_KEY_ID, ASC_ISSUER_ID and
+# ASC_KEY_CONTENT, an API key of App Store Connect.
+#
+#   bundle exec fastlane build version:0.1.0 build_number:1    the signed app
+#   bundle exec fastlane upload_build                          ... to TestFlight
+#   bundle exec fastlane listing version:0.1.0                 the texts of metadata/ and the
+#                                                              pictures of screenshots/store/
+require "base64"
+require "fileutils"
+require "shellwords"
+require "tmpdir"
+
+# deliver, which upload_to_app_store uses.
+require "deliver"
+
+# deliver uploads a screenshot again if App Store Connect does not list it yet, so a slow listing
+# gives each screenshot two times. The patch waits for the listing and does not send again. It is
+# the patch of OpenDocument.ios. class_eval is necessary, because fastlane evaluates this file in
+# its own namespace.
+LOOKS = 7
+LOOK_AGAIN_AFTER = 30
+WAITS_AT_MOST = (LOOKS - 1) * LOOK_AGAIN_AFTER
+
+unless ::Deliver::UploadScreenshots.instance_method(:retry_upload_screenshots_if_needed).arity == 7
+  FastlaneCore::UI.user_error!("deliver changed the screenshot retry that this file patches: each screenshot would go up two times")
+end
+
+# Locals for the block below: a constant in the block is looked up in the scope of this file.
+looks = LOOKS
+look_again_after = LOOK_AGAIN_AFTER
+waits_at_most = WAITS_AT_MOST
+
+::Deliver::UploadScreenshots.class_eval do
+  define_method(:retry_upload_screenshots_if_needed) do |_iterator, states, _count, _tries, _timeout, localizations, screenshots_per_language|
+    failed = states.fetch("FAILED", 0)
+    FastlaneCore::UI.user_error!("App Store Connect could not process #{failed} screenshot(s)") if failed > 0
+    return if screenshots_per_language.empty?
+
+    looks.times do |look|
+      # A new iterator each time: the old one keeps the answer from before the last upload.
+      return if verify_local_screenshots_are_uploaded(::Deliver::AppScreenshotIterator.new(localizations), screenshots_per_language)
+      break if look == looks - 1
+
+      FastlaneCore::UI.message("App Store Connect does not list all screenshots yet - looking again in #{look_again_after}s")
+      sleep(look_again_after)
+    end
+
+    FastlaneCore::UI.user_error!("App Store Connect does not list all screenshots #{waits_at_most}s after the upload. Nothing went up two times, but the set can be incomplete: look at it before you submit.")
+  end
+end
+
+# The patch fails silently if it does not apply, so check that the method comes from this file now.
+patched_from, = ::Deliver::UploadScreenshots.instance_method(:retry_upload_screenshots_if_needed).source_location
+unless patched_from.to_s.end_with?("Fastfile")
+  FastlaneCore::UI.user_error!("the deliver patch did not apply (the retry comes from #{patched_from}): screenshots would go up two times")
+end
+
+default_platform(:ios)
+
+# Fastlane evaluates this file in ios/fastlane, but runs actions in ios/. Absolute paths work in both.
+IOS_DIR = File.expand_path("..").freeze
+PROJECT = File.join(IOS_DIR, "Funkelei.xcodeproj").freeze
+BUNDLE_ID = "at.stefl.funkelei".freeze
+METADATA_DIR = File.join(IOS_DIR, "fastlane", "metadata").freeze
+PICTURES_DIR = File.expand_path("../screenshots/store/ios", IOS_DIR).freeze
+IPA_DIR = File.join(IOS_DIR, "build", "ipa").freeze
+
+def api_key_file
+  path = File.join(Dir.mktmpdir("asc-api-key"), "AuthKey_#{ENV.fetch('ASC_KEY_ID')}.p8")
+  File.write(path, Base64.decode64(ENV.fetch("ASC_KEY_CONTENT")))
+  File.chmod(0o600, path)
+  path
+end
+
+platform :ios do
+  private_lane :asc_key do |options|
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: options[:path],
+      in_house: false
+    )
+  end
+
+  desc "Build the signed .ipa for the App Store (version:, build_number:)"
+  lane :build do |options|
+    version = options[:version].to_s
+    build_number = options[:build_number].to_s
+    UI.user_error!("version and build_number are necessary") if version.empty? || build_number.empty?
+    sh("cd #{IOS_DIR.shellescape} && xcodegen generate")
+
+    key_path = api_key_file
+    profile_dir = Dir.mktmpdir("provisioning-profile")
+    begin
+      get_provisioning_profile(api_key: asc_key(path: key_path), app_identifier: BUNDLE_ID, output_path: profile_dir)
+      profile_name = lane_context[SharedValues::SIGH_NAME]
+      profile = FastlaneCore::ProvisioningProfile.parse(lane_context[SharedValues::SIGH_PROFILE_PATH])
+      team = profile.fetch("TeamIdentifier").first
+      # The project is not in Git, so the signing settings stay out of the repository.
+      update_code_signing_settings(
+        path: PROJECT, targets: ["Funkelei"], use_automatic_signing: false, team_id: team,
+        code_sign_identity: "Apple Distribution", profile_name: profile_name
+      )
+      build_app(
+        project: PROJECT,
+        scheme: "Funkelei",
+        export_method: "app-store",
+        export_options: { signingStyle: "manual", teamID: team, provisioningProfiles: { BUNDLE_ID => profile_name } },
+        xcargs: "MARKETING_VERSION=#{version.shellescape} CURRENT_PROJECT_VERSION=#{build_number.shellescape}",
+        output_directory: IPA_DIR,
+        output_name: "Funkelei.ipa"
+      )
+    ensure
+      FileUtils.remove_entry(File.dirname(key_path), true)
+      FileUtils.remove_entry(profile_dir, true)
+    end
+  end
+
+  desc "Upload the .ipa of the lane build to TestFlight"
+  lane :upload_build do
+    ipa = File.join(IPA_DIR, "Funkelei.ipa")
+    UI.user_error!("no #{ipa}: run the lane build first") unless File.file?(ipa)
+
+    key_path = api_key_file
+    begin
+      upload_to_testflight(api_key: asc_key(path: key_path), app_identifier: BUNDLE_ID, ipa: ipa,
+                           skip_waiting_for_build_processing: true)
+    ensure
+      FileUtils.remove_entry(File.dirname(key_path), true)
+    end
+  end
+
+  desc "Upload the texts and the screenshots to App Store Connect (version:)"
+  lane :listing do |options|
+    version = options[:version].to_s
+    UI.user_error!("version is necessary") if version.empty?
+    UI.user_error!("no pictures in #{PICTURES_DIR}: run scripts/screenshots.py") if Dir.glob(File.join(PICTURES_DIR, "*", "*.png")).empty?
+
+    key_path = api_key_file
+    begin
+      upload_to_app_store(
+        api_key: asc_key(path: key_path),
+        app_identifier: BUNDLE_ID,
+        app_version: version,
+        metadata_path: METADATA_DIR,
+        screenshots_path: PICTURES_DIR,
+        overwrite_screenshots: true,
+        skip_binary_upload: true,
+        force: true,
+        run_precheck_before_submit: false,
+        submit_for_review: false
+      )
+    ensure
+      FileUtils.remove_entry(File.dirname(key_path), true)
+    end
+  end
+end

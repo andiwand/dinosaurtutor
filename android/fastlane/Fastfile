@@ -1,0 +1,82 @@
+# The lanes of the Android app. CI runs them in android-release.yml.
+#
+#   SUPPLY_JSON_KEY_DATA=... bundle exec fastlane deploy aab:...   an app bundle to a track
+#   SUPPLY_JSON_KEY_DATA=... bundle exec fastlane listing          the texts of metadata/ and the
+#                                                                  pictures of screenshots/store/
+require "fileutils"
+require "tmpdir"
+
+default_platform(:android)
+
+PACKAGE = "at.stefl.funkelei".freeze
+TRACKS = %w[internal alpha beta production].freeze
+RELEASE_STATUSES = %w[draft completed].freeze
+
+# Absolute paths, because a lane and an action can have different working directories.
+ANDROID = File.expand_path("..", __dir__).freeze
+METADATA_DIR = File.join(ANDROID, "fastlane", "metadata", "android").freeze
+PICTURES_DIR = File.expand_path("../screenshots/store/android", ANDROID).freeze
+
+def key
+  data = ENV["SUPPLY_JSON_KEY_DATA"].to_s
+  UI.user_error!("SUPPLY_JSON_KEY_DATA is not set") if data.empty?
+  data
+end
+
+def one_of(name, value, allowed)
+  UI.user_error!("#{name} must be one of #{allowed.join(', ')}") unless allowed.include?(value)
+  value
+end
+
+platform :android do
+  desc "Upload an app bundle to a track (aab:, mapping:, track:, release_status:, version:)"
+  lane :deploy do |options|
+    aab = File.expand_path(options[:aab].to_s, ANDROID)
+    UI.user_error!("aab is not a file: #{aab}") unless File.file?(aab)
+    upload_to_play_store(
+      package_name: PACKAGE,
+      json_key_data: key,
+      aab: aab,
+      mapping: options[:mapping] && File.expand_path(options[:mapping].to_s, ANDROID),
+      track: one_of("track", (options[:track] || "internal").to_s, TRACKS),
+      release_status: one_of("release_status", (options[:release_status] || "draft").to_s, RELEASE_STATUSES),
+      version_name: options[:version],
+      metadata_path: METADATA_DIR,
+      # The release notes come from metadata/android/<locale>/changelogs/<version code>.txt.
+      skip_upload_changelogs: false,
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  # The service account needs the permission "Manage store presence".
+  desc "Upload the store listing: texts, icon, feature graphic and screenshots (track:, release_status:)"
+  lane :listing do |options|
+    UI.user_error!("no pictures in #{PICTURES_DIR}: run scripts/screenshots.py") unless File.directory?(PICTURES_DIR)
+    track = one_of("track", (options[:track] || "internal").to_s, TRACKS)
+    status = one_of("release_status", (options[:release_status] || "draft").to_s, RELEASE_STATUSES)
+    # supply needs a release on the track.
+    codes = google_play_track_version_codes(package_name: PACKAGE, json_key_data: key, track: track)
+    UI.user_error!("the track #{track} has no release; upload a bundle first") if codes.empty?
+
+    Dir.mktmpdir("funkelei-listing") do |staged|
+      FileUtils.cp_r(File.join(METADATA_DIR, "."), staged)
+      FileUtils.cp_r(File.join(PICTURES_DIR, "."), staged)
+      upload_to_play_store(
+        package_name: PACKAGE,
+        json_key_data: key,
+        metadata_path: staged,
+        track: track,
+        version_code: codes.max,
+        skip_upload_apk: true,
+        skip_upload_aab: true,
+        skip_upload_changelogs: true,
+        sync_image_upload: true,
+        # A published app sends its changes for review in the Play Console; a draft app rejects the flag.
+        changes_not_sent_for_review: status == "completed"
+      )
+    end
+  end
+end

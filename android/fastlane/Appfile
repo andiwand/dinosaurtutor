@@ -1,0 +1,2 @@
+# The upload key comes from SUPPLY_JSON_KEY_DATA (the JSON key of a service account).
+package_name("at.stefl.funkelei")
