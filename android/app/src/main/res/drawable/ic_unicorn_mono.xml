@@ -1,0 +1,17 @@
+<!-- The head of the unicorn in one colour, for themed icons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:scaleX="1.7"
+        android:scaleY="1.7"
+        android:translateX="176"
+        android:translateY="554">
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.5" android:fillType="evenOdd" android:pathData="M34 -186C10 -186 -2 -164 0 -144 2 -126 -14 -122 -20 -116 -6 -104 16 -112 22 -130 26 -146 36 -150 46 -160Z" />
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.7" android:fillType="evenOdd" android:pathData="M62 -190 88 -244 80 -184Q70 -182 62 -190Z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M34 -184 32 -210Q48 -206 54 -190Z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M34 -164C34 -188 58 -198 76 -186 90 -177 98 -164 108 -152 120 -138 112 -122 96 -122 82 -121 74 -126 62 -126 42 -126 34 -144 34 -164ZM67 -159a7.5 9.5 0 1 0 15 0a7.5 9.5 0 1 0 -15 0Z" />
+    </group>
+</vector>

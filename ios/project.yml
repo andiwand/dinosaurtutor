@@ -25,6 +25,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # For kids who play with unicorns, see showIcon in GameController.
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: Unicorn
         # How the app opens the game: "file" straight from the bundled files, "loader" through
         # WebLoader at an address of its own. Progress survives a change (see web/js/native.js).
         FUNKELEI_OPEN: file

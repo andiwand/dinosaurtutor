@@ -4,7 +4,7 @@
 const paintedDino = (s = save, i = s.dino) => painted(HERO[i] || HERO[0], s.paint[i]);
 const themeOf = s => THEMES[s.theme] || THEMES.dino;
 const currentTheme = () => themeOf(save);
-/* the app is called Funkelei in German and Sparklegg in English, so there is a manifest per language too */
+/* the name of the app depends on the language too, so there is a manifest per theme and language */
 const logoOf = ({ logo }) => ({
   ...logo,
   manifest: `${logo.manifest}-${save.lang}.webmanifest`,

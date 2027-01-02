@@ -21,13 +21,33 @@
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:exported="false"
+            android:launchMode="singleTask" />
+
+        <!-- What the launcher shows: one of the two is on, see showTheme in MainActivity. -->
+        <activity-alias
+            android:name=".Dino"
             android:exported="true"
-            android:launchMode="singleTask">
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".Unicorn"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_unicorn"
+            android:label="@string/app_name_unicorn"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Hands the worksheets to a PDF viewer. -->
         <provider

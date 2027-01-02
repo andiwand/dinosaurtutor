@@ -2,7 +2,8 @@
 
 # Funkelei
 
-**Funkelei** in German, **Sparklegg** in English: a learning game for children with
+**Funkelei** in German, **Sparklegg** in English (**Funkelhorn** and **Sparklehorn** for
+kids who play with unicorns): a learning game for children with
 dinosaurs or unicorns, for the browser, Android and iOS. Every solved task hatches
 an egg or opens a bud.
 
@@ -89,6 +90,12 @@ rsvg-convert -w 192 unicorn.svg -o unicorn-192.png
 rsvg-convert -w 512 unicorn.svg -o unicorn-512.png
 rsvg-convert -w 180 unicorn.svg -o unicorn-touch-icon.png
 ```
+
+The apps follow the theme of the kid who played last. Android changes icon and name when the
+game goes out of sight (`showTheme` in `MainActivity.kt`; its icons are vectors drawn after the
+same SVGs). iOS changes only the icon and tells the user each time (`showIcon` in
+`GameController.swift`). An installed web app may keep the name and icon it was installed with. The
+stores and the system settings always say Funkelei or Sparklegg.
 
 Every push to `main` that changes `web/` deploys it to GitHub Pages.
 

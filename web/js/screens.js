@@ -53,6 +53,8 @@ function renderScreen() {
   document.documentElement.lang = save.lang;
   document.title = texts.app;
   document.querySelector('meta[name=apple-mobile-web-app-title]').content = texts.app;
+  /* a new kid starts with dinosaurs, but has not chosen them yet */
+  if (save.asked) NATIVE?.theme(save.theme);
   const titles = {
     who: texts.who,
     mate: texts.mateQ,

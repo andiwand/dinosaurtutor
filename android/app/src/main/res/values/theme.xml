@@ -1,6 +1,8 @@
 <resources>
     <!-- The colour "deep" in web/style.css -->
     <color name="deep">#0F4038</color>
+    <!-- The sky of web/icons/unicorn.svg -->
+    <color name="unicorn_sky">#7CCFE0</color>
 
     <style name="Theme.Funkelei" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/deep</item>

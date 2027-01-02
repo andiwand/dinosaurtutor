@@ -8,6 +8,8 @@ final class GameController: UIViewController, WKScriptMessageHandler, WKNavigati
 
     private var web: WKWebView!
     private let progress = Progress()
+    private var wantedIcon: String?
+    private var iconIsChanging = false
     private var clockIsDark = true { didSet { setNeedsStatusBarAppearanceUpdate() } }
 
     override func loadView() {
@@ -82,9 +84,29 @@ final class GameController: UIViewController, WKScriptMessageHandler, WKNavigati
             progress.write(texts[0])
             Self.offer(texts[0], to: controller)
         case ("topColor", 1): clockIsDark = Self.isBright(texts[0])
+        case ("theme", 1): showIcon(texts[0] == "uni" ? "Unicorn" : nil)
         case ("saveFile", 2): saveFile(name: texts[0], text: texts[1])
         case ("openWorksheets", 0): share(Self.worksheets)
         default: assertionFailure("unknown call \(name)")
+        }
+    }
+
+    /// The icon of the theme; nil is the egg. iOS tells the user about every change, so it only
+    /// changes if it has to. The name of an app cannot change on iOS.
+    private func showIcon(_ name: String?) {
+        wantedIcon = name
+        guard !iconIsChanging, UIApplication.shared.alternateIconName != name else { return }
+        iconIsChanging = true
+        Task {
+            defer { iconIsChanging = false }
+            // While iOS was telling about one change, the kid may have chosen again.
+            while UIApplication.shared.alternateIconName != wantedIcon {
+                do {
+                    try await UIApplication.shared.setAlternateIconName(wantedIcon)
+                } catch {
+                    return  // The next call from the game tries again.
+                }
+            }
         }
     }
 

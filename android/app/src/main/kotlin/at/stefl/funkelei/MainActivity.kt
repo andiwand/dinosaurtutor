@@ -2,7 +2,9 @@ package at.stefl.funkelei
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
@@ -43,6 +45,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var speech: Speech
     private var covered = Insets.NONE
     private var topColor = "#000000"
+
+    /** What the current kid plays with, once the game has told. */
+    var theme: String? = null
 
     /**
      * What [askWhereToSave] copies once the user has chosen a place. A file, because the system may
@@ -155,6 +160,33 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        showTheme()
+    }
+
+    /**
+     * The launcher shows the icon and the name of the theme. Only when the game is out of sight,
+     * because some launchers start anew with it.
+     */
+    private fun showTheme() {
+        val unicorn = (theme ?: return) == "uni"
+        fun set(alias: String, state: Int) =
+            packageManager.setComponentEnabledSetting(
+                ComponentName(this, "at.stefl.funkelei.$alias"),
+                state,
+                PackageManager.DONT_KILL_APP,
+            )
+        // First the new one, so that there is always one.
+        if (unicorn) {
+            set("Unicorn", PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
+            set("Dino", PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+        } else {
+            set("Dino", PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+            set("Unicorn", PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+        }
     }
 
     override fun onDestroy() {

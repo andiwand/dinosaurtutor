@@ -46,6 +46,8 @@ class Bridge(private val activity: MainActivity, private val speech: Speech) {
     @JavascriptInterface
     fun topColor(css: String) = activity.runOnUiThread { activity.showTopColor(css) }
 
+    @JavascriptInterface fun theme(name: String) = activity.runOnUiThread { activity.theme = name }
+
     @JavascriptInterface fun askForInsets() = activity.runOnUiThread { activity.tellInsets() }
 
     @JavascriptInterface fun voices(): String = speech.voices()

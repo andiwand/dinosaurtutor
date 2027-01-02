@@ -532,7 +532,7 @@ Object.assign(TEXTS.de, {
   noSave: 'Speichern geht hier leider nicht.',
 });
 
-/* the name of the app, the language and the app stores */
+/* the name of the app, the language and the app stores; the stores know it by this name only, whatever the theme */
 Object.assign(TEXTS.en, {
   app: 'Sparklegg',
   langT: 'Language',
@@ -564,6 +564,7 @@ Object.assign(TEXTS.de, {
 /* what the unicorn theme says differently */
 const UNICORN_TEXTS = {
   en: {
+    app: 'Sparklehorn',
     title: 'The unicorn wonder',
     mine: 'My unicorn',
     yes: ['Hello, little one!', 'Hooray!', 'Super!', 'Magical!', 'You did it!'],
@@ -635,6 +636,7 @@ const UNICORN_TEXTS = {
     ],
   },
   de: {
+    app: 'Funkelhorn',
     title: 'Das Einhorn Wunder',
     mine: 'Mein Einhorn',
     yes: ['Hallo, kleines Einhorn!', 'Hurra!', 'Super!', 'Zauberhaft!', 'Geschafft!'],

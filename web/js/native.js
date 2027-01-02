@@ -3,7 +3,7 @@
  * null and nothing here runs. Comes first, because it brings back the saved progress.
  *
  * The apps offer: saved() the copy of the progress, store(json) writes it, saveFile(name, text),
- * openWorksheets() and topColor(css). Android also reads aloud, which its web view cannot do.
+ * openWorksheets(), topColor(css) and theme(name). Android also reads aloud, which its web view cannot do.
  */
 const NATIVE = (() => {
   const android = window.FunkeleiAndroid,
@@ -119,5 +119,7 @@ const NATIVE = (() => {
     openWorksheets: () => call('openWorksheets'),
     /* what is behind the clock, so that the system can write on it in black or white */
     topColor: css => call('topColor', css),
+    /* the app gets the icon of the theme, on Android also its name; the same theme again does nothing */
+    theme: name => call('theme', name),
   };
 })();
