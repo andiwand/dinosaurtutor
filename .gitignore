@@ -1,2 +1,29 @@
 .DS_Store
 .idea/
+
+# Android
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/*/build/
+/android/local.properties
+
+# iOS: XcodeGen writes the project from ios/project.yml
+/ios/Funkelei.xcodeproj/
+/ios/build/
+
+# fastlane
+/*/fastlane/README.md
+/*/fastlane/report.xml
+/vendor/
+/.bundle/
+
+# Signing keys stay on this computer
+*.jks
+*.keystore
+
+# The store screenshots and their tools
+/.venv/
+/screenshots/raw/
+/screenshots/store/
+__pycache__/

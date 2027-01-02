@@ -1,0 +1,4 @@
+# For the store screenshots (screenshots/README.md). CI installs the same versions.
+pillow==13.0.0
+playwright==1.66.1
+storeframe==0.2.3

@@ -1,0 +1,10 @@
+<!-- The ground of web/icons/icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path android:fillColor="#FFD04A" android:pathData="M0,0H512V512H0Z" />
+    <path android:fillColor="#3C9A7C" android:pathData="M0,340C120,304 220,360 330,330 410,308 470,318 512,332V512H0Z" />
+    <path android:fillColor="#0F4038" android:pathData="M0,386C140,362 330,402 512,372V512H0Z" />
+</vector>

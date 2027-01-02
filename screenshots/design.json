@@ -1,0 +1,77 @@
+{
+  "_comment": [
+    "The store pictures: background and headline of each screen, for storeframe",
+    "(https://github.com/andiwand/storeframe). In the order of the stores; the scenes themselves",
+    "are in scripts/screenshots.py under the same names. A headline has two lines."
+  ],
+  "style": "plain",
+  "font": "Baloo2[wght].ttf",
+  "backgrounds": {
+    "jungle": ["#45b08d", "#1f7560"],
+    "sea": ["#2f8fc4", "#174a7c"],
+    "berry": ["#dd6a9d", "#95346e"],
+    "night": ["#5a4bb0", "#241a5c"],
+    "sunset": ["#e8743f", "#9c2f1d"]
+  },
+  "video": { "weights": ["SemiBold", "ExtraBold"] },
+  "layouts": {
+    "video": {
+      "headline_top": 0.03,
+      "headline_size": 0.078,
+      "headline_width": 0.9,
+      "headline_leading": 1.05,
+      "screen_width": 0.9,
+      "foot": 0.03
+    }
+  },
+  "screens": [
+    {
+      "name": "01-menu",
+      "background": "jungle",
+      "headline": {
+        "de-DE": ["Spielend lernen", "mit Dinos und Einhörnern"],
+        "en-US": ["Playful learning", "with dinos and unicorns"]
+      }
+    },
+    {
+      "name": "02-math",
+      "background": "sunset",
+      "headline": {
+        "de-DE": ["Rechnen:", "jede Aufgabe ein Ei"],
+        "en-US": ["Math:", "every sum hatches an egg"]
+      }
+    },
+    {
+      "name": "03-reading",
+      "background": "sea",
+      "headline": {
+        "de-DE": ["Lesen,", "Silbe für Silbe"],
+        "en-US": ["Reading,", "syllable by syllable"]
+      }
+    },
+    {
+      "name": "04-first-games",
+      "background": "berry",
+      "headline": {
+        "de-DE": ["Erste Spiele,", "schon ab 3 Jahren"],
+        "en-US": ["First games,", "from age 3"]
+      }
+    },
+    {
+      "name": "05-grammar",
+      "background": "night",
+      "headline": {
+        "de-DE": ["Grammatik", "mit Tipps, die helfen"],
+        "en-US": ["Grammar", "with hints that help"]
+      }
+    },
+    {
+      "name": "06-dress",
+      "background": "jungle",
+      "headline": {
+        "de-DE": ["Hüte, Farben", "und neue Freunde"],
+        "en-US": ["Hats, colours", "and new friends"]
+      }
+    }
+  ]
+}

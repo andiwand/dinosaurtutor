@@ -1,2 +1,9 @@
-# only the site and the workflow are formatted; prose keeps its own line breaks
+# only the web page and the workflows are formatted; prose keeps its own line breaks
 *.md
+
+# built or taken
+android/
+ios/
+.venv/
+screenshots/raw/
+screenshots/store/

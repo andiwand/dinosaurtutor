@@ -1,0 +1,47 @@
+# The store screenshots of both apps (screenshots/README.md), as the artifacts framed-android and
+# framed-ios. A release workflow can call this one to upload the pictures of its own commit.
+name: screenshots
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths: ['screenshots/**', 'scripts/**', '.github/workflows/screenshots.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install storeframe and the browser
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r scripts/requirements.txt
+          .venv/bin/playwright install --with-deps --only-shell chromium
+
+      - name: Capture and frame
+        run: .venv/bin/python scripts/screenshots.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: framed-android
+          path: screenshots/store/android
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: framed-ios
+          path: screenshots/store/ios
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-raw
+          path: screenshots/raw
+          if-no-files-found: ignore

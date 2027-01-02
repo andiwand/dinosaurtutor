@@ -1,0 +1,35 @@
+name: ios
+
+# The app has the files of web/ in it, so a change there builds it too.
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'web/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', 'web/**', '.github/workflows/ios.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: build
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build for release
+        run: |
+          xcodegen generate
+          xcodebuild -project Funkelei.xcodeproj -scheme Funkelei -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build CODE_SIGNING_ALLOWED=NO build

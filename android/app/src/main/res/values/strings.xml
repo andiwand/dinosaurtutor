@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Sparklegg</string>
+    <string name="no_pdf_viewer">There is no app here that can show a PDF.</string>
+    <string name="not_saved">The file could not be saved.</string>
+    <string name="no_file_app">There is no app here for choosing files.</string>
+</resources>

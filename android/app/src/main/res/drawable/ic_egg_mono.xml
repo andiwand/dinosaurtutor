@@ -1,0 +1,14 @@
+<!-- The egg in one colour, for themed icons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:scaleX="3.3"
+        android:scaleY="3.3"
+        android:translateX="256"
+        android:translateY="385">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M-30,-30C-30,-56 -14,-78 0,-78S30,-56 30,-30C30,-10 18,0 0,0S-30,-10 -30,-30ZM-20,-46a8,8 0,1 0,16 0a8,8 0,1 0,-16 0ZM2,-28a9,9 0,1 0,18 0a9,9 0,1 0,-18 0ZM3,-58a5,5 0,1 0,10 0a5,5 0,1 0,-10 0ZM-19,-18a5,5 0,1 0,10 0a5,5 0,1 0,-10 0Z" />
+    </group>
+</vector>

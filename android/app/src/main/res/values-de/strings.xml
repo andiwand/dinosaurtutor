@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Funkelei</string>
+    <string name="no_pdf_viewer">Hier gibt es keine App, die PDFs anzeigt.</string>
+    <string name="not_saved">Die Datei konnte nicht gespeichert werden.</string>
+    <string name="no_file_app">Hier gibt es keine App zum Auswählen von Dateien.</string>
+</resources>

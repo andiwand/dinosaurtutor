@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>Funkelei</title>
+    <meta
+      name="description"
+      content="Funkelei (Sparklegg in English): a learning game for children with dinosaurs or unicorns. Math, reading and grammar in German and English."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0f4038" />
+    <meta name="apple-mobile-web-app-title" content="Funkelei" />
+    <link rel="manifest" href="manifest-de.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage">
+        <svg id="scene" aria-hidden="true"></svg>
+        <div id="top">
+          <button id="home" hidden aria-label="Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" style="display: block; margin: auto">
+              <path
+                id="arrow"
+                d="M20 12H5M12 5l-7 7 7 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+              <path
+                id="house"
+                d="M3 12 12 4l9 8M6 10v10h12V10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+          <button id="kidB" hidden><svg viewBox="-135 -250 260 255"></svg><span></span></button>
+          <div id="prog"></div>
+          <button id="silb"></button>
+          <button id="lang">DE</button>
+          <button id="full" hidden>
+            <svg width="22" height="22" viewBox="0 0 24 24" style="display: block; margin: auto">
+              <path
+                id="fullP"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button id="mus">
+            <svg width="22" height="22" viewBox="0 0 24 24" style="display: block; margin: auto">
+              <path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+              <ellipse cx="6" cy="18" rx="4" ry="3.200" fill="currentColor" />
+              <ellipse cx="17" cy="16" rx="4" ry="3.200" fill="currentColor" />
+              <path id="musOff" d="M3 3 21 21" stroke="#f2603c" stroke-width="3.500" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button id="vox" hidden>
+            <svg width="24" height="22" viewBox="0 0 26 24" style="display: block; margin: auto">
+              <path d="M4 3H22Q25 3 25 6V14Q25 17 22 17H13L7 22V17H4Q1 17 1 14V6Q1 3 4 3Z" fill="currentColor" />
+              <path d="M7 8H19M7 12H15" stroke="#fff6dc" stroke-width="2.200" stroke-linecap="round" />
+              <path id="voxOff" d="M3 2 23 22" stroke="#f2603c" stroke-width="3.500" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button id="snd" aria-label="Sound">
+            <svg width="24" height="22" viewBox="0 0 26 24" style="display: block; margin: auto">
+              <path d="M3 9h5l6-5v16l-6-5H3z" fill="currentColor" />
+              <path
+                id="wave"
+                d="M18 8q3 4 0 8M21 5q5 7 0 14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <path id="mute" d="M18 9l6 6M24 9l-6 6" stroke="#f2603c" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <h1 id="title" tabindex="-1">Hatch the dino eggs</h1>
+        <div id="duo" hidden><span></span><span></span></div>
+        <div id="world">
+          <button id="wPrev">
+            <svg width="18" height="22" viewBox="0 0 18 22">
+              <path
+                d="M13 3 5 11l8 8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg></button
+          ><span id="wName" aria-live="polite"></span
+          ><button id="wNext">
+            <svg width="18" height="22" viewBox="0 0 18 22">
+              <path
+                d="m5 3 8 8-8 8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div id="say" role="status" hidden></div>
+      </div>
+      <div id="panel">
+        <section id="who" hidden>
+          <div id="whoL" class="kidL"></div>
+          <button id="whoPar"></button>
+        </section>
+        <section id="mate" hidden>
+          <div id="mateL" class="kidL"></div>
+        </section>
+        <section id="name" hidden>
+          <form id="nameF">
+            <input id="newName" maxlength="20" autocomplete="off" aria-describedby="nameP" />
+            <button id="nameOk"></button>
+          </form>
+          <p id="nameP" class="soft"></p>
+          <button id="haveFile" class="quiet"></button>
+          <button id="cancelKid" class="quiet"></button>
+        </section>
+        <section id="age" hidden>
+          <div id="ageL"></div>
+          <button id="toName" class="quiet"></button>
+        </section>
+        <section id="theme" hidden>
+          <div id="themeL" class="themes"></div>
+          <button id="toAge" class="quiet"></button>
+        </section>
+        <section id="menu">
+          <p id="what" hidden></p>
+          <div id="topics"></div>
+          <div id="ops"></div>
+
+          <div id="lv"></div>
+          <div id="extra">
+            <button id="dressB"><svg viewBox="-135 -210 260 215"></svg><span id="dressT"></span></button
+            ><button id="twoB"></button><button id="sheetB" hidden></button>
+          </div>
+          <button id="parB"></button>
+        </section>
+        <section id="dress" hidden>
+          <div id="dressBar">
+            <div id="dressTabs"></div>
+            <button id="dressOk">OK</button>
+          </div>
+          <div id="dressParts">
+            <div>
+              <div id="themeD" class="themes"></div>
+              <div id="dinos"></div>
+            </div>
+            <div><div id="cols"></div></div>
+            <div><div id="hats"></div></div>
+            <div><div id="extras"></div></div>
+          </div>
+        </section>
+        <section id="play" hidden>
+          <div id="mathP">
+            <div id="story" hidden>
+              <span id="tale"></span
+              ><button id="readB">
+                <svg width="26" height="24" viewBox="0 0 26 24">
+                  <path d="M3 9h5l6-5v16l-6-5H3z" fill="currentColor" />
+                  <path
+                    d="M18 8q3 4 0 8M21 5q5 7 0 14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div id="hint" hidden></div>
+            <div id="sum" tabindex="-1">
+              <span id="q"></span><span id="ans" aria-live="polite"></span><span id="q2"></span
+              ><button id="hintB">Hint</button>
+            </div>
+            <div id="pad"></div>
+          </div>
+          <div id="readP" lang="de-AT" hidden>
+            <div id="frageL">
+              <p id="frage" tabindex="-1"></p>
+              <button id="sayB">
+                <svg width="26" height="24" viewBox="0 0 26 24">
+                  <path d="M3 9h5l6-5v16l-6-5H3z" fill="currentColor" />
+                  <path
+                    d="M18 8q3 4 0 8M21 5q5 7 0 14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div id="text" tabindex="-1"></div>
+            <div id="tipp" hidden aria-live="polite"></div>
+            <div id="opts"></div>
+            <div id="foot" hidden><button id="tippB"></button><button id="weiter" hidden></button></div>
+          </div>
+        </section>
+        <section id="parents" hidden>
+          <h2 id="parT"></h2>
+          <h3 id="langT"></h3>
+          <div id="langs"></div>
+          <p id="langP" class="soft"></p>
+          <h3 id="kidsT"></h3>
+          <div id="kids"></div>
+          <label id="nameL"><span></span><input id="kidName" maxlength="20" autocomplete="off" /></label>
+          <h3 id="ageT"></h3>
+          <div id="ages"></div>
+          <p id="ageP" class="soft"></p>
+          <h3 id="themeT"></h3>
+          <div id="themeP" class="themes"></div>
+          <h3 id="progT"></h3>
+          <dl id="progress"></dl>
+          <p id="parSum"></p>
+          <h3 id="weekT"></h3>
+          <div id="week"></div>
+          <h3 id="hardT"></h3>
+          <p id="hardP" class="soft"></p>
+          <div id="hard"></div>
+          <h3 id="skillT"></h3>
+          <div id="skills"></div>
+          <h3 id="caseT"></h3>
+          <div id="cases"></div>
+          <p id="parNote" class="soft" style="margin-top: 22px"></p>
+          <a id="pdf" href="arbeitsblaetter.pdf" download="Dino-Leseabenteuer.pdf"></a>
+          <div id="inst">
+            <h3 id="instT"></h3>
+            <p id="instP"></p>
+            <button id="instB"></button>
+          </div>
+          <h3 id="bakT"></h3>
+          <p id="bakP" class="soft"></p>
+          <button id="expOne"></button><button id="expAll"></button><button id="impB"></button
+          ><input id="impF" type="file" accept=".json,application/json" hidden />
+          <p id="impMsg" role="status"></p>
+          <div id="impL" hidden>
+            <p id="impP"></p>
+            <div id="impK"></div>
+            <button id="impOk"></button><button id="impNo" class="risky"></button>
+          </div>
+          <h3 id="setT"></h3>
+          <button id="openB"></button><button id="dressAll"></button><br /><button id="wipe" class="risky"></button
+          ><button id="reset" class="risky"></button><button id="dropKid" class="risky"></button><br />
+          <button id="parOk"></button><br />
+          <a id="privacy"></a>
+        </section>
+        <section id="sheet" hidden>
+          <div id="sheetDe" lang="de">
+            <h2>Die vier Fälle</h2>
+            <div class="card f1">
+              <h3>1. Fall <small>Werfall · Nominativ</small></h3>
+              <p>Frage: <b>Wer oder was?</b></p>
+              <p><b>Das Einhorn</b> tanzt. Wer oder was tanzt?</p>
+            </div>
+            <div class="card f2">
+              <h3>2. Fall <small>Wesfall · Genitiv</small></h3>
+              <p>Frage: <b>Wessen?</b></p>
+              <p>Das Horn <b>des Einhorns</b> glänzt. Wessen Horn glänzt?</p>
+            </div>
+            <div class="card f3">
+              <h3>3. Fall <small>Wemfall · Dativ</small></h3>
+              <p>Frage: <b>Wem?</b></p>
+              <p>Die Fee hilft <b>dem Einhorn</b>. Wem hilft die Fee?</p>
+            </div>
+            <div class="card f4">
+              <h3>4. Fall <small>Wenfall · Akkusativ</small></h3>
+              <p>Frage: <b>Wen oder was?</b></p>
+              <p>Das Kind sucht <b>das Einhorn</b>. Wen oder was sucht das Kind?</p>
+            </div>
+            <div class="card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fall</th>
+                    <th>der</th>
+                    <th>die</th>
+                    <th>das</th>
+                    <th>Mehrzahl</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="f1">
+                    <th>1.</th>
+                    <td>der</td>
+                    <td>die</td>
+                    <td>das</td>
+                    <td>die</td>
+                  </tr>
+                  <tr class="f2">
+                    <th>2.</th>
+                    <td>des</td>
+                    <td>der</td>
+                    <td>des</td>
+                    <td>der</td>
+                  </tr>
+                  <tr class="f3">
+                    <th>3.</th>
+                    <td>dem</td>
+                    <td>der</td>
+                    <td>dem</td>
+                    <td>den</td>
+                  </tr>
+                  <tr class="f4">
+                    <th>4.</th>
+                    <td>den</td>
+                    <td>die</td>
+                    <td>das</td>
+                    <td>die</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card f4">
+              <h3 style="color: inherit">Der Zwergen-Trick</h3>
+              <p>
+                Unsicher? Setze „Zwerg“ ein. Beim Zwerg klingt jeder Fall anders: der Zwerg, des Zwergs, dem Zwerg, den
+                Zwerg.
+              </p>
+              <p>Das Kind sucht die Fee. → Das Kind sucht <b>den Zwerg</b>. Also 4. Fall!</p>
+            </div>
+          </div>
+          <div id="sheetEn" lang="en" hidden>
+            <h2>Word types</h2>
+            <div class="card f1">
+              <h3>Noun</h3>
+              <p>A person, an animal, a place or a thing: <b>dragon, queen, forest, egg</b></p>
+              <p>The <b>unicorn</b> dances. You can put “the” in front of it.</p>
+            </div>
+            <div class="card f2">
+              <h3>Verb</h3>
+              <p>What someone does, or what is: <b>run, sing, sleep, is</b></p>
+              <p>The fairy <b>sings</b>. Yesterday the fairy <b>sang</b>.</p>
+            </div>
+            <div class="card f3">
+              <h3>Adjective</h3>
+              <p>What someone or something is like: <b>small, green, friendly</b></p>
+              <p>The <b>brave</b> knight is <b>tired</b>.</p>
+            </div>
+            <div class="card f4">
+              <h3>Adverb</h3>
+              <p>How, when or how often it happens: <b>quietly, soon, often</b></p>
+              <p>The dragon snores <b>loudly</b>. He <b>never</b> wakes up.</p>
+            </div>
+            <div class="card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Who does it?</th>
+                    <th>Who gets it?</th>
+                    <th>Whose is it?</th>
+                    <th>Short form</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>I</td>
+                    <td>me</td>
+                    <td>my</td>
+                    <td>I’m</td>
+                  </tr>
+                  <tr>
+                    <td>you</td>
+                    <td>you</td>
+                    <td>your</td>
+                    <td>you’re</td>
+                  </tr>
+                  <tr>
+                    <td>he</td>
+                    <td>him</td>
+                    <td>his</td>
+                    <td>he’s</td>
+                  </tr>
+                  <tr>
+                    <td>she</td>
+                    <td>her</td>
+                    <td>her</td>
+                    <td>she’s</td>
+                  </tr>
+                  <tr>
+                    <td>it</td>
+                    <td>it</td>
+                    <td>its</td>
+                    <td>it’s</td>
+                  </tr>
+                  <tr>
+                    <td>we</td>
+                    <td>us</td>
+                    <td>our</td>
+                    <td>we’re</td>
+                  </tr>
+                  <tr>
+                    <td>they</td>
+                    <td>them</td>
+                    <td>their</td>
+                    <td>they’re</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card f2">
+              <h3>The yesterday trick</h3>
+              <p>Not sure which word is the verb? Put “yesterday” in front. The word that changes is the verb.</p>
+              <p>The frog jumps. → Yesterday the frog <b>jumped</b>.</p>
+            </div>
+          </div>
+          <button id="sheetOk"></button>
+        </section>
+        <section id="end" hidden>
+          <div id="endS" role="img"></div>
+          <h2 id="endT" tabindex="-1"></h2>
+          <p id="endP"></p>
+          <div id="endM"></div>
+          <button id="tryB">
+            <svg viewBox="-135 -250 260 255" aria-hidden="true"></svg><span><b></b><i></i></span>
+          </button>
+          <div id="onward">
+            <button id="nextL">
+              <span></span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M5 12h14M13 5l7 7-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <button id="again">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M19 12a7 7 0 1 1-2-5M18 2v5h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                /></svg
+              ><span></span>
+            </button>
+            <button id="other">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 12 12 4l9 8M6 10v10h12V10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                /></svg
+              ><span></span>
+            </button>
+          </div>
+        </section>
+        <aside id="store" hidden>
+          <h3 id="storeT"></h3>
+          <p id="storeP"></p>
+          <a id="storeGo" target="_blank" rel="noopener"></a><button id="storeNo" class="quiet"></button>
+        </aside>
+      </div>
+    </div>
+    <!-- plain scripts that share their names, in the order they need each other -->
+    <script src="js/native.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/scenery.js"></script>
+    <script src="js/dinos.js"></script>
+    <script src="js/unicorn.js"></script>
+    <script src="js/reading.js"></script>
+    <script src="js/reading-de.js"></script>
+    <script src="js/reading-en.js"></script>
+    <script src="js/picture-games.js"></script>
+    <script src="js/grammar-de.js"></script>
+    <script src="js/grammar-en.js"></script>
+    <script src="js/backup.js"></script>
+    <script src="js/texts.js"></script>
+    <script src="js/ages.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/themes.js"></script>
+    <script src="js/sums.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/round.js"></script>
+    <script src="js/screens.js"></script>
+    <script src="js/parents.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/input.js"></script>
+    <script>
+      if (!NATIVE && 'serviceWorker' in navigator)
+        addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    </script>
+  </body>
+</html>

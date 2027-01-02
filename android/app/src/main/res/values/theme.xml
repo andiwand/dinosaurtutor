@@ -1,0 +1,10 @@
+<resources>
+    <!-- The colour "deep" in web/style.css -->
+    <color name="deep">#0F4038</color>
+
+    <style name="Theme.Funkelei" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/deep</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

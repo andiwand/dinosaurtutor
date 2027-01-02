@@ -1,0 +1,52 @@
+/* privacy-de.html and privacy-en.html; they work in the apps too, so they keep clear of the notch */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+body {
+  margin: 0;
+  padding: calc(20px + var(--safe-top)) calc(20px + var(--safe-right))
+    calc(40px + var(--safe-bottom)) calc(20px + var(--safe-left));
+  background: #0f4038;
+  color: #fff6dc;
+  font:
+    500 18px/1.5 'Baloo 2',
+    sans-serif;
+}
+main {
+  max-width: 640px;
+  margin: auto;
+}
+nav {
+  display: flex;
+  justify-content: space-between;
+}
+nav a {
+  padding: 10px 0;
+}
+a {
+  color: #ffd04a;
+}
+h1 {
+  font:
+    400 34px/1.15 'Lilita One',
+    'Baloo 2',
+    sans-serif;
+  color: #ffd04a;
+  margin: 16px 0;
+}
+h2 {
+  font-size: 22px;
+  margin: 28px 0 4px;
+}
+p,
+ul {
+  margin: 0 0 10px;
+}
+.address {
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
