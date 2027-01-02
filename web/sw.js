@@ -3,8 +3,8 @@
 // shows up on the visit after the next one is loaded. Without a version (while
 // developing) each file is refreshed in the background instead.
 const VERSION = 'dev';
-// github.io projects share one origin, so only touch caches with our prefix. It is the name of the
-// repository and stays, so that an update also finds the caches from before the game was renamed.
+// github.io projects share one origin, so only touch caches with our prefix. It is the first name of
+// the repository and stays, so that an update also finds the caches from before the game was renamed.
 const PREFIX = 'dinosaurtutor-';
 const CACHE = PREFIX + VERSION;
 const SHELL = [

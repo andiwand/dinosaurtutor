@@ -33,11 +33,12 @@ two or more profiles the game opens by asking who is playing. All of it stays in
 the browser's local storage, or in the app. The parents' page can save one kid or all of them
 to a file and load it again, as a new kid, in place of one, or merged with one.
 
-Play it at <https://andiwand.github.io/dinosaurtutor/>. It is a PWA: add it to the
+Play it at <https://andiwand.github.io/funkelei/>. It is a PWA: add it to the
 home screen and it also works offline.
 
-The link and the repository keep their first name, so that nobody loses the saved
-progress or an installed game.
+The stores link to this address, also for the privacy policy, so renaming the repository breaks
+those links: GitHub does not forward its pages. The repository was called `dinosaurtutor` before.
+The saved progress in a browser belongs to `andiwand.github.io` and survived that.
 
 ## Layout
 
