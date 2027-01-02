@@ -2,7 +2,7 @@
 
 /* Empty until the app is published: without a link nothing shows. */
 const STORES = {
-  ios: '' /* https://apps.apple.com/app/id<number> */,
+  ios: '' /* https://apps.apple.com/app/id6855503090 */,
   android: '' /* https://play.google.com/store/apps/details?id=at.stefl.funkelei */,
 };
 

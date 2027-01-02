@@ -134,4 +134,6 @@ the tag; on Android the version code is major·10000 + minor·100 + patch.
    Both then fill the store listing from `fastlane/metadata` and fresh screenshots.
 3. Promote the build in the Play Console, or submit it for review in App Store Connect, by hand.
 
-Both workflows name their secrets at the top. Without the secrets they upload nothing.
+Both workflows name their secrets at the top. Without the secrets they upload nothing. Once the app is public on
+Google Play, set the repository variable `PLAY_RELEASE_STATUS` to `completed`, and put the links of
+the stores into `STORES` in `web/js/store.js`.
